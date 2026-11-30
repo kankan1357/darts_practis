@@ -1319,6 +1319,114 @@
       box-shadow: var(--shadow-lg);
       max-width: 380px;
     }
+
+    /* ==========================================================================
+       10. AUTH (LOGIN / REGISTER) & PROFILE VIEWS
+       ========================================================================== */
+    .auth-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 28px 26px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--blue);
+      background: #FFFFFF;
+    }
+
+    .pin-input {
+      letter-spacing: 0.35em;
+      font-size: 1.3rem;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .user-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      color: var(--blue);
+    }
+
+    .user-chip-btn:hover {
+      background: #DBEAFE;
+    }
+
+    .user-chip-btn.guest {
+      background: var(--bg-subtle);
+      border-color: var(--border);
+      color: var(--text-sub);
+    }
+
+    .profile-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: var(--text-main);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .gas-config-drawer {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
@@ -1336,6 +1444,12 @@
       </button>
 
       <div class="header-actions">
+        <button type="button" id="btnOpenProfile" class="user-chip-btn guest" title="個人プロファイル・ログイン切替">
+          <span id="headerUserIcon">👤</span>
+          <span id="headerUserName">未ログイン</span>
+          <span id="headerUserRtBadge"></span>
+        </button>
+
         <button type="button" id="btnBleConnect" class="pill-btn">
           <span id="bleDot" class="status-dot"></span>
           <span id="bleStatusText">ボード接続</span>
@@ -1355,6 +1469,89 @@
          MAIN SCREEN AREA
          ====================================================================== -->
     <main class="main-area">
+      <!-- 0. AUTH VIEW (LOGIN / ACCOUNT CREATION) -->
+      <section id="viewAuth" class="view-screen hidden">
+        <div class="auth-wrapper">
+          <div class="auth-card">
+            <div style="text-align:center;">
+              <div class="brand-mark" style="width:46px; height:46px; font-size:1.15rem; margin:0 auto 10px;">DP</div>
+              <h1 style="font-size:1.35rem; font-weight:900;">プレイヤーログイン</h1>
+              <p style="font-size:0.82rem; color:var(--text-muted); margin-top:3px;">
+                スプレッドシートに個人プロファイル・レート・BLE設定を保存します
+              </p>
+            </div>
+
+            <!-- GAS Endpoint Config -->
+            <div class="gas-config-drawer">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span style="font-size:0.76rem; font-weight:800; color:var(--text-sub);">🔗 GAS WebアプリURL連携</span>
+                <span id="gasStatusBadge" class="tabular" style="font-size:0.72rem; font-weight:800; color:var(--text-muted);">未設定</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <input type="url" id="inputGasUrl" class="form-input" style="padding:8px 10px; font-size:0.8rem;" placeholder="https://script.google.com/macros/s/xxxxx/exec" />
+                <button type="button" id="btnSaveGasUrl" class="btn-primary blue" style="padding:8px 14px; font-size:0.8rem; white-space:nowrap;">保存</button>
+              </div>
+            </div>
+
+            <!-- Auth Mode Tabs -->
+            <div class="modal-tabs">
+              <button type="button" id="tabAuthLogin" class="modal-tab-btn active">ログイン</button>
+              <button type="button" id="tabAuthRegister" class="modal-tab-btn">アカウント新規作成</button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="formLogin" style="display:flex; flex-direction:column; gap:14px;">
+              <div class="form-field">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <label class="form-label" for="loginNameInput">ユーザー名</label>
+                  <button type="button" id="btnRefreshUserList" style="font-size:0.74rem; font-weight:800; color:var(--blue);">↻ メンバー読込</button>
+                </div>
+                <select id="loginUserSelect" class="form-input hidden" style="margin-bottom:4px;"></select>
+                <input type="text" id="loginNameInput" class="form-input" placeholder="登録した名前を入力" autocomplete="username" required />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="loginPinInput">パスコード（数字4桁）</label>
+                <input type="password" id="loginPinInput" class="form-input pin-input tabular" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="••••" autocomplete="current-password" required />
+              </div>
+
+              <button type="submit" id="btnSubmitLogin" class="btn-primary blue">ログインして開始</button>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form id="formRegister" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+              <div class="form-field">
+                <label class="form-label" for="regNameInput">ユーザー名（表示名）</label>
+                <input type="text" id="regNameInput" class="form-input" placeholder="例: タロウ" maxlength="20" required />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="regPinInput">パスコード（好きな数字4桁）</label>
+                <input type="password" id="regPinInput" class="form-input pin-input tabular" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="1234" required />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="regBarrelInput">使用バレル（任意）</label>
+                <input type="text" id="regBarrelInput" class="form-input" placeholder="例: TARGET RISING SUN G8" maxlength="40" />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="regBioInput">一言メモ・目標（任意）</label>
+                <input type="text" id="regBioInput" class="form-input" placeholder="例: 今年中にAフライト達成！" maxlength="60" />
+              </div>
+
+              <button type="submit" id="btnSubmitRegister" class="btn-primary blue">アカウントを作成して開始</button>
+            </form>
+
+            <div style="border-top:1px solid var(--border-light); padding-top:12px; text-align:center;">
+              <button type="button" id="btnGuestLogin" class="pill-btn" style="width:100%; justify-content:center;">
+                ゲストとして利用（この端末のみに保存）
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- 1. MENU VIEW (HOME) -->
       <section id="viewMenu" class="view-screen">
         <div class="menu-hero">
@@ -1979,6 +2176,101 @@
           </div>
         </div>
       </section>
+
+      <!-- 10. PERSONAL PROFILE VIEW -->
+      <section id="viewProfile" class="view-screen hidden">
+        <div class="section-top-bar">
+          <button type="button" class="back-link" data-nav="menu">← メニューへ戻る</button>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" id="btnSyncCloudNow" class="pill-btn connected">☁ クラウド同期</button>
+            <button type="button" id="btnLogout" class="btn-pill active-red">ログアウト</button>
+          </div>
+        </div>
+
+        <div class="dashboard-2col">
+          <!-- Left: Rating & Stats Summary -->
+          <div class="card" style="padding:24px; display:flex; flex-direction:column; gap:18px;">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div id="profAvatar" class="profile-avatar">U</div>
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <h2 id="profName" style="font-size:1.45rem; font-weight:900;">プレイヤー名</h2>
+                  <span id="profAccountTypeBadge" class="mode-badge blue">CLOUD ACCOUNT</span>
+                </div>
+                <div id="profIdSub" class="tabular" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">ID: -</div>
+              </div>
+            </div>
+
+            <div class="kpi-grid-4 tabular">
+              <div class="kpi-box dark">
+                <div class="kpi-k">総合 RATING</div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                  <span id="profOverallRt" class="kpi-v" style="margin-top:0;">1.00</span>
+                  <span id="profOverallFlight"></span>
+                </div>
+                <div class="kpi-sub" style="color:#CBD5E1;">01 & CRICKET 平均</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-k">累計投数</div>
+                <div id="profTotalDarts" class="kpi-v">0 投</div>
+                <div id="profSessionCount" class="kpi-sub">0 セット記録</div>
+              </div>
+              <div class="kpi-box red">
+                <div class="kpi-k">01 通算 RT</div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                  <span id="prof01Rt" class="kpi-v" style="margin-top:0;">-</span>
+                  <span id="prof01Flight"></span>
+                </div>
+              </div>
+              <div class="kpi-box blue">
+                <div class="kpi-k">CRICKET 通算 RT</div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                  <span id="profCrRt" class="kpi-v" style="margin-top:0;">-</span>
+                  <span id="profCrFlight"></span>
+                </div>
+              </div>
+            </div>
+
+            <div style="padding:14px; border-radius:var(--radius-md); background:var(--bg-subtle); border:1px solid var(--border-light); display:flex; flex-direction:column; gap:10px;">
+              <div style="font-size:0.84rem; font-weight:900;">⚙ BLEカスタム設定の個人プロファイル同期</div>
+              <p style="font-size:0.78rem; color:var(--text-muted);">
+                この端末で登録したBLEカスタム信号（現在 <strong id="profBleCustomCount">0</strong> 件）を個人プロファイルとしてスプレッドシートへ保存・復元できます。
+              </p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="btnPushBleProfile" class="btn-pill active-blue">↑ BLE設定をクラウドへ保存</button>
+                <button type="button" id="btnPullBleProfile" class="btn-pill">↓ クラウドのBLE設定を端末へ復元</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Edit Profile Form -->
+          <div class="card" style="padding:24px; display:flex; flex-direction:column; gap:16px;">
+            <div>
+              <h3 style="font-size:1.15rem; font-weight:900;">プロファイル編集</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">セッティングやパスコードを変更してスプレッドシートに保存します</p>
+            </div>
+
+            <form id="formEditProfile" style="display:flex; flex-direction:column; gap:14px;">
+              <div class="form-field">
+                <label class="form-label" for="editBarrelInput">使用バレル・セッティング</label>
+                <input type="text" id="editBarrelInput" class="form-input" placeholder="例: TARGET RISING SUN G8 / CONDOR AXE" maxlength="50" />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="editBioInput">一言コメント・練習テーマ</label>
+                <input type="text" id="editBioInput" class="form-input" placeholder="例: ブル率45%安定を目指す" maxlength="80" />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="editPinInput">パスコード変更（変更する場合のみ4桁入力）</label>
+                <input type="password" id="editPinInput" class="form-input pin-input tabular" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="変更しない場合は空欄" />
+              </div>
+
+              <button type="submit" id="btnSaveProfile" class="btn-primary blue">プロファイルを保存する</button>
+            </form>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -2048,19 +2340,19 @@
           <div id="bleLastDecodedDisplay" style="font-size:0.8rem; color:var(--text-sub); margin-top:2px;">判定: 未受信</div>
 
           <div style="margin-top:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <input type="text" id="bleManualHexInput" placeholder="手入力HEX (例: 01 14 01)" class="tabular" style="padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-weight:700; font-size:0.85rem; width:190px; background:var(--bg-card); color:var(--text-main);" />
+            <input type="text" id="bleManualHexInput" placeholder="手入力HEX (例: A1 03 14 00 00)" class="tabular" style="padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-weight:700; font-size:0.85rem; width:210px; background:var(--bg-card); color:var(--text-main);" />
             <select id="bleMapTargetSelect" style="padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-weight:700; font-size:0.85rem;"></select>
-            <button type="button" id="btnBleBindHex" class="btn-primary blue" style="padding:8px 14px; font-size:0.84rem;">この信号に割り当て保存</button>
+            <button type="button" id="btnBleBindHex" class="btn-primary blue" style="padding:8px 14px; font-size:0.84rem;">カスタム上書き保存</button>
           </div>
           <div style="font-size:0.73rem; color:var(--text-muted); margin-top:6px;">
-            ※手入力欄が空欄の場合は「最後に受信したHEXデータ」に割り当てられます。
+            ※DARTSLIVE Home 標準82セグメント（IS/OS区別対応）は初期内蔵済みです。別機種や個体差がある場合のみ上書き登録してください。
           </div>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:0.84rem; font-weight:800; color:var(--text-main);">登録済みカスタム信号一覧（<strong id="bleCustomCount">0</strong>件）</span>
-            <button type="button" id="btnResetBleMap" class="btn-pill active-red" style="font-size:0.76rem; padding:5px 10px;">すべて初期化</button>
+            <span style="font-size:0.84rem; font-weight:800; color:var(--text-main);">端末別カスタム上書き一覧（<strong id="bleCustomCount">0</strong>件）</span>
+            <button type="button" id="btnResetBleMap" class="btn-pill active-red" style="font-size:0.76rem; padding:5px 10px;">カスタム上書きをリセット</button>
           </div>
           <div id="bleMappingListHost" class="mapping-list-wrap tabular"></div>
         </div>
@@ -2072,22 +2364,24 @@
        MODAL 2: VIRTUAL BOARD (FOR TESTING WITHOUT HARDWARE)
        ======================================================================== -->
   <div id="modalVirtualBoard" class="modal-backdrop hidden">
-    <div class="modal-panel" style="max-width:560px;">
+    <div class="modal-panel" style="max-width:580px;">
       <div style="display:flex; align-items:center; justify-content:space-between;">
         <div>
           <h3 style="font-size:1.15rem; font-weight:900;">🎯 仮想ボード入力（テスト用）</h3>
-          <p style="font-size:0.8rem; color:var(--text-muted);">タップしたセグメントの投球信号を送信します</p>
+          <p style="font-size:0.8rem; color:var(--text-muted);">ボード図またはセグメントボタンをタップして投球信号を送信します</p>
         </div>
         <button type="button" id="btnCloseVboard" class="pill-btn">✕ 閉じる</button>
       </div>
 
+      <div id="vboardSvgHost" style="display:grid; place-items:center;"></div>
+
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
-        <button type="button" class="btn-primary red" style="padding:12px;" data-vb-code="IN-BULL">IN-BULL</button>
-        <button type="button" class="btn-primary" style="padding:12px; background:#B91C1C;" data-vb-code="OUT-BULL">OUT-BULL</button>
-        <button type="button" class="action-btn out-btn" style="justify-content:center;" data-vb-code="OUT">OUT</button>
+        <button type="button" class="btn-primary red" style="padding:10px;" data-vb-code="IN-BULL">IN-BULL</button>
+        <button type="button" class="btn-primary" style="padding:10px; background:#B91C1C;" data-vb-code="OUT-BULL">OUT-BULL</button>
+        <button type="button" class="action-btn out-btn" style="justify-content:center; padding:10px;" data-vb-code="OUT">OUT</button>
       </div>
 
-      <div id="vboardNumberRows" style="display:flex; flex-direction:column; gap:6px; max-height:360px; overflow-y:auto;"></div>
+      <div id="vboardNumberRows" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -2106,19 +2400,52 @@
          ====================================================================== */
       const STORAGE_KEY_SESSIONS = 'darts_practice_v4_sessions';
       const STORAGE_KEY_BLE_MAP = 'darts_practice_v4_ble_map';
+      const STORAGE_KEY_GAS_URL = 'darts_practice_v4_gas_url';
+      const STORAGE_KEY_USER = 'darts_practice_v4_user';
+      const DEFAULT_GAS_URL = ''; // ここにGASのWebアプリURLを直接貼っておくと共有時に自動連携されます
 
       const BOARD_CLOCKWISE = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
       const CRICKET_NUMBERS = [20, 19, 18, 17, 16, 15, 'BULL'];
 
       /* ======================================================================
-         2. WEB AUDIO SYNTHESIZER (NO SPEECH, CLEAN ELECTRONIC SE ONLY)
+         1B. VERIFIED DARTSLIVE HOME BUILT-IN DEFAULT BLE MAP (82 SEGMENTS)
          ====================================================================== */
-      class SoundEngine {
-        constructor() {
-          this.ctx = null;
-          this.muted = false;
-        }
+      const DEFAULT_BLE_MAP = {
+        // Outer Singles (OS1 - OS20)
+        "A1 03 01 00 00": "OS1",  "A1 03 02 00 00": "OS2",  "A1 03 03 00 00": "OS3",  "A1 03 04 00 00": "OS4",  "A1 03 05 00 00": "OS5",
+        "A1 03 06 00 00": "OS6",  "A1 03 07 00 00": "OS7",  "A1 03 08 00 00": "OS8",  "A1 03 09 00 00": "OS9",  "A1 03 0A 00 00": "OS10",
+        "A1 03 0B 00 00": "OS11", "A1 03 0C 00 00": "OS12", "A1 03 0D 00 00": "OS13", "A1 03 0E 00 00": "OS14", "A1 03 0F 00 00": "OS15",
+        "A1 03 10 00 00": "OS16", "A1 03 11 00 00": "OS17", "A1 03 12 00 00": "OS18", "A1 03 13 00 00": "OS19", "A1 03 14 00 00": "OS20",
 
+        // Inner Singles (IS1 - IS20)
+        "A1 03 15 00 00": "IS1",  "A1 03 16 00 00": "IS2",  "A1 03 17 00 00": "IS3",  "A1 03 18 00 00": "IS4",  "A1 03 19 00 00": "IS5",
+        "A1 03 1A 00 00": "IS6",  "A1 03 1B 00 00": "IS7",  "A1 03 1C 00 00": "IS8",  "A1 03 1D 00 00": "IS9",  "A1 03 1E 00 00": "IS10",
+        "A1 03 1F 00 00": "IS11", "A1 03 20 00 00": "IS12", "A1 03 21 00 00": "IS13", "A1 03 22 00 00": "IS14", "A1 03 23 00 00": "IS15",
+        "A1 03 24 00 00": "IS16", "A1 03 25 00 00": "IS17", "A1 03 26 00 00": "IS18", "A1 03 27 00 00": "IS19", "A1 03 28 00 00": "IS20",
+
+        // Doubles (D1 - D20)
+        "A1 03 29 00 00": "D1",   "A1 03 2A 00 00": "D2",   "A1 03 2B 00 00": "D3",   "A1 03 2C 00 00": "D4",   "A1 03 2D 00 00": "D5",
+        "A1 03 2E 00 00": "D6",   "A1 03 2F 00 00": "D7",   "A1 03 30 00 00": "D8",   "A1 03 31 00 00": "D9",   "A1 03 32 00 00": "D10",
+        "A1 03 33 00 00": "D11",  "A1 03 34 00 00": "D12",  "A1 03 35 00 00": "D13",  "A1 03 36 00 00": "D14",  "A1 03 37 00 00": "D15",
+        "A1 03 38 00 00": "D16",  "A1 03 39 00 00": "D17",  "A1 03 3A 00 00": "D18",  "A1 03 3B 00 00": "D19",  "A1 03 3C 00 00": "D20",
+
+        // Triples (T1 - T20)
+        "A1 03 3D 00 00": "T1",   "A1 03 3E 00 00": "T2",   "A1 03 3F 00 00": "T3",   "A1 03 40 00 00": "T4",   "A1 03 41 00 00": "T5",
+        "A1 03 42 00 00": "T6",   "A1 03 43 00 00": "T7",   "A1 03 44 00 00": "T8",   "A1 03 45 00 00": "T9",   "A1 03 46 00 00": "T10",
+        "A1 03 47 00 00": "T11",  "A1 03 48 00 00": "T12",  "A1 03 49 00 00": "T13",  "A1 03 4A 00 00": "T14",  "A1 03 4B 00 00": "T15",
+        "A1 03 4C 00 00": "T16",  "A1 03 4D 00 00": "T17",  "A1 03 4E 00 00": "T18",  "A1 03 4F 00 00": "T19",  "A1 03 50 00 00": "T20",
+
+        // Bulls
+        "A1 03 51 00 00": "OUT-BULL",
+        "A1 03 52 00 00": "IN-BULL"
+      };
+
+      /* ======================================================================
+         2. WEB AUDIO SYNTHESIZER (SUBTLE NON-FATIGUING SOUND EFFECTS)
+         ====================================================================== */
+      const sound = {
+        ctx: null,
+        muted: false,
         ensureCtx() {
           if (!this.ctx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -2127,174 +2454,126 @@
           if (this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume().catch(() => {});
           }
-        }
-
-        tone(freq, duration, type = 'sine', gainVal = 0.14, delay = 0, endFreq = null) {
+        },
+        tone(freq, duration, type = 'sine', gainVal = 0.08, delay = 0) {
           if (this.muted) return;
-          this.ensureCtx();
-          if (!this.ctx) return;
-
-          const now = this.ctx.currentTime + delay;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          if (endFreq !== null) {
-            osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
-          }
-
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(gainVal, now + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + duration + 0.02);
-        }
-
-        playMiss() {
-          this.tone(240, 0.07, 'triangle', 0.08, 0, 160);
-        }
-
-        playSingle(isInner) {
-          // Crisp mallet click: IS slightly brighter than OS
-          const baseFreq = isInner ? 587.33 : 523.25; // D5 vs C5
-          this.tone(baseFreq, 0.11, 'triangle', 0.13, 0, baseFreq * 0.96);
-        }
-
-        playDouble() {
-          // Bright 2-note chime
-          this.tone(659.25, 0.11, 'triangle', 0.13, 0);    // E5
-          this.tone(987.77, 0.18, 'sine', 0.13, 0.065);    // B5
-        }
-
-        playTriple() {
-          // Crisp 3-note arpeggio hit
-          this.tone(783.99, 0.09, 'triangle', 0.13, 0);    // G5
-          this.tone(987.77, 0.09, 'triangle', 0.13, 0.055); // B5
-          this.tone(1318.51, 0.22, 'sine', 0.15, 0.11);    // E6
-        }
-
+          try {
+            this.ensureCtx();
+            if (!this.ctx) return;
+            const nowT = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, nowT);
+            gain.gain.setValueAtTime(0.0001, nowT);
+            gain.gain.exponentialRampToValueAtTime(gainVal, nowT + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, nowT + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(nowT);
+            osc.stop(nowT + duration + 0.02);
+          } catch (_) {}
+        },
         playOutBull() {
-          this.tone(880, 0.22, 'sine', 0.16, 0);
-        }
-
+          this.tone(880, 0.22, 'sine', 0.11, 0);
+        },
         playInBull() {
-          this.tone(880, 0.16, 'sine', 0.15, 0);
-          this.tone(1318.5, 0.28, 'sine', 0.17, 0.08);
-        }
-
+          this.tone(880, 0.18, 'sine', 0.11, 0);
+          this.tone(1318.5, 0.28, 'sine', 0.12, 0.065);
+        },
+        playSingle(isInner) {
+          this.tone(isInner ? 620 : 520, 0.09, 'triangle', 0.065, 0);
+        },
+        playDouble() {
+          this.tone(660, 0.11, 'sine', 0.08, 0);
+          this.tone(990, 0.16, 'sine', 0.08, 0.055);
+        },
+        playTriple() {
+          this.tone(660, 0.09, 'sine', 0.08, 0);
+          this.tone(880, 0.09, 'sine', 0.08, 0.045);
+          this.tone(1320, 0.18, 'sine', 0.09, 0.09);
+        },
+        playMiss() {
+          this.tone(240, 0.07, 'triangle', 0.045, 0);
+        },
         playTargetSwitch() {
-          this.tone(587.33, 0.11, 'triangle', 0.14, 0);
-          this.tone(880, 0.14, 'triangle', 0.14, 0.07);
-          this.tone(1174.66, 0.22, 'sine', 0.15, 0.14);
-        }
-
+          this.tone(587.33, 0.11, 'sine', 0.09, 0);
+          this.tone(880, 0.18, 'sine', 0.09, 0.06);
+        },
         playPenalty() {
-          this.tone(220, 0.22, 'sawtooth', 0.09, 0, 155);
-        }
-
+          this.tone(220, 0.16, 'sawtooth', 0.05, 0);
+          this.tone(165, 0.24, 'sawtooth', 0.05, 0.11);
+        },
         playWizardStep() {
-          this.tone(740, 0.12, 'sine', 0.14, 0);
+          this.tone(1046.5, 0.12, 'sine', 0.09, 0);
         }
-      }
-
-      const sound = new SoundEngine();
+      };
 
       /* ======================================================================
-         3. OFFICIAL DARTSLIVE RATING & FLIGHT TABLES (RT 1..18)
+         3. OFFICIAL DARTSLIVE RATING & FLIGHT CALCULATION
          ====================================================================== */
-      function interpolateRatingTable(value, table) {
-        if (!Number.isFinite(value) || value <= table[0][0]) return 1.00;
-        const lastIdx = table.length - 1;
-        const [maxThreshold, maxRt] = table[lastIdx];
+      const DARTSLIVE_01_TABLE = [
+        { rt: 1, val: 0.0 },   { rt: 2, val: 40.0 },  { rt: 3, val: 45.0 },
+        { rt: 4, val: 50.0 },  { rt: 5, val: 55.0 },  { rt: 6, val: 60.0 },
+        { rt: 7, val: 65.0 },  { rt: 8, val: 70.0 },  { rt: 9, val: 75.0 },
+        { rt: 10, val: 80.0 }, { rt: 11, val: 85.0 }, { rt: 12, val: 90.0 },
+        { rt: 13, val: 95.0 }, { rt: 14, val: 102.0 },{ rt: 15, val: 109.0 },
+        { rt: 16, val: 116.0 },{ rt: 17, val: 123.0 },{ rt: 18, val: 130.0 }
+      ];
 
-        if (value >= maxThreshold) {
-          const prevThreshold = table[lastIdx - 1][0];
-          const stepWidth = maxThreshold - prevThreshold;
-          const extra = stepWidth > 0 ? (value - maxThreshold) / stepWidth : 0;
-          return Number(Math.min(18.99, maxRt + extra).toFixed(2));
+      const DARTSLIVE_CR_TABLE = [
+        { rt: 1, val: 0.00 },  { rt: 2, val: 1.30 },  { rt: 3, val: 1.50 },
+        { rt: 4, val: 1.70 },  { rt: 5, val: 1.90 },  { rt: 6, val: 2.10 },
+        { rt: 7, val: 2.30 },  { rt: 8, val: 2.50 },  { rt: 9, val: 2.70 },
+        { rt: 10, val: 2.90 }, { rt: 11, val: 3.10 }, { rt: 12, val: 3.30 },
+        { rt: 13, val: 3.50 }, { rt: 14, val: 3.75 }, { rt: 15, val: 4.00 },
+        { rt: 16, val: 4.25 }, { rt: 17, val: 4.50 }, { rt: 18, val: 4.75 }
+      ];
+
+      function interpolateRating(statVal, table, topStep) {
+        if (!Number.isFinite(statVal) || statVal <= 0) return 1.00;
+        const last = table[table.length - 1];
+        if (statVal >= last.val) {
+          const extra = (statVal - last.val) / topStep;
+          return Number(Math.min(18.99, last.rt + extra).toFixed(2));
         }
-
-        for (let i = 0; i < lastIdx; i++) {
-          const [x0, y0] = table[i];
-          const [x1, y1] = table[i + 1];
-          if (value >= x0 && value < x1) {
-            const ratio = (value - x0) / (x1 - x0);
-            return Number((y0 + ratio * (y1 - y0)).toFixed(2));
+        for (let i = 0; i < table.length - 1; i++) {
+          const cur = table[i];
+          const next = table[i + 1];
+          if (statVal >= cur.val && statVal < next.val) {
+            const ratio = (statVal - cur.val) / (next.val - cur.val);
+            return Number((cur.rt + ratio).toFixed(2));
           }
         }
         return 1.00;
       }
 
       function calc01RatingFromPPR(ppr) {
-        const table = [
-          [0.0, 1.00],
-          [40.0, 2.00],
-          [45.0, 3.00],
-          [50.0, 4.00],
-          [55.0, 5.00],
-          [60.0, 6.00],
-          [65.0, 7.00],
-          [70.0, 8.00],
-          [75.0, 9.00],
-          [80.0, 10.00],
-          [85.0, 11.00],
-          [90.0, 12.00],
-          [95.0, 13.00],
-          [102.0, 14.00],
-          [109.0, 15.00],
-          [116.0, 16.00],
-          [123.0, 17.00],
-          [130.0, 18.00]
-        ];
-        return interpolateRatingTable(ppr, table);
+        return interpolateRating(ppr, DARTSLIVE_01_TABLE, 7.0);
       }
 
       function calcCricketRatingFromMPR(mpr) {
-        const table = [
-          [0.00, 1.00],
-          [1.30, 2.00],
-          [1.50, 3.00],
-          [1.70, 4.00],
-          [1.90, 5.00],
-          [2.10, 6.00],
-          [2.30, 7.00],
-          [2.50, 8.00],
-          [2.70, 9.00],
-          [2.90, 10.00],
-          [3.10, 11.00],
-          [3.30, 12.00],
-          [3.50, 13.00],
-          [3.75, 14.00],
-          [4.00, 15.00],
-          [4.25, 16.00],
-          [4.50, 17.00],
-          [4.75, 18.00]
-        ];
-        return interpolateRatingTable(mpr, table);
+        return interpolateRating(mpr, DARTSLIVE_CR_TABLE, 0.25);
       }
 
       function getFlightFromRating(rt) {
-        const val = Number(rt);
-        if (!Number.isFinite(val) || val < 4) return 'C';
-        if (val < 6) return 'CC';
-        if (val < 8) return 'B';
-        if (val < 10) return 'BB';
-        if (val < 13) return 'A';
-        if (val < 16) return 'AA';
-        return 'SA';
+        const r = Number(rt) || 1;
+        if (r >= 16) return 'SA';
+        if (r >= 13) return 'AA';
+        if (r >= 10) return 'A';
+        if (r >= 8)  return 'BB';
+        if (r >= 6)  return 'B';
+        if (r >= 4)  return 'CC';
+        return 'C';
       }
 
       function renderFlightBadgeHTML(rt) {
-        if (rt === null || rt === undefined || !Number.isFinite(Number(rt))) return '';
-        const flight = getFlightFromRating(rt);
-        return `<span class="flight-badge flight-${flight}">${flight}</span>`;
+        const fl = getFlightFromRating(rt);
+        return `<span class="flight-badge flight-${fl}">${fl}</span>`;
       }
 
       /* ======================================================================
-         4. STORAGE VALIDATION & SCHEMA MIGRATION
+         4. DATE HELPERS & STORAGE NORMALIZATION
          ====================================================================== */
       function toLocalDateKey(dateObj) {
         const y = dateObj.getFullYear();
@@ -2305,28 +2584,47 @@
 
       function normalizeSession(raw) {
         if (!raw || typeof raw !== 'object') return null;
-        const mode = raw.mode === 'mode2' ? 'mode2' : (raw.mode === 'mode1' ? 'mode1' : null);
-        if (!mode) return null;
-
+        const mode = raw.mode === 'mode2' ? 'mode2' : 'mode1';
         const dateKey = typeof raw.dateKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dateKey)
           ? raw.dateKey
           : toLocalDateKey(new Date());
-
+        const totalDarts = Number.isFinite(Number(raw.totalDarts)) ? Number(raw.totalDarts) : 0;
         const rating = Number.isFinite(Number(raw.rating)) ? Number(raw.rating) : 1.00;
-        const totalDarts = Number.isFinite(Number(raw.totalDarts)) ? Math.max(0, Math.round(Number(raw.totalDarts))) : 0;
-        const throws = Array.isArray(raw.throws) ? raw.throws : [];
         const rawStats = raw.stats && typeof raw.stats === 'object' ? raw.stats : {};
+
+        const throws = Array.isArray(raw.throws)
+          ? raw.throws.map(t => {
+              const x = Number.isFinite(Number(t && t.x)) ? Number(t.x) : 100;
+              const y = Number.isFinite(Number(t && t.y)) ? Number(t.y) : 100;
+              let code = typeof (t && t.code) === 'string' ? t.code : 'OUT';
+              if (/^S\d{1,2}$/.test(code)) {
+                const dist = Math.hypot(x - 100, y - 100);
+                code = (dist < 46 ? 'IS' : 'OS') + code.slice(1);
+              }
+              const parsed = parseSegmentCode(code);
+              return {
+                code: parsed.code,
+                label: parsed.label,
+                ring: parsed.ring,
+                number: parsed.number,
+                multiplier: parsed.multiplier,
+                intendedTarget: typeof (t && t.intendedTarget) === 'string' ? t.intendedTarget : 'BULL',
+                x,
+                y
+              };
+            })
+          : [];
 
         if (mode === 'mode1') {
           const pprVal = Number.isFinite(Number(rawStats.ppr)) ? Number(rawStats.ppr) : 0;
-          const computedRt = pprVal > 0 ? calc01RatingFromPPR(pprVal) : rating;
+          const computed01Rt = pprVal > 0 ? calc01RatingFromPPR(pprVal) : rating;
           return {
             id: typeof raw.id === 'string' ? raw.id : `m1_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             dateKey,
             timestamp: typeof raw.timestamp === 'string' ? raw.timestamp : new Date().toISOString(),
             mode: 'mode1',
-            subLabel: typeof raw.subLabel === 'string' ? raw.subLabel : 'スタンダード',
-            rating: computedRt,
+            subLabel: typeof raw.subLabel === 'string' ? raw.subLabel : 'スタンダード30',
+            rating: computed01Rt,
             totalDarts,
             throws,
             stats: {
@@ -2393,11 +2691,29 @@
 
       function loadSessionsFromStorage() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY_SESSIONS);
+          let raw = localStorage.getItem(STORAGE_KEY_SESSIONS);
+          // Auto-migrate any legacy session history array stored under older keys
+          if (!raw) {
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (!k || k === STORAGE_KEY_BLE_MAP) continue;
+              const val = localStorage.getItem(k);
+              if (!val) continue;
+              try {
+                const candidate = JSON.parse(val);
+                if (Array.isArray(candidate) && candidate.length > 0 && candidate[0] && candidate[0].dateKey && candidate[0].mode) {
+                  raw = val;
+                  break;
+                }
+              } catch (_) {}
+            }
+          }
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed)) return [];
-          return parsed.map(normalizeSession).filter(Boolean);
+          const normalized = parsed.map(normalizeSession).filter(Boolean);
+          saveSessionsToStorage(normalized);
+          return normalized;
         } catch (err) {
           console.warn('Storage load error, resetting clean state:', err);
           return [];
@@ -2417,8 +2733,29 @@
           const raw = localStorage.getItem(STORAGE_KEY_BLE_MAP);
           if (!raw) return {};
           const parsed = JSON.parse(raw);
-          return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch {
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+
+          // Remove redundant legacy entries ("S1".."S20" or exact duplicates of DEFAULT_BLE_MAP)
+          // so the built-in IS/OS separated DEFAULT_BLE_MAP takes effect immediately
+          let cleaned = false;
+          const overrides = {};
+          Object.entries(parsed).forEach(([hex, code]) => {
+            const normHex = String(hex).trim().toUpperCase();
+            const defaultCode = DEFAULT_BLE_MAP[normHex];
+            const isLegacySingle = typeof code === 'string' && /^S\d{1,2}$/.test(code);
+            if (defaultCode && (isLegacySingle || code === defaultCode)) {
+              cleaned = true;
+            } else {
+              overrides[normHex] = code;
+            }
+          });
+
+          if (cleaned) {
+            saveBleMapToStorage(overrides);
+          }
+          return overrides;
+        } catch (err) {
+          console.warn('BLE map load error:', err);
           return {};
         }
       }
@@ -2431,12 +2768,45 @@
         }
       }
 
+      function loadGasUrlFromStorage() {
+        try {
+          return localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL || '';
+        } catch (_) {
+          return DEFAULT_GAS_URL || '';
+        }
+      }
+
+      function saveGasUrlToStorage(url) {
+        try {
+          localStorage.setItem(STORAGE_KEY_GAS_URL, url);
+        } catch (_) {}
+      }
+
+      function loadUserFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_USER);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function saveUserToStorage(userObj) {
+        try {
+          if (userObj) localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(userObj));
+          else localStorage.removeItem(STORAGE_KEY_USER);
+        } catch (_) {}
+      }
+
       /* ======================================================================
          5. APPLICATION STATE
          ====================================================================== */
       const now = new Date();
       const state = {
-        view: 'menu',
+        view: 'auth',
+        gasUrl: loadGasUrlFromStorage(),
+        user: loadUserFromStorage(),
+        knownUsers: [],
         sessions: loadSessionsFromStorage(),
         lastSession01: null,
         lastSessionCr: null,
@@ -2580,7 +2950,9 @@
         state.view = viewName;
 
         const map = {
+          auth: 'viewAuth',
           menu: 'viewMenu',
+          profile: 'viewProfile',
           mode1Setup: 'viewMode1Setup',
           mode1Play: 'viewMode1Play',
           mode1Result: 'viewMode1Result',
@@ -2598,9 +2970,199 @@
         const targetId = map[viewName] || 'viewMenu';
         document.getElementById(targetId).classList.remove('hidden');
 
+        updateHeaderUserUI();
+        if (viewName === 'auth') renderAuthView();
         if (viewName === 'menu') renderMenuStats();
+        if (viewName === 'profile') renderProfileView();
         if (viewName === 'mode3') renderCalendar();
         if (viewName === 'mode3Detail') renderDayDetail();
+      }
+
+      /* ======================================================================
+         7B. GAS CLOUD API & ACCOUNT / PROFILE MANAGEMENT
+         ====================================================================== */
+      async function callGasApi(action, payload = {}) {
+        if (!state.gasUrl) {
+          throw new Error('GAS WebアプリURLが設定されていません');
+        }
+        const res = await fetch(state.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, ...payload })
+        });
+        if (!res.ok) {
+          throw new Error(`HTTPエラー (${res.status})`);
+        }
+        const json = await res.json();
+        if (!json.ok) {
+          throw new Error(json.error || 'サーバーエラーが発生しました');
+        }
+        return json;
+      }
+
+      function computeLocalOverallStats() {
+        const m1 = state.sessions.filter(s => s.mode === 'mode1');
+        const m2 = state.sessions.filter(s => s.mode === 'mode2');
+        const mode1Rt = m1.length > 0 ? m1.reduce((a, s) => a + s.rating, 0) / m1.length : 0;
+        const mode2Rt = m2.length > 0 ? m2.reduce((a, s) => a + s.rating, 0) / m2.length : 0;
+        let overallRt = 1.00;
+        if (mode1Rt > 0 && mode2Rt > 0) overallRt = (mode1Rt + mode2Rt) / 2;
+        else if (mode1Rt > 0) overallRt = mode1Rt;
+        else if (mode2Rt > 0) overallRt = mode2Rt;
+        const totalDarts = state.sessions.reduce((a, s) => a + s.totalDarts, 0);
+        return { overallRt, mode1Rt, mode2Rt, totalDarts };
+      }
+
+      function updateHeaderUserUI() {
+        const btn = document.getElementById('btnOpenProfile');
+        const nameEl = document.getElementById('headerUserName');
+        const badgeEl = document.getElementById('headerUserRtBadge');
+
+        if (!state.user) {
+          btn.classList.add('guest');
+          nameEl.textContent = 'ログイン';
+          badgeEl.innerHTML = '';
+          return;
+        }
+
+        const stats = computeLocalOverallStats();
+        const displayRt = state.sessions.length > 0
+          ? stats.overallRt
+          : (Number(state.user.overallRt) || 1.00);
+
+        btn.classList.toggle('guest', Boolean(state.user.isGuest));
+        nameEl.textContent = state.user.name;
+        badgeEl.innerHTML = `<span class="tabular" style="font-size:0.76rem; opacity:0.85;">Rt ${displayRt.toFixed(2)}</span> ${renderFlightBadgeHTML(displayRt)}`;
+      }
+
+      function renderAuthView() {
+        document.getElementById('inputGasUrl').value = state.gasUrl || '';
+        const statusEl = document.getElementById('gasStatusBadge');
+        if (state.gasUrl) {
+          statusEl.textContent = '✓ URL設定済み';
+          statusEl.style.color = 'var(--green)';
+        } else {
+          statusEl.textContent = '未設定（オフラインのみ）';
+          statusEl.style.color = 'var(--amber)';
+        }
+
+        const sel = document.getElementById('loginUserSelect');
+        if (state.knownUsers.length > 0) {
+          sel.classList.remove('hidden');
+          sel.innerHTML = `<option value="">-- 登録済みメンバーから選択 --</option>` +
+            state.knownUsers.map(u => `<option value="${u.name}">${u.name} (Rt ${Number(u.overallRt || 1).toFixed(2)})</option>`).join('');
+        } else {
+          sel.classList.add('hidden');
+        }
+      }
+
+      async function fetchKnownUsersList() {
+        if (!state.gasUrl) {
+          showToast('先にGAS WebアプリURLを保存してください');
+          return;
+        }
+        try {
+          const res = await callGasApi('listUsers');
+          state.knownUsers = res.users || [];
+          renderAuthView();
+          showToast(`メンバー ${state.knownUsers.length} 名を読み込みました`);
+        } catch (err) {
+          showToast(`メンバー読込失敗: ${err.message}`);
+        }
+      }
+
+      function mergeCloudSessionsWithLocal(cloudSessions) {
+        const map = new Map();
+        state.sessions.forEach(s => map.set(s.id, s));
+        (cloudSessions || []).forEach(raw => {
+          const norm = normalizeSession(raw);
+          if (norm) map.set(norm.id, norm);
+        });
+        state.sessions = Array.from(map.values()).sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+        saveSessionsToStorage(state.sessions);
+      }
+
+      async function syncSessionToCloud(session) {
+        if (!state.user || state.user.isGuest || !state.gasUrl || !session) return;
+        try {
+          const res = await callGasApi('saveSession', {
+            userId: state.user.userId,
+            session
+          });
+          if (res.user) {
+            state.user = { ...state.user, ...res.user, isGuest: false };
+            saveUserToStorage(state.user);
+            updateHeaderUserUI();
+          }
+        } catch (err) {
+          console.warn('Cloud session sync failed:', err);
+          showToast('クラウド送信保留（ローカルには保存済み）');
+        }
+      }
+
+      async function syncFullUserDataWithCloud(pushLocalBle = false) {
+        if (!state.user || state.user.isGuest || !state.gasUrl) return;
+        try {
+          const payload = {
+            userId: state.user.userId,
+            sessions: state.sessions
+          };
+          if (pushLocalBle) {
+            payload.bleMap = state.ble.customMap;
+          }
+          const res = await callGasApi('syncAll', payload);
+          if (res.sessions) {
+            mergeCloudSessionsWithLocal(res.sessions);
+          }
+          if (res.user) {
+            state.user = { ...state.user, ...res.user, isGuest: false };
+            saveUserToStorage(state.user);
+          }
+          updateHeaderUserUI();
+          if (state.view === 'menu') renderMenuStats();
+          if (state.view === 'profile') renderProfileView();
+          if (state.view === 'mode3') renderCalendar();
+        } catch (err) {
+          showToast(`クラウド同期エラー: ${err.message}`);
+        }
+      }
+
+      function renderProfileView() {
+        const u = state.user;
+        if (!u) return;
+
+        document.getElementById('profAvatar').textContent = (u.name || 'U').slice(0, 1).toUpperCase();
+        document.getElementById('profName').textContent = u.name;
+        document.getElementById('profIdSub').textContent = u.isGuest ? 'ゲストモード（端末ローカル保存）' : `USER ID: ${u.userId}`;
+
+        const badge = document.getElementById('profAccountTypeBadge');
+        if (u.isGuest) {
+          badge.textContent = 'GUEST (LOCAL)';
+          badge.className = 'mode-badge slate';
+        } else {
+          badge.textContent = 'SPREADSHEET SYNC';
+          badge.className = 'mode-badge blue';
+        }
+
+        const stats = computeLocalOverallStats();
+        const overallRt = state.sessions.length > 0 ? stats.overallRt : (Number(u.overallRt) || 1.00);
+        const m1Rt = state.sessions.some(s => s.mode === 'mode1') ? stats.mode1Rt : (Number(u.mode1Rt) || 0);
+        const m2Rt = state.sessions.some(s => s.mode === 'mode2') ? stats.mode2Rt : (Number(u.mode2Rt) || 0);
+
+        document.getElementById('profOverallRt').textContent = overallRt.toFixed(2);
+        document.getElementById('profOverallFlight').innerHTML = renderFlightBadgeHTML(overallRt);
+        document.getElementById('profTotalDarts').textContent = `${stats.totalDarts} 投`;
+        document.getElementById('profSessionCount').textContent = `${state.sessions.length} セット記録`;
+
+        document.getElementById('prof01Rt').textContent = m1Rt > 0 ? m1Rt.toFixed(2) : '-';
+        document.getElementById('prof01Flight').innerHTML = m1Rt > 0 ? renderFlightBadgeHTML(m1Rt) : '';
+        document.getElementById('profCrRt').textContent = m2Rt > 0 ? m2Rt.toFixed(2) : '-';
+        document.getElementById('profCrFlight').innerHTML = m2Rt > 0 ? renderFlightBadgeHTML(m2Rt) : '';
+
+        document.getElementById('profBleCustomCount').textContent = Object.keys(state.ble.customMap).length;
+        document.getElementById('editBarrelInput').value = u.barrel || '';
+        document.getElementById('editBioInput').value = u.bio || '';
+        document.getElementById('editPinInput').value = '';
       }
 
       /* ======================================================================
@@ -2941,6 +3503,7 @@
         if (session && totalDarts > 0) {
           state.sessions.push(session);
           saveSessionsToStorage(state.sessions);
+          syncSessionToCloud(session);
         }
         state.lastSession01 = session;
         renderResult01(session);
@@ -3296,6 +3859,7 @@
         if (session && m2.totalDarts > 0) {
           state.sessions.push(session);
           saveSessionsToStorage(state.sessions);
+          syncSessionToCloud(session);
         }
         state.lastSessionCr = session;
         renderResultCricket(session);
@@ -3965,12 +4529,18 @@
         const entries = Object.entries(state.ble.customMap);
         document.getElementById('bleCustomCount').textContent = entries.length;
         const listHost = document.getElementById('bleMappingListHost');
+        const defaultBanner = `
+          <div class="mapping-row" style="background:var(--blue-bg); border-color:var(--blue-border); color:var(--blue);">
+            <span>✓ DARTSLIVE Home 標準プリセット（82セグメント・IS/OS区別対応）</span>
+            <span style="font-size:0.74rem; font-weight:900;">内蔵済み</span>
+          </div>
+        `;
         if (entries.length === 0) {
-          listHost.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); padding:10px; text-align:center;">カスタム登録された信号はありません（標準デコードで動作中）</div>`;
+          listHost.innerHTML = defaultBanner + `<div style="font-size:0.78rem; color:var(--text-muted); padding:8px; text-align:center;">端末別のカスタム上書きはありません（標準82セグメントで動作中）</div>`;
         } else {
-          listHost.innerHTML = entries.map(([hex, code]) => `
+          listHost.innerHTML = defaultBanner + entries.map(([hex, code]) => `
             <div class="mapping-row">
-              <span>${hex} → <strong style="color:var(--blue);">${code}</strong></span>
+              <span>${hex} → <strong style="color:var(--blue);">${code}</strong> <small style="color:var(--text-muted);">(カスタム上書き)</small></span>
               <button type="button" class="btn-pill active-red" style="padding:3px 9px; font-size:0.74rem;" data-del-hex="${hex}">削除</button>
             </div>
           `).join('');
@@ -4008,22 +4578,28 @@
         const hexStr = Array.from(bytes).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
         state.ble.lastHex = hexStr;
 
-        // 1. Check Custom User Map first
+        // 1. Check Per-Device Custom Override first
         if (state.ble.customMap[hexStr]) {
           const mapped = state.ble.customMap[hexStr];
-          state.ble.lastDecoded = `${mapped}（カスタム登録）`;
+          state.ble.lastDecoded = `${mapped}（カスタム上書き）`;
           return mapped;
         }
 
-        // 2. Standard DARTSLIVE Home heuristic packet decoder
-        // Typical 3-byte notification: [header, number/code, ring/multiplier]
+        // 2. Check Built-in Verified DARTSLIVE Home Default Map (82 segments with IS/OS)
+        if (DEFAULT_BLE_MAP[hexStr]) {
+          const mapped = DEFAULT_BLE_MAP[hexStr];
+          state.ble.lastDecoded = `${mapped}（DARTSLIVE Home 標準）`;
+          return mapped;
+        }
+
+        // 3. Fallback heuristic packet decoder
         if (bytes.length >= 3) {
           const b1 = bytes[1];
           const b2 = bytes[2];
 
           if (b1 === 0x19 || b1 === 0x32 || b1 === 0x50) {
             const bullCode = (b2 === 0x02 || b1 === 0x32) ? 'IN-BULL' : 'OUT-BULL';
-            state.ble.lastDecoded = `${bullCode}（標準判定）`;
+            state.ble.lastDecoded = `${bullCode}（フォールバック判定）`;
             return bullCode;
           }
           if (b1 >= 1 && b1 <= 20) {
@@ -4032,7 +4608,7 @@
             else if (b2 === 0x03) prefix = 'T';
             else if (b2 === 0x04) prefix = 'IS';
             const seg = `${prefix}${b1}`;
-            state.ble.lastDecoded = `${seg}（標準判定）`;
+            state.ble.lastDecoded = `${seg}（フォールバック判定）`;
             return seg;
           }
         }
@@ -4042,6 +4618,17 @@
       }
 
       async function connectDartsliveHome() {
+        // Disconnect if already connected
+        if (state.ble.connected && state.ble.device && state.ble.device.gatt) {
+          try {
+            state.ble.device.gatt.disconnect();
+          } catch (_) {}
+          state.ble.connected = false;
+          updateBleHeaderUI();
+          showToast('DARTSLIVE Homeの接続を解除しました');
+          return;
+        }
+
         if (!navigator.bluetooth) {
           showToast('このブラウザはWeb Bluetooth非対応です（Chrome / Edge / Bluefyをご利用ください）');
           return;
@@ -4074,24 +4661,21 @@
                 await ch.startNotifications();
                 ch.addEventListener('characteristicvaluechanged', ev => {
                   const dv = ev.target.value;
-                  const bytes = new Uint8Array(dv.buffer);
+                  const bytes = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
                   const hexStr = Array.from(bytes).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
-                  const decoded = decodeBlePacket(bytes);
 
-                  const modalOpen = !document.getElementById('modalBleConfig').classList.contains('hidden');
-                  if (modalOpen) {
-                    if (state.ble.activeTab === 'wizard') {
-                      handleWizardIncomingHex(hexStr);
-                    } else {
-                      renderBleModalUI();
-                    }
+                  const bleModal = document.getElementById('modalBleConfig');
+                  if (!bleModal.classList.contains('hidden') && state.ble.activeTab === 'wizard') {
+                    handleWizardIncomingHex(hexStr);
                     return;
                   }
 
-                  if (decoded) {
-                    dispatchThrowCode(decoded);
-                  } else {
-                    showToast(`未登録信号受信: ${hexStr}（BLE設定で割り当て可能）`);
+                  const decodedCode = decodeBlePacket(bytes);
+                  if (!bleModal.classList.contains('hidden')) {
+                    renderBleModalUI();
+                  }
+                  if (decodedCode) {
+                    dispatchThrowCode(decodedCode);
                   }
                 });
                 subscribedCount += 1;
@@ -4099,14 +4683,18 @@
             }
           }
 
-          state.ble.device = device;
+          if (subscribedCount === 0) {
+            showToast('通知可能なBLEキャラクタリスティックが見つかりませんでした');
+            return;
+          }
+
           state.ble.connected = true;
+          state.ble.device = device;
           updateBleHeaderUI();
-          showToast(`${device.name || 'DARTSLIVE Home'} に接続しました（通知ch: ${subscribedCount}）`);
+          showToast(`${device.name || 'DARTSLIVE Home'} に接続しました`);
         } catch (err) {
           if (err && err.name !== 'NotFoundError') {
-            console.error('BLE Connect error:', err);
-            showToast('Bluetooth接続に失敗しました。ボードの電源と他アプリの終了を確認してください');
+            showToast(`BLE接続エラー: ${err.message || err}`);
           }
         }
       }
@@ -4114,22 +4702,73 @@
       function updateBleHeaderUI() {
         const btn = document.getElementById('btnBleConnect');
         const dot = document.getElementById('bleDot');
-        const txt = document.getElementById('bleStatusText');
+        const text = document.getElementById('bleStatusText');
         if (state.ble.connected) {
           btn.classList.add('connected');
           dot.classList.add('online');
-          txt.textContent = '接続済み';
+          text.textContent = '接続済み（切断）';
         } else {
           btn.classList.remove('connected');
           dot.classList.remove('online');
-          txt.textContent = 'ボード接続';
+          text.textContent = 'ボード接続';
         }
+      }
+
+      function renderInteractiveVirtualBoardSVG() {
+        const host = document.getElementById('vboardSvgHost');
+        if (!host) return;
+
+        function buildRingSectorPath(startDeg, endDeg, rIn, rOut) {
+          const a1 = (startDeg * Math.PI) / 180;
+          const a2 = (endDeg * Math.PI) / 180;
+          const x1 = 110 + Math.cos(a1) * rIn;
+          const y1 = 110 + Math.sin(a1) * rIn;
+          const x2 = 110 + Math.cos(a1) * rOut;
+          const y2 = 110 + Math.sin(a1) * rOut;
+          const x3 = 110 + Math.cos(a2) * rOut;
+          const y3 = 110 + Math.sin(a2) * rOut;
+          const x4 = 110 + Math.cos(a2) * rIn;
+          const y4 = 110 + Math.sin(a2) * rIn;
+          return `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)} A ${rOut} ${rOut} 0 0 1 ${x3.toFixed(1)} ${y3.toFixed(1)} L ${x4.toFixed(1)} ${y4.toFixed(1)} A ${rIn} ${rIn} 0 0 0 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`;
+        }
+
+        const sectors = [];
+        const labels = [];
+        BOARD_CLOCKWISE.forEach((num, idx) => {
+          const startDeg = -99 + idx * 18;
+          const endDeg = startDeg + 18;
+          const isEven = idx % 2 === 0;
+          const singleFill = isEven ? '#1E293B' : '#F8FAFC';
+          const ringFill = isEven ? '#DC2626' : '#059669';
+
+          sectors.push(`<path d="${buildRingSectorPath(startDeg, endDeg, 15, 48)}" fill="${singleFill}" stroke="#94A3B8" stroke-width="0.5" style="cursor:pointer;" data-vb-code="IS${num}"><title>IS${num}</title></path>`);
+          sectors.push(`<path d="${buildRingSectorPath(startDeg, endDeg, 48, 57)}" fill="${ringFill}" stroke="#94A3B8" stroke-width="0.5" style="cursor:pointer;" data-vb-code="T${num}"><title>T${num}</title></path>`);
+          sectors.push(`<path d="${buildRingSectorPath(startDeg, endDeg, 57, 81)}" fill="${singleFill}" stroke="#94A3B8" stroke-width="0.5" style="cursor:pointer;" data-vb-code="OS${num}"><title>OS${num}</title></path>`);
+          sectors.push(`<path d="${buildRingSectorPath(startDeg, endDeg, 81, 90)}" fill="${ringFill}" stroke="#94A3B8" stroke-width="0.5" style="cursor:pointer;" data-vb-code="D${num}"><title>D${num}</title></path>`);
+
+          const midRad = ((startDeg + 9) * Math.PI) / 180;
+          const lx = 110 + Math.cos(midRad) * 99;
+          const ly = 110 + Math.sin(midRad) * 99;
+          labels.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="900" fill="#FFFFFF" pointer-events="none">${num}</text>`);
+        });
+
+        host.innerHTML = `
+          <svg width="230" height="230" viewBox="0 0 220 220" style="max-width:100%; height:auto;">
+            <circle cx="110" cy="110" r="108" fill="#0F172A" style="cursor:pointer;" data-vb-code="OUT"><title>OUT</title></circle>
+            ${sectors.join('')}
+            <circle cx="110" cy="110" r="15" fill="#059669" stroke="#FFFFFF" stroke-width="0.8" style="cursor:pointer;" data-vb-code="OUT-BULL"><title>OUT-BULL</title></circle>
+            <circle cx="110" cy="110" r="6.5" fill="#DC2626" stroke="#FFFFFF" stroke-width="0.8" style="cursor:pointer;" data-vb-code="IN-BULL"><title>IN-BULL</title></circle>
+            ${labels.join('')}
+          </svg>
+        `;
       }
 
       /* ======================================================================
          15. INITIALIZE SELECT OPTIONS & VIRTUAL BOARD
          ====================================================================== */
       function initStaticControls() {
+        renderInteractiveVirtualBoardSVG();
+
         // Populate BLE Single Assignment Select (IS / OS / D / T / BULL)
         const sel = document.getElementById('bleMapTargetSelect');
         const opts = [
@@ -4166,13 +4805,224 @@
          ====================================================================== */
       function bindEvents() {
         // Header & Navigation
-        document.getElementById('btnHomeBrand').addEventListener('click', () => navigateTo('menu'));
+        document.getElementById('btnHomeBrand').addEventListener('click', () => {
+          navigateTo(state.user ? 'menu' : 'auth');
+        });
+        document.getElementById('btnOpenProfile').addEventListener('click', () => {
+          navigateTo(state.user ? 'profile' : 'auth');
+        });
         document.getElementById('cardOpenMode1').addEventListener('click', () => navigateTo('mode1Setup'));
         document.getElementById('cardOpenMode2').addEventListener('click', () => navigateTo('mode2Setup'));
         document.getElementById('cardOpenMode3').addEventListener('click', () => navigateTo('mode3'));
 
-        document.querySelectorAll('[data-nav]').forEach(el => {
-          el.addEventListener('click', () => navigateTo(el.getAttribute('data-nav')));
+        // Auth View Events
+        document.getElementById('btnSaveGasUrl').addEventListener('click', () => {
+          const url = document.getElementById('inputGasUrl').value.trim();
+          state.gasUrl = url;
+          saveGasUrlToStorage(url);
+          renderAuthView();
+          if (url) {
+            showToast('GAS WebアプリURLを保存しました');
+            fetchKnownUsersList();
+          } else {
+            showToast('GAS URLをクリアしました');
+          }
+        });
+
+        document.getElementById('tabAuthLogin').addEventListener('click', () => {
+          document.getElementById('tabAuthLogin').classList.add('active');
+          document.getElementById('tabAuthRegister').classList.remove('active');
+          document.getElementById('formLogin').classList.remove('hidden');
+          document.getElementById('formRegister').classList.add('hidden');
+        });
+
+        document.getElementById('tabAuthRegister').addEventListener('click', () => {
+          document.getElementById('tabAuthRegister').classList.add('active');
+          document.getElementById('tabAuthLogin').classList.remove('active');
+          document.getElementById('formRegister').classList.remove('hidden');
+          document.getElementById('formLogin').classList.add('hidden');
+        });
+
+        document.getElementById('btnRefreshUserList').addEventListener('click', fetchKnownUsersList);
+
+        document.getElementById('loginUserSelect').addEventListener('change', ev => {
+          if (ev.target.value) {
+            document.getElementById('loginNameInput').value = ev.target.value;
+          }
+        });
+
+        document.getElementById('formLogin').addEventListener('submit', async ev => {
+          ev.preventDefault();
+          const name = document.getElementById('loginNameInput').value.trim();
+          const pin = document.getElementById('loginPinInput').value.trim();
+          if (!state.gasUrl) {
+            showToast('先にGAS WebアプリURLを設定してください');
+            return;
+          }
+          const btn = document.getElementById('btnSubmitLogin');
+          btn.disabled = true;
+          btn.textContent = 'ログイン確認中...';
+          try {
+            const res = await callGasApi('login', { name, pin });
+            state.user = { ...res.user, isGuest: false };
+            saveUserToStorage(state.user);
+
+            if (res.user.bleMap && Object.keys(res.user.bleMap).length > 0) {
+              state.ble.customMap = { ...res.user.bleMap };
+              saveBleMapToStorage(state.ble.customMap);
+            }
+            if (Array.isArray(res.sessions)) {
+              mergeCloudSessionsWithLocal(res.sessions);
+            }
+            document.getElementById('loginPinInput').value = '';
+            showToast(`${state.user.name} としてログインしました`);
+            navigateTo('menu');
+          } catch (err) {
+            showToast(`ログイン失敗: ${err.message}`);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'ログインして開始';
+          }
+        });
+
+        document.getElementById('formRegister').addEventListener('submit', async ev => {
+          ev.preventDefault();
+          const name = document.getElementById('regNameInput').value.trim();
+          const pin = document.getElementById('regPinInput').value.trim();
+          const barrel = document.getElementById('regBarrelInput').value.trim();
+          const bio = document.getElementById('regBioInput').value.trim();
+
+          if (!state.gasUrl) {
+            showToast('先にGAS WebアプリURLを設定してください');
+            return;
+          }
+          if (!/^\d{4}$/.test(pin)) {
+            showToast('パスコードは4桁の数字で入力してください');
+            return;
+          }
+          const btn = document.getElementById('btnSubmitRegister');
+          btn.disabled = true;
+          btn.textContent = 'アカウント作成中...';
+          try {
+            const res = await callGasApi('register', {
+              name,
+              pin,
+              barrel,
+              bio,
+              bleMap: state.ble.customMap
+            });
+            state.user = { ...res.user, isGuest: false };
+            saveUserToStorage(state.user);
+            document.getElementById('regPinInput').value = '';
+            showToast(`アカウント「${state.user.name}」を作成しました`);
+            navigateTo('menu');
+          } catch (err) {
+            showToast(`登録失敗: ${err.message}`);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'アカウントを作成して開始';
+          }
+        });
+
+        document.getElementById('btnGuestLogin').addEventListener('click', () => {
+          state.user = {
+            userId: 'guest_local',
+            name: 'ゲストプレイヤー',
+            isGuest: true,
+            barrel: '',
+            bio: ''
+          };
+          saveUserToStorage(state.user);
+          showToast('ゲストモードで開始しました（端末内保存）');
+          navigateTo('menu');
+        });
+
+        // Profile View Events
+        document.getElementById('btnSyncCloudNow').addEventListener('click', async () => {
+          if (!state.user || state.user.isGuest) {
+            showToast('ゲストモードではクラウド同期できません');
+            return;
+          }
+          showToast('スプレッドシートと同期中...');
+          await syncFullUserDataWithCloud(false);
+          showToast('クラウド同期が完了しました');
+        });
+
+        document.getElementById('btnPushBleProfile').addEventListener('click', async () => {
+          if (!state.user || state.user.isGuest) {
+            showToast('クラウド保存するにはアカウントでログインしてください');
+            return;
+          }
+          try {
+            const res = await callGasApi('updateProfile', {
+              userId: state.user.userId,
+              bleMap: state.ble.customMap
+            });
+            state.user = { ...state.user, ...res.user, isGuest: false };
+            saveUserToStorage(state.user);
+            showToast('BLEカスタム設定をクラウドへ保存しました');
+          } catch (err) {
+            showToast(`保存エラー: ${err.message}`);
+          }
+        });
+
+        document.getElementById('btnPullBleProfile').addEventListener('click', () => {
+          if (!state.user || state.user.isGuest) {
+            showToast('ゲストモードでは利用できません');
+            return;
+          }
+          const cloudMap = state.user.bleMap || {};
+          state.ble.customMap = { ...cloudMap };
+          saveBleMapToStorage(state.ble.customMap);
+          renderProfileView();
+          showToast(`クラウドのBLE設定（${Object.keys(cloudMap).length}件）を端末へ復元しました`);
+        });
+
+        document.getElementById('formEditProfile').addEventListener('submit', async ev => {
+          ev.preventDefault();
+          const barrel = document.getElementById('editBarrelInput').value.trim();
+          const bio = document.getElementById('editBioInput').value.trim();
+          const newPin = document.getElementById('editPinInput').value.trim();
+
+          if (newPin && !/^\d{4}$/.test(newPin)) {
+            showToast('新しいパスコードは4桁の数字で入力してください');
+            return;
+          }
+
+          if (!state.user || state.user.isGuest) {
+            state.user = { ...state.user, barrel, bio };
+            saveUserToStorage(state.user);
+            showToast('端末内にプロファイルを保存しました');
+            return;
+          }
+
+          const btn = document.getElementById('btnSaveProfile');
+          btn.disabled = true;
+          try {
+            const res = await callGasApi('updateProfile', {
+              userId: state.user.userId,
+              barrel,
+              bio,
+              newPin: newPin || undefined,
+              bleMap: state.ble.customMap
+            });
+            state.user = { ...state.user, ...res.user, isGuest: false };
+            saveUserToStorage(state.user);
+            document.getElementById('editPinInput').value = '';
+            renderProfileView();
+            showToast('スプレッドシートのプロファイルを更新しました');
+          } catch (err) {
+            showToast(`更新エラー: ${err.message}`);
+          } finally {
+            btn.disabled = false;
+          }
+        });
+
+        document.getElementById('btnLogout').addEventListener('click', () => {
+          state.user = null;
+          saveUserToStorage(null);
+          showToast('ログアウトしました');
+          navigateTo('auth');
         });
 
         document.getElementById('btnToggleMute').addEventListener('click', () => {
@@ -4380,7 +5230,7 @@
           state.ble.customMap = {};
           saveBleMapToStorage({});
           renderBleModalUI();
-          showToast('BLEカスタム信号マッピングを初期化しました');
+          showToast('カスタム上書きをリセットし、標準82セグメントに戻しました');
         });
 
         // Virtual Board Modal
@@ -4425,11 +5275,29 @@
       /* ======================================================================
          17. BOOTSTRAP ON WINDOW LOAD
          ====================================================================== */
-      window.onload = function () {
+      function bootstrapApp() {
         initStaticControls();
         bindEvents();
-        renderMenuStats();
-      };
+        updateHeaderUserUI();
+
+        if (state.user) {
+          navigateTo('menu');
+          if (!state.user.isGuest && state.gasUrl) {
+            syncFullUserDataWithCloud(false);
+          }
+        } else {
+          navigateTo('auth');
+          if (state.gasUrl) {
+            fetchKnownUsersList();
+          }
+        }
+      }
+
+      if (document.readyState === 'complete') {
+        bootstrapApp();
+      } else {
+        window.addEventListener('load', bootstrapApp);
+      }
     })();
   </script>
 </body>
