@@ -13,16 +13,14 @@
        DARK ESPORTS THEME TOKENS & BASE STYLES
        ========================================================================== */
     :root {
-      --bg-base: #0b0f19;
-      --bg-card: #131a2a;
-      --bg-elevated: #1a2336;
-      --border-subtle: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(148, 163, 184, 0.32);
+      --bg-base: #080c14;
+      --bg-card: #111827;
+      --bg-elevated: #1a2436;
       --cyan: #00e5ff;
-      --emerald: #00e676;
-      --amber: #ffab00;
-      --violet: #b388ff;
-      --rose: #ff5252;
+      --orange: #ff6b00;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --violet: #a855f7;
     }
 
     * {
@@ -49,7 +47,7 @@
       justify-content: center;
       padding: 2px 9px;
       border-radius: 6px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 900;
       letter-spacing: 0.05em;
       line-height: 1.25;
@@ -63,20 +61,17 @@
     .flight-AA { background: rgba(248, 113, 113, 0.22); color: #f87171; border-color: rgba(248, 113, 113, 0.55); }
     .flight-SA { background: rgba(250, 204, 21, 0.22); color: #facc15; border-color: rgba(250, 204, 21, 0.6); box-shadow: 0 0 12px rgba(250, 204, 21, 0.25); }
 
-    /* Glow Accents */
-    .glow-cyan { box-shadow: 0 0 24px rgba(0, 229, 255, 0.14); }
-    .glow-emerald { box-shadow: 0 0 24px rgba(0, 230, 118, 0.14); }
-    .glow-amber { box-shadow: 0 0 24px rgba(255, 171, 0, 0.16); }
-    .glow-violet { box-shadow: 0 0 24px rgba(179, 136, 255, 0.14); }
-
+    /* Neon Glow Helpers */
+    .glow-cyan { box-shadow: 0 0 24px rgba(0, 229, 255, 0.12); }
+    .glow-orange { box-shadow: 0 0 24px rgba(255, 107, 0, 0.14); }
+    .glow-emerald { box-shadow: 0 0 24px rgba(16, 185, 129, 0.12); }
     .text-glow-cyan { text-shadow: 0 0 28px rgba(0, 229, 255, 0.45); }
-    .text-glow-emerald { text-shadow: 0 0 28px rgba(0, 230, 118, 0.45); }
-    .text-glow-amber { text-shadow: 0 0 28px rgba(255, 171, 0, 0.45); }
+    .text-glow-orange { text-shadow: 0 0 28px rgba(255, 107, 0, 0.45); }
+    .text-glow-emerald { text-shadow: 0 0 28px rgba(16, 185, 129, 0.45); }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0b0f19; }
-    ::-webkit-scrollbar-thumb { background: #28354f; border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: #080c14; }
+    ::-webkit-scrollbar-thumb { background: #26334d; border-radius: 999px; }
 
     @keyframes pulseDot {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -85,15 +80,15 @@
     .pulse-dot { animation: pulseDot 1.4s infinite ease-in-out; }
   </style>
 </head>
-<body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col selection:bg-[#00e5ff] selection:text-slate-950">
+<body class="bg-[#080c14] text-slate-100 min-h-screen flex flex-col selection:bg-[#00e5ff] selection:text-slate-950">
 
   <!-- ========================================================================
        PERSISTENT TOP HEADER
        ======================================================================== -->
-  <header class="sticky top-0 z-40 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
+  <header class="sticky top-0 z-40 bg-[#080c14]/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap">
       <!-- Brand Logo (Returns to Menu) -->
-      <button type="button" id="btnBrandHome" class="flex items-center gap-3 text-left group rounded-xl p-1.5 hover:bg-slate-800/60 transition">
+      <button type="button" id="btnBrandHome" class="flex items-center gap-3 text-left group rounded-xl p-1 hover:bg-slate-800/60 transition">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00e5ff] to-blue-600 text-slate-950 font-black text-base flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
           DP
         </div>
@@ -103,33 +98,28 @@
         </div>
       </button>
 
-      <!-- Action Controls -->
+      <!-- Global Controls -->
       <div class="flex items-center gap-2 flex-wrap">
         <!-- Bluetooth Connect -->
-        <button type="button" id="btnBleConnect" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#131a2a] border border-slate-700 hover:border-[#00e5ff] text-slate-200 transition">
+        <button type="button" id="btnBleConnect" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#111827] border border-slate-700 hover:border-[#00e5ff] text-slate-200 transition">
           <span id="bleDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
           <span id="bleStatusLabel">ボード接続</span>
         </button>
 
-        <!-- BLE Settings -->
-        <button type="button" id="btnOpenBleSettings" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#131a2a] border border-slate-700 hover:border-slate-500 text-slate-200 transition">
-          <span>⚙ BLE設定</span>
-        </button>
-
-        <!-- Virtual Dartboard -->
-        <button type="button" id="btnOpenVirtualBoard" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#131a2a] border border-slate-700 hover:border-[#ffab00] text-slate-200 transition">
-          <span>🎯 仮想ボード</span>
+        <!-- BLE Settings & Virtual Board -->
+        <button type="button" id="btnOpenBleSettings" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#111827] border border-slate-700 hover:border-[#ff6b00] text-slate-200 transition">
+          <span>⚙ BLE設定 / 仮想ボード</span>
         </button>
 
         <!-- Sound Toggle -->
-        <button type="button" id="btnToggleMute" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#131a2a] border border-slate-700 hover:border-slate-500 text-slate-200 transition" title="効果音 ON/OFF">
+        <button type="button" id="btnToggleMute" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#111827] border border-slate-700 hover:border-slate-500 text-slate-200 transition" title="効果音 ON/OFF">
           <span id="muteLabel">🔊</span>
         </button>
 
         <!-- User Profile Chip -->
         <button type="button" id="btnHeaderUser" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-cyan-950/60 border border-[#00e5ff]/40 text-[#00e5ff] hover:bg-cyan-900/60 transition">
           <span>👤</span>
-          <span id="headerUserName">ゲスト</span>
+          <span id="headerUserName">ログイン</span>
           <span id="headerUserBadge" class="tabular"></span>
         </button>
       </div>
@@ -145,7 +135,7 @@
          VIEW 0: LOGIN / REGISTER / GUEST STARTUP
          ====================================================================== -->
     <section id="viewAuth" class="hidden flex-1 flex items-center justify-center py-4">
-      <div class="w-full max-w-md bg-[#131a2a] border border-slate-800 rounded-3xl p-7 shadow-2xl flex flex-col gap-5">
+      <div class="w-full max-w-md bg-[#111827] border border-slate-800 rounded-3xl p-7 shadow-2xl flex flex-col gap-5">
         <div class="text-center">
           <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-[#00e5ff] to-blue-600 text-slate-950 font-black text-xl flex items-center justify-center shadow-lg shadow-cyan-500/25">
             DP
@@ -155,8 +145,8 @@
         </div>
 
         <!-- Tabs -->
-        <div class="grid grid-cols-2 gap-1.5 bg-[#0b0f19] p-1.5 rounded-xl border border-slate-800">
-          <button type="button" id="tabAuthLogin" class="py-2 rounded-lg text-sm font-extrabold bg-[#1a2336] text-[#00e5ff] shadow">ログイン</button>
+        <div class="grid grid-cols-2 gap-1.5 bg-[#080c14] p-1.5 rounded-xl border border-slate-800">
+          <button type="button" id="tabAuthLogin" class="py-2 rounded-lg text-sm font-extrabold bg-[#1a2436] text-[#00e5ff] shadow">ログイン</button>
           <button type="button" id="tabAuthRegister" class="py-2 rounded-lg text-sm font-extrabold text-slate-400 hover:text-white">新規アカウント作成</button>
         </div>
 
@@ -164,11 +154,11 @@
         <form id="formLogin" class="flex flex-col gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-400 mb-1.5" for="loginName">ユーザー名</label>
-            <input type="text" id="loginName" required placeholder="登録した名前を入力" class="w-full px-4 py-3 rounded-xl bg-[#0b0f19] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-bold" />
+            <input type="text" id="loginName" required placeholder="登録した名前を入力" class="w-full px-4 py-3 rounded-xl bg-[#080c14] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-bold" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-400 mb-1.5" for="loginPin">パスコード（数字4桁）</label>
-            <input type="password" id="loginPin" required maxlength="4" inputmode="numeric" pattern="\d{4}" placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-[#0b0f19] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-black text-xl text-center tracking-[0.4em] tabular" />
+            <input type="password" id="loginPin" required maxlength="4" inputmode="numeric" pattern="\d{4}" placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-[#080c14] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-black text-xl text-center tracking-[0.4em] tabular" />
           </div>
           <button type="submit" id="btnSubmitLogin" class="w-full py-3.5 rounded-xl font-black text-base bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 shadow-lg shadow-cyan-500/20 transition">
             ログインして開始
@@ -179,19 +169,19 @@
         <form id="formRegister" class="hidden flex flex-col gap-3.5">
           <div>
             <label class="block text-xs font-bold text-slate-400 mb-1" for="regName">ユーザー名（表示名）</label>
-            <input type="text" id="regName" required maxlength="20" placeholder="例: タロウ" class="w-full px-4 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-bold" />
+            <input type="text" id="regName" required maxlength="20" placeholder="例: タロウ" class="w-full px-4 py-2.5 rounded-xl bg-[#080c14] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-bold" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-400 mb-1" for="regPin">パスコード（好きな数字4桁）</label>
-            <input type="password" id="regPin" required maxlength="4" inputmode="numeric" pattern="\d{4}" placeholder="1234" class="w-full px-4 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-black text-xl text-center tracking-[0.4em] tabular" />
+            <input type="password" id="regPin" required maxlength="4" inputmode="numeric" pattern="\d{4}" placeholder="1234" class="w-full px-4 py-2.5 rounded-xl bg-[#080c14] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-black text-xl text-center tracking-[0.4em] tabular" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-400 mb-1" for="regBarrel">使用バレル（任意）</label>
-            <input type="text" id="regBarrel" maxlength="40" placeholder="例: TARGET RISING SUN G8" class="w-full px-4 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-semibold text-sm" />
+            <input type="text" id="regBarrel" maxlength="40" placeholder="例: TARGET RISING SUN G8" class="w-full px-4 py-2.5 rounded-xl bg-[#080c14] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-semibold text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-400 mb-1" for="regBio">一言コメント（任意）</label>
-            <input type="text" id="regBio" maxlength="60" placeholder="例: Aフライト目指して毎日練習中" class="w-full px-4 py-2.5 rounded-xl bg-[#0b0f19] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-semibold text-sm" />
+            <label class="block text-xs font-bold text-slate-400 mb-1" for="regComment">一言コメント（任意）</label>
+            <input type="text" id="regComment" maxlength="60" placeholder="例: Aフライト目指して毎日練習中" class="w-full px-4 py-2.5 rounded-xl bg-[#080c14] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-semibold text-sm" />
           </div>
           <button type="submit" id="btnSubmitRegister" class="w-full py-3.5 rounded-xl font-black text-base bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 shadow-lg shadow-cyan-500/20 transition mt-1">
             アカウントを作成して開始
@@ -199,174 +189,182 @@
         </form>
 
         <div class="pt-3 border-t border-slate-800">
-          <button type="button" id="btnGuestMode" class="w-full py-3 rounded-xl font-bold text-sm bg-[#1a2336] hover:bg-slate-800 border border-slate-700 text-slate-300 transition">
-            オフライン／ゲストで練習（端末内に保存）
+          <button type="button" id="btnGuestMode" class="w-full py-3 rounded-xl font-bold text-sm bg-[#1a2436] hover:bg-slate-800 border border-slate-700 text-slate-300 transition">
+            ゲストとしてそのまま練習する（端末内に保存）
           </button>
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         VIEW 1: MAIN MENU (6 CARDS GRID)
+         VIEW 1: MAIN MENU (5 PRACTICE MODES + RANKING + DATA)
          ====================================================================== -->
     <section id="viewMenu" class="hidden flex-1 flex flex-col gap-6">
       <div class="flex items-end justify-between flex-wrap gap-3">
         <div>
           <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">トレーニングメニュー</h1>
-          <p class="text-sm text-slate-400 mt-1">練習モード・道場・履歴・メンバーランキングを選択してください</p>
+          <p class="text-sm text-slate-400 mt-1">5種類の練習モード・メンバーランキング・練習履歴＆着弾分析</p>
         </div>
-        <div class="flex items-center gap-3 bg-[#131a2a] border border-slate-800 px-4 py-2.5 rounded-2xl tabular">
+        <div class="flex items-center gap-3 bg-[#111827] border border-slate-800 px-4 py-2.5 rounded-2xl tabular">
           <span class="text-xs font-bold text-slate-400">総合 RATING</span>
           <span id="menuOverallRt" class="text-xl font-black text-white">1.00</span>
           <span id="menuOverallFlight"></span>
         </div>
       </div>
 
+      <!-- Practice Modes Section -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- MODE 01: ブル・01練習 -->
-        <button type="button" data-open-mode="mode1Setup" class="group bg-[#131a2a] border-2 border-slate-800 hover:border-[#00e5ff] rounded-3xl p-6 text-left flex flex-col justify-between gap-5 transition hover:-translate-y-1 glow-cyan">
+        <!-- MODE 01: 01 ブル＆アレンジ練習 -->
+        <button type="button" data-open-mode="mode1Setup" class="group bg-[#111827] border-2 border-slate-800 hover:border-[#00e5ff] rounded-3xl p-6 text-left flex flex-col justify-between gap-4 transition hover:-translate-y-1 glow-cyan">
           <div>
             <div class="flex items-center justify-between">
               <span class="px-3 py-1 rounded-full text-xs font-black tracking-wider bg-cyan-500/15 text-[#00e5ff] border border-[#00e5ff]/30">MODE 01</span>
               <span class="text-slate-500 group-hover:text-[#00e5ff] font-black text-xl transition">→</span>
             </div>
-            <h2 class="text-2xl font-black text-white mt-3">ブル・01練習</h2>
-            <p class="text-xs font-bold text-[#00e5ff] mt-1">スタンダード30 / ノルマ増減式サバイバル</p>
-            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-              ブル決定力とプレッシャー耐性を鍛える01基礎トレーニング。終了時に01レートを算出します。
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-3">01 ブル＆アレンジ練習</h2>
+            <p class="text-xs font-bold text-[#00e5ff] mt-1">スタンダード30 / ノルマ増減式</p>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              ブル決定力とプレッシャー耐性を強化。ファースト率・クラッチ率・01レートを精密計測します。
             </p>
           </div>
-          <div class="bg-[#0b0f19]/80 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between tabular">
+          <div class="bg-[#080c14]/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between tabular">
             <span class="text-xs font-bold text-slate-400">01 通算 RT</span>
             <span id="menu01Stats" class="text-base font-black text-[#00e5ff]">-</span>
           </div>
         </button>
 
-        <!-- MODE 02: クリケット練習 -->
-        <button type="button" data-open-mode="mode2Setup" class="group bg-[#131a2a] border-2 border-slate-800 hover:border-[#00e676] rounded-3xl p-6 text-left flex flex-col justify-between gap-5 transition hover:-translate-y-1 glow-emerald">
+        <!-- MODE 02: クリケット 練習モード -->
+        <button type="button" data-open-mode="mode2Setup" class="group bg-[#111827] border-2 border-slate-800 hover:border-[#10b981] rounded-3xl p-6 text-left flex flex-col justify-between gap-4 transition hover:-translate-y-1 glow-emerald">
           <div>
             <div class="flex items-center justify-between">
-              <span class="px-3 py-1 rounded-full text-xs font-black tracking-wider bg-emerald-500/15 text-[#00e676] border border-[#00e676]/30">MODE 02</span>
-              <span class="text-slate-500 group-hover:text-[#00e676] font-black text-xl transition">→</span>
+              <span class="px-3 py-1 rounded-full text-xs font-black tracking-wider bg-emerald-500/15 text-[#10b981] border border-[#10b981]/30">MODE 02</span>
+              <span class="text-slate-500 group-hover:text-[#10b981] font-black text-xl transition">→</span>
             </div>
-            <h2 class="text-2xl font-black text-white mt-3">クリケット練習</h2>
-            <p class="text-xs font-bold text-[#00e676] mt-1">マーク・クリアランス（3マーク / 5マーク）</p>
-            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-              20〜BULLの7ターゲットを指定マーク数ずつ最短クリア。順番・ランダム両対応。
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-3">クリケット 練習モード</h2>
+            <p class="text-xs font-bold text-[#10b981] mt-1">3マーク / 5マーク（順番・ランダム）</p>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              20〜BULLの7ターゲットを最短マーククリア。スイッチ率・ナンバー別投数・CRICKET RTを算出します。
             </p>
           </div>
-          <div class="bg-[#0b0f19]/80 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between tabular">
+          <div class="bg-[#080c14]/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between tabular">
             <span class="text-xs font-bold text-slate-400">CRICKET 通算 RT</span>
-            <span id="menuCrStats" class="text-base font-black text-[#00e676]">-</span>
+            <span id="menuCrStats" class="text-base font-black text-[#10b981]">-</span>
           </div>
         </button>
 
-        <!-- MODE 03: カウントアップ道場 (NEW) -->
-        <button type="button" data-open-mode="countup50Setup" class="group bg-[#131a2a] border-2 border-amber-500/40 hover:border-[#ffab00] rounded-3xl p-6 text-left flex flex-col justify-between gap-5 transition hover:-translate-y-1 glow-amber">
+        <!-- MODE 03: カウントアップ道場（50R） -->
+        <button type="button" data-open-mode="countup50Setup" class="group bg-[#111827] border-2 border-slate-800 hover:border-[#ff6b00] rounded-3xl p-6 text-left flex flex-col justify-between gap-4 transition hover:-translate-y-1 glow-orange">
           <div>
             <div class="flex items-center justify-between">
-              <span class="px-3 py-1 rounded-full text-xs font-black tracking-wider bg-amber-500/20 text-[#ffab00] border border-[#ffab00]/40">MODE 03 • NEW</span>
-              <span class="text-slate-500 group-hover:text-[#ffab00] font-black text-xl transition">→</span>
+              <span class="px-3 py-1 rounded-full text-xs font-black tracking-wider bg-orange-500/15 text-[#ff6b00] border border-[#ff6b00]/40">MODE 03</span>
+              <span class="text-slate-500 group-hover:text-[#ff6b00] font-black text-xl transition">→</span>
             </div>
-            <h2 class="text-2xl font-black text-white mt-3">カウントアップ道場</h2>
-            <p class="text-xs font-bold text-[#ffab00] mt-1">50ラウンド耐久シンプルカウントアップ（全150投）</p>
-            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-              50R完走を目指す持久力・安定感強化モード。50R換算予測スコアや1,000点刻み演出搭載（途中保存可）。
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-3">カウントアップ道場（50R）</h2>
+            <p class="text-xs font-bold text-[#ff6b00] mt-1">50ラウンド耐久（全150投 • 途中保存可）</p>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              50R換算予測スコアやHAT TRICK / HIGH TON / LOW TONを計測。1,000点突破ごとにファンファーレ演出。
             </p>
           </div>
-          <div class="bg-[#0b0f19]/80 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between tabular">
+          <div class="bg-[#080c14]/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between tabular">
             <span class="text-xs font-bold text-slate-400">道場ハイスコア</span>
-            <span id="menuCu50Best" class="text-base font-black text-[#ffab00]">-</span>
+            <span id="menuCu50Best" class="text-base font-black text-[#ff6b00]">-</span>
           </div>
         </button>
 
-        <!-- MODE 04: クリケットカウントアップ道場 (NEW) -->
-        <button type="button" data-open-mode="cricket50Setup" class="group bg-[#131a2a] border-2 border-teal-500/40 hover:border-teal-400 rounded-3xl p-6 text-left flex flex-col justify-between gap-5 transition hover:-translate-y-1 glow-emerald">
+        <!-- MODE 04: クリケットカウントアップ道場（50R） -->
+        <button type="button" data-open-mode="cricket50Setup" class="group bg-[#111827] border-2 border-slate-800 hover:border-teal-400 rounded-3xl p-6 text-left flex flex-col justify-between gap-4 transition hover:-translate-y-1 glow-emerald">
           <div>
             <div class="flex items-center justify-between">
-              <span class="px-3 py-1 rounded-full text-xs font-black tracking-wider bg-teal-500/20 text-teal-300 border border-teal-400/40">MODE 04 • NEW</span>
+              <span class="px-3 py-1 rounded-full text-xs font-black tracking-wider bg-teal-500/15 text-teal-300 border border-teal-400/40">MODE 04</span>
               <span class="text-slate-500 group-hover:text-teal-300 font-black text-xl transition">→</span>
             </div>
-            <h2 class="text-2xl font-black text-white mt-3">クリケットカウントアップ道場</h2>
-            <p class="text-xs font-bold text-teal-300 mt-1">50ラウンド耐久クリケットマーク稼ぎ（全150投）</p>
-            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-              毎ラウンド20〜BULL全有効で総マーク数を極限まで積み上げる道場モード。50R換算予測・ホワイトホース計測対応。
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-3">クリケットCU道場（50R）</h2>
+            <p class="text-xs font-bold text-teal-300 mt-1">50ラウンド耐久マーク稼ぎ（途中保存可）</p>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              毎ラウンド20〜BULL全有効。50R換算予測マーク・ナンバー別獲得マーク・WHITE HORSEを計測します。
             </p>
           </div>
-          <div class="bg-[#0b0f19]/80 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between tabular">
+          <div class="bg-[#080c14]/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between tabular">
             <span class="text-xs font-bold text-slate-400">道場ハイマーク</span>
             <span id="menuCr50Best" class="text-base font-black text-teal-300">-</span>
           </div>
         </button>
 
-        <!-- MODE 05: 練習履歴 ＆ 着弾データ -->
-        <button type="button" data-open-mode="history" class="group bg-[#131a2a] border-2 border-slate-800 hover:border-[#b388ff] rounded-3xl p-6 text-left flex flex-col justify-between gap-5 transition hover:-translate-y-1 glow-violet">
+        <!-- MODE 05: 01 聴牌上がり道場（エンドレス） -->
+        <button type="button" data-open-mode="finish01Setup" class="group bg-[#111827] border-2 border-rose-500/40 hover:border-rose-400 rounded-3xl p-6 text-left flex flex-col justify-between gap-4 transition hover:-translate-y-1">
           <div>
             <div class="flex items-center justify-between">
-              <span class="px-3 py-1 rounded-full text-xs font-black tracking-wider bg-purple-500/15 text-[#b388ff] border border-[#b388ff]/30">MODE 05</span>
-              <span class="text-slate-500 group-hover:text-[#b388ff] font-black text-xl transition">→</span>
+              <span class="px-3 py-1 rounded-full text-xs font-black tracking-wider bg-rose-500/20 text-rose-400 border border-rose-400/40">MODE 05 • NEW</span>
+              <span class="text-slate-500 group-hover:text-rose-400 font-black text-xl transition">→</span>
             </div>
-            <h2 class="text-2xl font-black text-white mt-3">練習履歴 ＆ 着弾データ</h2>
-            <p class="text-xs font-bold text-[#b388ff] mt-1">モード別フィルター ＆ IS/OS精密グルーピング図</p>
-            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-              過去の全セッション成績と、インナー・アウターシングルを厳密に区別した着弾分布図を確認できます。
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-3">01 聴牌上がり道場</h2>
+            <p class="text-xs font-bold text-rose-400 mt-1">エンドレス（3ラウンド以内のフィニッシュ挑戦）</p>
+            <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">
+              3本以内で上がれる聴牌残点をランダム出題。1・2投目チェックアウトや3R失敗で即座に次の問題へ進む無限修行モード。
             </p>
           </div>
-          <div class="bg-[#0b0f19]/80 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between tabular">
-            <span class="text-xs font-bold text-slate-400">累計記録セット</span>
-            <span id="menuHistoryCount" class="text-base font-black text-[#b388ff]">0 セット</span>
+          <div class="bg-[#080c14]/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between tabular">
+            <span class="text-xs font-bold text-slate-400">最高チェックアウト率</span>
+            <span id="menuFinish01Best" class="text-base font-black text-rose-400">-</span>
           </div>
         </button>
 
-        <!-- MODE 06: メンバーランキング -->
-        <button type="button" data-open-mode="ranking" class="group bg-[#131a2a] border-2 border-slate-800 hover:border-[#ff5252] rounded-3xl p-6 text-left flex flex-col justify-between gap-5 transition hover:-translate-y-1">
-          <div>
+        <!-- RANKING & DATA SPLIT COLUMN -->
+        <div class="flex flex-col gap-4">
+          <!-- RANKING -->
+          <button type="button" data-open-mode="ranking" class="flex-1 group bg-[#111827] border-2 border-slate-800 hover:border-amber-400 rounded-3xl p-5 text-left flex flex-col justify-between gap-2 transition hover:-translate-y-0.5">
             <div class="flex items-center justify-between">
-              <span class="px-3 py-1 rounded-full text-xs font-black tracking-wider bg-rose-500/15 text-[#ff5252] border border-[#ff5252]/30">MODE 06</span>
-              <span class="text-slate-500 group-hover:text-[#ff5252] font-black text-xl transition">→</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500/15 text-amber-400 border border-amber-400/30">RANKING</span>
+              <span class="text-slate-500 group-hover:text-amber-400 font-black">→</span>
             </div>
-            <h2 class="text-2xl font-black text-white mt-3">メンバーランキング</h2>
-            <p class="text-xs font-bold text-[#ff5252] mt-1">総合RT / 01 RT / CRICKET RT / 総投数順位</p>
-            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-              スプレッドシート登録メンバーのレートや総投数を表彰台・順位表形式で比較し、プロフィールを閲覧できます。
-            </p>
-          </div>
-          <div class="bg-[#0b0f19]/80 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between tabular">
-            <span class="text-xs font-bold text-slate-400">リーダーボード</span>
-            <span id="menuRankingPreview" class="text-base font-black text-rose-400">順位表を見る</span>
-          </div>
-        </button>
+            <div>
+              <h2 class="text-lg font-black text-white">🏆 メンバーランキング</h2>
+              <p class="text-xs text-slate-400 mt-0.5">総合RT / 01 RT / CRICKET RT / 総投数順位</p>
+            </div>
+          </button>
+
+          <!-- DATA / HISTORY -->
+          <button type="button" data-open-mode="history" class="flex-1 group bg-[#111827] border-2 border-slate-800 hover:border-purple-400 rounded-3xl p-5 text-left flex flex-col justify-between gap-2 transition hover:-translate-y-0.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-purple-500/15 text-purple-400 border border-purple-400/30">DATA</span>
+              <span id="menuHistoryCount" class="text-xs font-black text-purple-400 tabular">0 セット</span>
+            </div>
+            <div>
+              <h2 class="text-lg font-black text-white">📊 練習履歴 ＆ 着弾分析</h2>
+              <p class="text-xs text-slate-400 mt-0.5">カレンダー・モード別履歴・IS/OS着弾分布図</p>
+            </div>
+          </button>
+        </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         VIEW 2: SETUP SCREENS (MODE 01 / MODE 02 / COUNTUP 50 / CRICKET 50)
+         VIEW 2: SETUP SCREENS
          ====================================================================== -->
     <section id="viewSetup" class="hidden flex-1 flex flex-col gap-5 max-w-3xl w-full mx-auto">
       <div class="flex items-center justify-between">
-        <button type="button" class="btn-return-menu px-4 py-2.5 rounded-xl bg-[#131a2a] border border-slate-700 hover:border-slate-500 text-sm font-bold text-slate-200 transition">
+        <button type="button" class="btn-return-menu px-4 py-2.5 rounded-xl bg-[#111827] border border-slate-700 hover:border-slate-500 text-sm font-bold text-slate-200 transition">
           ← メニューへ戻る
         </button>
         <span id="setupBadge" class="px-3 py-1 rounded-full text-xs font-black bg-cyan-500/15 text-[#00e5ff] border border-[#00e5ff]/30">SETUP</span>
       </div>
 
-      <div class="bg-[#131a2a] border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col gap-6">
+      <div class="bg-[#111827] border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col gap-6">
         <div>
           <h2 id="setupTitle" class="text-2xl sm:text-3xl font-black text-white">モード設定</h2>
           <p id="setupDesc" class="text-sm text-slate-400 mt-1"></p>
         </div>
 
-        <!-- Dynamic Mode-Specific Options Container -->
         <div id="setupOptionsHost" class="flex flex-col gap-5"></div>
 
         <!-- Common Auto-Advance Delay Option -->
         <div class="flex flex-col gap-2">
           <label class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">3投目終了後の自動ラウンド切替時間</label>
           <div class="grid grid-cols-4 gap-2.5" id="setupDelayRow">
-            <button type="button" data-delay="1500" class="setup-delay-btn py-3 rounded-xl font-black text-sm bg-[#0b0f19] border-2 border-slate-800 text-slate-300">1.5秒</button>
-            <button type="button" data-delay="2500" class="setup-delay-btn py-3 rounded-xl font-black text-sm bg-[#1a2336] border-2 border-[#00e5ff] text-white">2.5秒</button>
-            <button type="button" data-delay="4000" class="setup-delay-btn py-3 rounded-xl font-black text-sm bg-[#0b0f19] border-2 border-slate-800 text-slate-300">4.0秒</button>
-            <button type="button" data-delay="0" class="setup-delay-btn py-3 rounded-xl font-black text-sm bg-[#0b0f19] border-2 border-slate-800 text-slate-300">手動</button>
+            <button type="button" data-delay="1500" class="setup-delay-btn py-3 rounded-xl font-black text-sm bg-[#080c14] border-2 border-slate-800 text-slate-300">1.5秒</button>
+            <button type="button" data-delay="2500" class="setup-delay-btn py-3 rounded-xl font-black text-sm bg-[#1a2436] border-2 border-[#00e5ff] text-white">2.5秒</button>
+            <button type="button" data-delay="4000" class="setup-delay-btn py-3 rounded-xl font-black text-sm bg-[#080c14] border-2 border-slate-800 text-slate-300">4.0秒</button>
+            <button type="button" data-delay="0" class="setup-delay-btn py-3 rounded-xl font-black text-sm bg-[#080c14] border-2 border-slate-800 text-slate-300">手動</button>
           </div>
         </div>
 
@@ -377,15 +375,15 @@
     </section>
 
     <!-- ======================================================================
-         VIEW 3: ACTIVE PLAY ARENA (ALL 4 PLAYABLE MODES)
+         VIEW 3: ACTIVE PLAY ARENA (ALL 5 MODES)
          ====================================================================== -->
     <section id="viewPlay" class="hidden flex-1 flex flex-col gap-4">
       <!-- Top HUD Strip -->
-      <div class="bg-[#131a2a] border border-slate-800 rounded-2xl px-5 py-3.5 flex items-center justify-between gap-4 flex-wrap tabular">
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl px-5 py-3.5 flex items-center justify-between gap-4 flex-wrap tabular">
         <div class="flex items-center gap-4">
           <span id="playModePill" class="px-3 py-1 rounded-full text-xs font-black bg-cyan-500/15 text-[#00e5ff] border border-[#00e5ff]/30">MODE 01</span>
           <div>
-            <div class="text-[11px] font-bold text-slate-400">ROUND</div>
+            <div id="playRoundKicker" class="text-[11px] font-bold text-slate-400">ROUND</div>
             <div id="playRoundText" class="text-2xl font-black text-white leading-none">1 / 10</div>
           </div>
           <div class="h-8 w-px bg-slate-800"></div>
@@ -395,17 +393,17 @@
           </div>
         </div>
 
-        <!-- Live KPIs Strip (dynamically populated per mode) -->
+        <!-- Live KPIs Strip -->
         <div id="playLiveKpis" class="flex items-center gap-5 flex-wrap"></div>
       </div>
 
-      <!-- Progress Bar (for 50R Dojo / 10R / Cricket Targets) -->
-      <div class="w-full h-2.5 bg-[#131a2a] rounded-full overflow-hidden border border-slate-800">
+      <!-- Progress Bar -->
+      <div class="w-full h-2.5 bg-[#111827] rounded-full overflow-hidden border border-slate-800">
         <div id="playProgressBar" class="h-full bg-[#00e5ff] transition-all duration-300" style="width: 0%;"></div>
       </div>
 
       <!-- Center Mega Display Stage -->
-      <div class="flex-1 bg-[#131a2a] border border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center text-center relative shadow-2xl">
+      <div class="flex-1 bg-[#111827] border border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center text-center relative shadow-2xl">
         <div id="playCenterKicker" class="text-xs sm:text-sm font-black tracking-[0.2em] text-slate-400 uppercase">TOTAL SCORE</div>
 
         <!-- Huge Monitor-Readable Primary Metric -->
@@ -413,10 +411,10 @@
           0
         </div>
 
-        <!-- Secondary Live Prediction / Sub-target Info -->
+        <!-- Secondary Live Prediction / Arrange Guide -->
         <div id="playSubBanner" class="text-sm sm:text-base font-extrabold text-slate-300 mt-1 tabular"></div>
 
-        <!-- Cricket / Dojo Target Strip & Award Badges -->
+        <!-- Extra Strip (Cricket Targets / Dojo Awards / Finish01 Challenge Attempt) -->
         <div id="playExtraStrip" class="w-full max-w-4xl mt-4"></div>
 
         <!-- Current Round 3-Dart Slots -->
@@ -431,17 +429,17 @@
         </div>
       </div>
 
-      <!-- Quick Throw Bar (for easy mouse/touch testing without opening modal) -->
-      <div class="bg-[#131a2a] border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2 flex-wrap">
+      <!-- Quick Throw Bar (for instant mouse/touch testing) -->
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2 flex-wrap">
         <span class="text-xs font-extrabold text-slate-400 px-2">クイック投球入力:</span>
         <div class="flex items-center gap-1.5 flex-wrap">
           <button type="button" data-quick-throw="IN-BULL" class="px-3 py-2 rounded-xl text-xs font-black bg-rose-600/20 border border-rose-500/40 text-rose-300 hover:bg-rose-600 hover:text-white transition">IN-BULL</button>
           <button type="button" data-quick-throw="OUT-BULL" class="px-3 py-2 rounded-xl text-xs font-black bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600 hover:text-white transition">OUT-BULL</button>
-          <button type="button" data-quick-throw="T20" class="px-3 py-2 rounded-xl text-xs font-black bg-[#1a2336] border border-slate-700 text-slate-200 hover:border-[#00e5ff] transition">T20</button>
-          <button type="button" data-quick-throw="IS20" class="px-3 py-2 rounded-xl text-xs font-black bg-[#1a2336] border border-slate-700 text-slate-200 hover:border-[#00e5ff] transition">IS20</button>
-          <button type="button" data-quick-throw="OS20" class="px-3 py-2 rounded-xl text-xs font-black bg-[#1a2336] border border-slate-700 text-slate-200 hover:border-[#00e5ff] transition">OS20</button>
-          <button type="button" data-quick-throw="T19" class="px-3 py-2 rounded-xl text-xs font-black bg-[#1a2336] border border-slate-700 text-slate-200 hover:border-[#00e5ff] transition">T19</button>
-          <button type="button" data-quick-throw="T18" class="px-3 py-2 rounded-xl text-xs font-black bg-[#1a2336] border border-slate-700 text-slate-200 hover:border-[#00e5ff] transition">T18</button>
+          <button type="button" data-quick-throw="T20" class="px-3 py-2 rounded-xl text-xs font-black bg-[#1a2436] border border-slate-700 text-slate-200 hover:border-[#00e5ff] transition">T20</button>
+          <button type="button" data-quick-throw="IS20" class="px-3 py-2 rounded-xl text-xs font-black bg-[#1a2436] border border-slate-700 text-slate-200 hover:border-[#00e5ff] transition">IS20</button>
+          <button type="button" data-quick-throw="D20" class="px-3 py-2 rounded-xl text-xs font-black bg-[#1a2436] border border-slate-700 text-slate-200 hover:border-[#00e5ff] transition">D20</button>
+          <button type="button" data-quick-throw="D16" class="px-3 py-2 rounded-xl text-xs font-black bg-[#1a2436] border border-slate-700 text-slate-200 hover:border-[#00e5ff] transition">D16</button>
+          <button type="button" data-quick-throw="T19" class="px-3 py-2 rounded-xl text-xs font-black bg-[#1a2436] border border-slate-700 text-slate-200 hover:border-[#00e5ff] transition">T19</button>
           <button type="button" data-quick-throw="MISS" class="px-3 py-2 rounded-xl text-xs font-black bg-slate-800 border border-slate-700 text-slate-400 hover:text-white transition">MISS (Space)</button>
         </div>
       </div>
@@ -449,13 +447,13 @@
       <!-- Bottom Control Bar -->
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <div class="flex items-center gap-2.5 flex-wrap">
-          <button type="button" id="btnUndoThrow" class="px-4 py-3 rounded-xl font-extrabold text-sm bg-[#131a2a] border border-slate-700 hover:border-slate-500 text-slate-200 disabled:opacity-40 transition">
+          <button type="button" id="btnUndoThrow" class="px-4 py-3 rounded-xl font-extrabold text-sm bg-[#111827] border border-slate-700 hover:border-slate-500 text-slate-200 disabled:opacity-40 transition">
             ↶ 1投戻す <span class="text-xs text-slate-400 ml-1">(Backspace)</span>
           </button>
-          <button type="button" id="btnNextRoundManual" class="px-4 py-3 rounded-xl font-extrabold text-sm bg-[#131a2a] border border-slate-700 hover:border-[#00e5ff] text-[#00e5ff] transition">
+          <button type="button" id="btnNextRoundManual" class="px-4 py-3 rounded-xl font-extrabold text-sm bg-[#111827] border border-slate-700 hover:border-[#00e5ff] text-[#00e5ff] transition">
             ラウンド切替 → <span class="text-xs text-slate-400 ml-1">(Enter)</span>
           </button>
-          <select id="playDelaySelect" class="px-3 py-3 rounded-xl font-bold text-xs bg-[#131a2a] border border-slate-700 text-slate-300 outline-none">
+          <select id="playDelaySelect" class="px-3 py-3 rounded-xl font-bold text-xs bg-[#111827] border border-slate-700 text-slate-300 outline-none">
             <option value="1500">自動切替: 1.5秒</option>
             <option value="2500" selected>自動切替: 2.5秒</option>
             <option value="4000">自動切替: 4.0秒</option>
@@ -464,11 +462,11 @@
         </div>
 
         <div class="flex items-center gap-2.5 flex-wrap">
-          <!-- Finish & Save Early (visible in 50R Dojo modes) -->
-          <button type="button" id="btnFinishEarly" class="hidden px-5 py-3 rounded-xl font-black text-sm bg-amber-500/20 border-2 border-[#ffab00] text-[#ffab00] hover:bg-[#ffab00] hover:text-slate-950 disabled:opacity-35 transition">
-            💾 途中終了して記録
+          <!-- Finish & Save Early (visible in 50R Dojo & Endless Finish01) -->
+          <button type="button" id="btnFinishEarly" class="hidden px-5 py-3 rounded-xl font-black text-sm bg-[#ff6b00]/20 border-2 border-[#ff6b00] text-[#ff6b00] hover:bg-[#ff6b00] hover:text-slate-950 disabled:opacity-35 transition">
+            💾 終了して結果を記録
           </button>
-          <button type="button" class="btn-return-menu px-4 py-3 rounded-xl font-bold text-sm bg-[#131a2a] border border-slate-700 hover:border-rose-500 text-slate-300 hover:text-rose-300 transition">
+          <button type="button" class="btn-return-menu px-4 py-3 rounded-xl font-bold text-sm bg-[#111827] border border-slate-700 hover:border-rose-500 text-slate-300 hover:text-rose-300 transition">
             ← メニューへ戻る
           </button>
         </div>
@@ -480,18 +478,18 @@
          ====================================================================== -->
     <section id="viewResult" class="hidden flex-1 flex flex-col gap-5">
       <div class="flex items-center justify-between flex-wrap gap-3">
-        <button type="button" class="btn-return-menu px-4 py-2.5 rounded-xl bg-[#131a2a] border border-slate-700 hover:border-slate-500 text-sm font-bold text-slate-200 transition">
+        <button type="button" class="btn-return-menu px-4 py-2.5 rounded-xl bg-[#111827] border border-slate-700 hover:border-slate-500 text-sm font-bold text-slate-200 transition">
           ← メニューへ戻る
         </button>
         <div class="flex items-center gap-2">
-          <span id="resCompletionBadge" class="px-3 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-[#00e676] border border-[#00e676]/40">COMPLETED</span>
+          <span id="resCompletionBadge" class="px-3 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-[#10b981] border border-[#10b981]/40">COMPLETED</span>
           <span id="resModeBadge" class="px-3 py-1 rounded-full text-xs font-black bg-cyan-500/15 text-[#00e5ff] border border-[#00e5ff]/40">RESULT</span>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left KPIs & Breakdown -->
-        <div class="lg:col-span-7 bg-[#131a2a] border border-slate-800 rounded-3xl p-6 sm:p-7 flex flex-col gap-6 shadow-xl">
+        <div class="lg:col-span-7 bg-[#111827] border border-slate-800 rounded-3xl p-6 sm:p-7 flex flex-col gap-6 shadow-xl">
           <div>
             <h2 id="resTitle" class="text-2xl sm:text-3xl font-black text-white">トレーニング リザルト</h2>
             <p id="resSubtitle" class="text-sm text-slate-400 mt-1 tabular"></p>
@@ -505,14 +503,14 @@
             <button type="button" id="btnPlayAgain" class="flex-1 py-3.5 px-6 rounded-2xl font-black text-base bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 shadow-lg transition">
               もう一度プレイ
             </button>
-            <button type="button" data-open-mode="history" class="py-3.5 px-5 rounded-2xl font-bold text-sm bg-[#1a2336] border border-slate-700 hover:border-[#b388ff] text-slate-200 transition">
+            <button type="button" data-open-mode="history" class="py-3.5 px-5 rounded-2xl font-bold text-sm bg-[#1a2436] border border-slate-700 hover:border-purple-400 text-slate-200 transition">
               履歴一覧へ
             </button>
           </div>
         </div>
 
         <!-- Right Grouping Dartboard Map -->
-        <div class="lg:col-span-5 bg-[#131a2a] border border-slate-800 rounded-3xl p-6 flex flex-col items-center justify-center gap-3 shadow-xl">
+        <div class="lg:col-span-5 bg-[#111827] border border-slate-800 rounded-3xl p-6 flex flex-col items-center justify-center gap-3 shadow-xl">
           <div class="text-sm font-black text-white">着弾分布図（IS / OS / BULL 完全分離）</div>
           <div id="resGroupingHost" class="w-full flex justify-center"></div>
           <p class="text-xs text-slate-400 text-center">
@@ -523,38 +521,56 @@
     </section>
 
     <!-- ======================================================================
-         VIEW 5: SESSION HISTORY & GROUPING DATA
+         VIEW 5: DATA (SESSION HISTORY & CALENDAR / GROUPING ANALYSIS)
          ====================================================================== -->
     <section id="viewHistory" class="hidden flex-1 flex flex-col gap-5">
       <div class="flex items-center justify-between flex-wrap gap-3">
-        <button type="button" class="btn-return-menu px-4 py-2.5 rounded-xl bg-[#131a2a] border border-slate-700 hover:border-slate-500 text-sm font-bold text-slate-200 transition">
+        <button type="button" class="btn-return-menu px-4 py-2.5 rounded-xl bg-[#111827] border border-slate-700 hover:border-slate-500 text-sm font-bold text-slate-200 transition">
           ← メニューへ戻る
         </button>
-        <span class="px-3 py-1 rounded-full text-xs font-black bg-purple-500/15 text-[#b388ff] border border-[#b388ff]/30">MODE 05 • HISTORY</span>
+        <span class="px-3 py-1 rounded-full text-xs font-black bg-purple-500/15 text-purple-400 border border-purple-400/30">DATA • HISTORY & GROUPING</span>
       </div>
 
-      <div class="bg-[#131a2a] border border-slate-800 rounded-3xl p-6 flex flex-col gap-5 shadow-xl">
+      <div class="bg-[#111827] border border-slate-800 rounded-3xl p-6 flex flex-col gap-5 shadow-xl">
         <div class="flex items-center justify-between flex-wrap gap-3">
           <div>
-            <h2 class="text-2xl font-black text-white">練習履歴 ＆ 着弾データ</h2>
+            <h2 class="text-2xl font-black text-white">📊 練習履歴 ＆ 着弾分析</h2>
             <p class="text-xs text-slate-400 mt-0.5">セッションをタップすると着弾分布図と詳細スタッツを表示します</p>
           </div>
 
           <!-- Filter Pills -->
           <div class="flex items-center gap-2 flex-wrap" id="historyFilterRow">
-            <button type="button" data-hist-filter="all" class="hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#b388ff] text-slate-950">すべて</button>
-            <button type="button" data-hist-filter="mode1" class="hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#0b0f19] border border-slate-700 text-slate-300">MODE 01</button>
-            <button type="button" data-hist-filter="mode2" class="hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#0b0f19] border border-slate-700 text-slate-300">MODE 02</button>
-            <button type="button" data-hist-filter="countup50" class="hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#0b0f19] border border-slate-700 text-slate-300">カウントアップ道場</button>
-            <button type="button" data-hist-filter="cricket50" class="hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#0b0f19] border border-slate-700 text-slate-300">クリケットCU道場</button>
+            <button type="button" data-hist-filter="all" class="hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-purple-500 text-slate-950">すべて</button>
+            <button type="button" data-hist-filter="mode1" class="hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#080c14] border border-slate-700 text-slate-300">01 ブル練習</button>
+            <button type="button" data-hist-filter="mode2" class="hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#080c14] border border-slate-700 text-slate-300">クリケット</button>
+            <button type="button" data-hist-filter="countup50" class="hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#080c14] border border-slate-700 text-slate-300">CU道場(50R)</button>
+            <button type="button" data-hist-filter="cricket50" class="hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#080c14] border border-slate-700 text-slate-300">CR道場(50R)</button>
+            <button type="button" data-hist-filter="finish01" class="hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#080c14] border border-slate-700 text-slate-300">01聴牌道場</button>
           </div>
         </div>
 
         <!-- Summary Strip -->
         <div id="historySummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular"></div>
 
-        <!-- Session List -->
-        <div id="historyListHost" class="flex flex-col gap-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+        <!-- Calendar Strip & Session List -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 bg-[#080c14] border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <button type="button" id="btnCalPrev" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">◀</button>
+              <span id="calMonthLabel" class="text-sm font-black text-white tabular">2026年 12月</span>
+              <button type="button" id="btnCalNext" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">▶</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500">
+              <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+            </div>
+            <div id="calGridHost" class="grid grid-cols-7 gap-1 text-center text-xs tabular"></div>
+            <button type="button" id="btnCalClearDate" class="hidden w-full py-1.5 rounded-lg bg-purple-500/20 border border-purple-400/40 text-purple-300 text-xs font-bold">
+              日付絞り込みを解除
+            </button>
+          </div>
+
+          <div id="historyListHost" class="lg:col-span-8 flex flex-col gap-2.5 max-h-[500px] overflow-y-auto pr-1"></div>
+        </div>
       </div>
     </section>
 
@@ -563,28 +579,28 @@
          ====================================================================== -->
     <section id="viewRanking" class="hidden flex-1 flex flex-col gap-5">
       <div class="flex items-center justify-between flex-wrap gap-3">
-        <button type="button" class="btn-return-menu px-4 py-2.5 rounded-xl bg-[#131a2a] border border-slate-700 hover:border-slate-500 text-sm font-bold text-slate-200 transition">
+        <button type="button" class="btn-return-menu px-4 py-2.5 rounded-xl bg-[#111827] border border-slate-700 hover:border-slate-500 text-sm font-bold text-slate-200 transition">
           ← メニューへ戻る
         </button>
         <div class="flex items-center gap-2">
-          <button type="button" id="btnRefreshRanking" class="px-3.5 py-2 rounded-full text-xs font-bold bg-[#131a2a] border border-slate-700 hover:border-[#ffab00] text-slate-200 transition">
+          <button type="button" id="btnRefreshRanking" class="px-3.5 py-2 rounded-full text-xs font-bold bg-[#111827] border border-slate-700 hover:border-amber-400 text-slate-200 transition">
             ↻ 最新順位を更新
           </button>
-          <span class="px-3 py-1 rounded-full text-xs font-black bg-rose-500/15 text-rose-400 border border-rose-500/30">MODE 06 • RANKING</span>
+          <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-500/15 text-amber-400 border border-amber-400/30">RANKING</span>
         </div>
       </div>
 
-      <div class="bg-[#131a2a] border border-slate-800 rounded-3xl p-6 flex flex-col gap-6 shadow-xl">
+      <div class="bg-[#111827] border border-slate-800 rounded-3xl p-6 flex flex-col gap-6 shadow-xl">
         <div class="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h2 class="text-2xl font-black text-white">🏆 メンバーランキング</h2>
-            <p class="text-xs text-slate-400 mt-0.5">メンバーをタップするとバレル設定や一言コメントを確認できます</p>
+            <p class="text-xs text-slate-400 mt-0.5">メンバーをタップすると使用バレルや一言コメントを確認できます</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap" id="rankCategoryTabs">
-            <button type="button" data-rank-cat="overall" class="rank-tab-btn px-4 py-2 rounded-full text-xs font-black bg-[#ffab00] text-slate-950">総合 RT</button>
-            <button type="button" data-rank-cat="mode1" class="rank-tab-btn px-4 py-2 rounded-full text-xs font-black bg-[#0b0f19] border border-slate-700 text-slate-300">01 RT</button>
-            <button type="button" data-rank-cat="mode2" class="rank-tab-btn px-4 py-2 rounded-full text-xs font-black bg-[#0b0f19] border border-slate-700 text-slate-300">CRICKET RT</button>
-            <button type="button" data-rank-cat="darts" class="rank-tab-btn px-4 py-2 rounded-full text-xs font-black bg-[#0b0f19] border border-slate-700 text-slate-300">総投数</button>
+            <button type="button" data-rank-cat="overall" class="rank-tab-btn px-4 py-2 rounded-full text-xs font-black bg-amber-400 text-slate-950">総合 RT</button>
+            <button type="button" data-rank-cat="mode1" class="rank-tab-btn px-4 py-2 rounded-full text-xs font-black bg-[#080c14] border border-slate-700 text-slate-300">01 RT</button>
+            <button type="button" data-rank-cat="mode2" class="rank-tab-btn px-4 py-2 rounded-full text-xs font-black bg-[#080c14] border border-slate-700 text-slate-300">CRICKET RT</button>
+            <button type="button" data-rank-cat="darts" class="rank-tab-btn px-4 py-2 rounded-full text-xs font-black bg-[#080c14] border border-slate-700 text-slate-300">総投数</button>
           </div>
         </div>
 
@@ -599,7 +615,7 @@
          ====================================================================== -->
     <section id="viewProfile" class="hidden flex-1 flex flex-col gap-5 max-w-4xl w-full mx-auto">
       <div class="flex items-center justify-between flex-wrap gap-3">
-        <button type="button" class="btn-return-menu px-4 py-2.5 rounded-xl bg-[#131a2a] border border-slate-700 hover:border-slate-500 text-sm font-bold text-slate-200 transition">
+        <button type="button" class="btn-return-menu px-4 py-2.5 rounded-xl bg-[#111827] border border-slate-700 hover:border-slate-500 text-sm font-bold text-slate-200 transition">
           ← メニューへ戻る
         </button>
         <button type="button" id="btnLogout" class="px-4 py-2 rounded-full text-xs font-black bg-rose-500/15 border border-rose-500/40 text-rose-400 hover:bg-rose-500 hover:text-white transition">
@@ -609,7 +625,7 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Left Card: Rating Overview -->
-        <div class="bg-[#131a2a] border border-slate-800 rounded-3xl p-6 flex flex-col gap-5 shadow-xl">
+        <div class="bg-[#111827] border border-slate-800 rounded-3xl p-6 flex flex-col gap-5 shadow-xl">
           <div class="flex items-center gap-4">
             <div id="profAvatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#00e5ff] to-blue-600 text-slate-950 font-black text-2xl flex items-center justify-center">
               P
@@ -621,45 +637,58 @@
           </div>
 
           <div class="grid grid-cols-2 gap-3 tabular">
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">総合 RATING</div>
               <div class="flex items-center gap-2 mt-1">
                 <span id="profOverallRt" class="text-2xl font-black text-white">1.00</span>
                 <span id="profOverallFlight"></span>
               </div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">累計投数</div>
               <div id="profTotalDarts" class="text-2xl font-black text-slate-200 mt-1">0 投</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">01 通算 RT</div>
               <div class="flex items-center gap-2 mt-1">
                 <span id="prof01Rt" class="text-2xl font-black text-[#00e5ff]">-</span>
                 <span id="prof01Flight"></span>
               </div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">CRICKET 通算 RT</div>
               <div class="flex items-center gap-2 mt-1">
-                <span id="profCrRt" class="text-2xl font-black text-[#00e676]">-</span>
+                <span id="profCrRt" class="text-2xl font-black text-[#10b981]">-</span>
                 <span id="profCrFlight"></span>
               </div>
+            </div>
+          </div>
+
+          <!-- BLE Cloud Backup / Restore -->
+          <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4 flex flex-col gap-2.5">
+            <div class="text-xs font-extrabold text-slate-300">BLEカスタム割り当てのクラウド同期</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btnRestoreBleCloud" class="py-2.5 px-3 rounded-xl font-bold text-xs bg-[#1a2436] border border-slate-700 hover:border-[#00e5ff] text-slate-200 transition">
+                ☁ クラウドから復元
+              </button>
+              <button type="button" id="btnPushBleCloud" class="py-2.5 px-3 rounded-xl font-bold text-xs bg-[#1a2436] border border-slate-700 hover:border-[#10b981] text-slate-200 transition">
+                ⬆ 端末設定をクラウド保存
+              </button>
             </div>
           </div>
         </div>
 
         <!-- Right Card: Edit Barrel & Comment -->
-        <div class="bg-[#131a2a] border border-slate-800 rounded-3xl p-6 flex flex-col gap-4 shadow-xl">
+        <div class="bg-[#111827] border border-slate-800 rounded-3xl p-6 flex flex-col gap-4 shadow-xl">
           <h3 class="text-lg font-black text-white">プロファイル編集</h3>
           <form id="formProfileEdit" class="flex flex-col gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-400 mb-1.5" for="profEditBarrel">使用バレル</label>
-              <input type="text" id="profEditBarrel" maxlength="50" placeholder="例: TARGET RISING SUN G8 / CONDOR AXE" class="w-full px-4 py-3 rounded-xl bg-[#0b0f19] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-bold text-sm" />
+              <input type="text" id="profEditBarrel" maxlength="50" placeholder="例: TARGET RISING SUN G8 / CONDOR AXE" class="w-full px-4 py-3 rounded-xl bg-[#080c14] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-bold text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-400 mb-1.5" for="profEditBio">一言コメント</label>
-              <input type="text" id="profEditBio" maxlength="80" placeholder="例: カウントアップ道場 4000点目標！" class="w-full px-4 py-3 rounded-xl bg-[#0b0f19] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-bold text-sm" />
+              <label class="block text-xs font-bold text-slate-400 mb-1.5" for="profEditComment">一言コメント</label>
+              <input type="text" id="profEditComment" maxlength="80" placeholder="例: 聴牌道場でアレンジ精度強化中！" class="w-full px-4 py-3 rounded-xl bg-[#080c14] border border-slate-700 focus:border-[#00e5ff] outline-none text-white font-bold text-sm" />
             </div>
             <button type="submit" id="btnSaveProfile" class="w-full py-3.5 rounded-xl font-black text-sm bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 shadow-lg transition mt-2">
               プロファイルを保存する
@@ -671,80 +700,81 @@
   </main>
 
   <!-- ========================================================================
-       MODAL 1: VIRTUAL DARTBOARD (CLICKABLE SVG + BUTTONS)
-       ======================================================================== -->
-  <div id="modalVirtualBoard" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#131a2a] border border-slate-700 rounded-3xl w-full max-w-xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl flex flex-col gap-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-lg font-black text-white">🎯 仮想ダーツボード（クリック入力）</h3>
-          <p class="text-xs text-slate-400">ボード上のセグメント（IS / OS / D / T / BULL）を直接クリックできます</p>
-        </div>
-        <button type="button" id="btnCloseVirtualBoard" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">✕ 閉じる</button>
-      </div>
-
-      <div id="virtualBoardSvgHost" class="flex justify-center"></div>
-
-      <div class="grid grid-cols-3 gap-2">
-        <button type="button" data-vb-throw="IN-BULL" class="py-2.5 rounded-xl font-black text-xs bg-rose-600 hover:bg-rose-500 text-white">IN-BULL (50)</button>
-        <button type="button" data-vb-throw="OUT-BULL" class="py-2.5 rounded-xl font-black text-xs bg-emerald-600 hover:bg-emerald-500 text-white">OUT-BULL (50)</button>
-        <button type="button" data-vb-throw="MISS" class="py-2.5 rounded-xl font-black text-xs bg-slate-800 hover:bg-slate-700 text-slate-300">MISS (0)</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       MODAL 2: BLE SETTINGS & SEQUENTIAL WIZARD
+       MODAL 1: BLE SETTINGS & INTERACTIVE VIRTUAL DARTBOARD
        ======================================================================== -->
   <div id="modalBleSettings" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#131a2a] border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl flex flex-col gap-5">
+    <div class="bg-[#111827] border border-slate-700 rounded-3xl w-full max-w-4xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl flex flex-col gap-5">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-lg font-black text-white">⚙ BLE信号設定（DARTSLIVE Home 標準82セグメント内蔵）</h3>
-          <p class="text-xs text-slate-400">標準82信号（IS/OS分離済み）がプリセットされています。個体差がある場合のみ上書き可能です</p>
+          <h3 class="text-lg font-black text-white">⚙ BLE信号設定 ＆ 仮想ダーツボード</h3>
+          <p class="text-xs text-slate-400">DARTSLIVE Home 標準82セグメント（IS/OS完全分離）内蔵済み</p>
         </div>
         <button type="button" id="btnCloseBleSettings" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">✕ 閉じる</button>
       </div>
 
-      <!-- Sequential Setup Wizard Box -->
-      <div class="bg-[#0b0f19] border border-cyan-500/30 rounded-2xl p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-[#00e5ff]">⚡ 連続セットアップウィザード（主要セグメント順）</span>
-          <span id="bleWizProgress" class="text-xs font-bold text-slate-400 tabular">STEP 1 / 26</span>
-        </div>
-        <div class="flex items-center justify-between gap-3 bg-[#131a2a] p-3.5 rounded-xl border border-slate-800">
-          <div>
-            <div class="text-[11px] font-bold text-slate-400">ボード上で押すセグメント</div>
-            <div id="bleWizTargetLabel" class="text-xl font-black text-white mt-0.5">IN-BULL</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" id="btnBleWizPrev" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">← 戻る</button>
-            <button type="button" id="btnBleWizNext" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">スキップ →</button>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Left: Clickable Interactive SVG Dartboard -->
+        <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4 flex flex-col items-center gap-3">
+          <div class="text-xs font-black text-[#ff6b00]">🎯 仮想ダーツボード（クリック / タップで投球入力）</div>
+          <div id="virtualBoardSvgHost" class="flex justify-center"></div>
+          <div class="grid grid-cols-4 gap-2 w-full">
+            <button type="button" data-vb-throw="IN-BULL" class="py-2 rounded-xl font-black text-xs bg-rose-600 hover:bg-rose-500 text-white">IN-BULL</button>
+            <button type="button" data-vb-throw="OUT-BULL" class="py-2 rounded-xl font-black text-xs bg-emerald-600 hover:bg-emerald-500 text-white">OUT-BULL</button>
+            <button type="button" data-vb-throw="MISS" class="py-2 rounded-xl font-black text-xs bg-slate-800 hover:bg-slate-700 text-slate-300">MISS</button>
+            <button type="button" id="btnVbChange" class="py-2 rounded-xl font-black text-xs bg-amber-500 hover:bg-amber-400 text-slate-950">チェンジ</button>
           </div>
         </div>
-        <div class="text-xs text-slate-400 tabular">
-          最終受信HEX: <strong id="bleLastHexLabel" class="text-[#00e5ff]">未受信</strong>
-        </div>
-      </div>
 
-      <!-- Custom Overrides List -->
-      <div class="flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-slate-300">カスタム上書き一覧（<span id="bleCustomCount">0</span>件）</span>
-          <button type="button" id="btnResetBleDefault" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/15 border border-rose-500/40 text-rose-300 hover:bg-rose-500 hover:text-white transition">
-            DARTSLIVE Home 標準にリセット
-          </button>
+        <!-- Right: Sequential Setup Wizard & GAS Custom Endpoint -->
+        <div class="flex flex-col gap-4">
+          <div class="bg-[#080c14] border border-cyan-500/30 rounded-2xl p-4 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-[#00e5ff]">⚡ 連続セットアップウィザード</span>
+              <span id="bleWizProgress" class="text-xs font-bold text-slate-400 tabular">STEP 1 / 26</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#111827] p-3 rounded-xl border border-slate-800">
+              <div>
+                <div class="text-[10px] font-bold text-slate-400">ボード上で押すセグメント</div>
+                <div id="bleWizTargetLabel" class="text-lg font-black text-white">IN-BULL</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btnBleWizPrev" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">← 戻る</button>
+                <button type="button" id="btnBleWizNext" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">次へ →</button>
+              </div>
+            </div>
+            <div class="text-xs text-slate-400 tabular">
+              最終受信HEX: <strong id="bleLastHexLabel" class="text-[#00e5ff]">未受信</strong>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-300">カスタム上書き一覧（<span id="bleCustomCount">0</span>件）</span>
+              <button type="button" id="btnResetBleDefault" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/15 border border-rose-500/40 text-rose-300 hover:bg-rose-500 hover:text-white transition">
+                標準82信号にリセット
+              </button>
+            </div>
+            <div id="bleOverrideListHost" class="max-h-32 overflow-y-auto flex flex-col gap-1 bg-[#080c14] p-2.5 rounded-xl border border-slate-800 text-xs"></div>
+          </div>
+
+          <!-- Optional Custom GAS URL Override -->
+          <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-2">
+            <label class="text-[11px] font-bold text-slate-400" for="inputCustomGasUrl">GAS WebアプリURL（通常は設定済みのため変更不要）</label>
+            <div class="flex gap-2">
+              <input type="url" id="inputCustomGasUrl" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-2 rounded-lg bg-[#111827] border border-slate-700 text-xs text-slate-200 outline-none" />
+              <button type="button" id="btnSaveCustomGasUrl" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">保存</button>
+            </div>
+          </div>
         </div>
-        <div id="bleOverrideListHost" class="max-h-44 overflow-y-auto flex flex-col gap-1.5 bg-[#0b0f19] p-3 rounded-xl border border-slate-800 text-xs"></div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================================
-       MODAL 3: SESSION DETAIL & GROUPING MAP (FROM HISTORY)
+       MODAL 2: SESSION DETAIL & GROUPING MAP
        ======================================================================== -->
   <div id="modalSessionDetail" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#131a2a] border border-slate-700 rounded-3xl w-full max-w-3xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl flex flex-col gap-5">
+    <div class="bg-[#111827] border border-slate-700 rounded-3xl w-full max-w-3xl max-h-[92vh] overflow-y-auto p-6 shadow-2xl flex flex-col gap-5">
       <div class="flex items-center justify-between">
         <div>
           <h3 id="sessDetTitle" class="text-xl font-black text-white">セッション詳細</h3>
@@ -755,7 +785,7 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
         <div id="sessDetStatsHost" class="flex flex-col gap-3 tabular"></div>
-        <div class="flex flex-col items-center gap-2 bg-[#0b0f19] p-4 rounded-2xl border border-slate-800">
+        <div class="flex flex-col items-center gap-2 bg-[#080c14] p-4 rounded-2xl border border-slate-800">
           <div class="text-xs font-bold text-slate-300">着弾分布図（IS / OS 分離プロット）</div>
           <div id="sessDetGroupingHost"></div>
         </div>
@@ -764,12 +794,12 @@
   </div>
 
   <!-- ========================================================================
-       MODAL 4: MEMBER PROFILE DETAIL (FROM RANKING)
+       MODAL 3: MEMBER PROFILE DETAIL (FROM RANKING)
        ======================================================================== -->
   <div id="modalMemberProfile" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#131a2a] border border-slate-700 rounded-3xl w-full max-w-md p-6 shadow-2xl flex flex-col gap-4">
+    <div class="bg-[#111827] border border-slate-700 rounded-3xl w-full max-w-md p-6 shadow-2xl flex flex-col gap-4">
       <div class="flex items-center justify-between">
-        <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-500/15 text-[#ffab00] border border-[#ffab00]/30">MEMBER PROFILE</span>
+        <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-500/15 text-amber-400 border border-amber-400/30">MEMBER PROFILE</span>
         <button type="button" id="btnCloseMemberProfile" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300">✕ 閉じる</button>
       </div>
       <div class="flex items-center gap-3.5">
@@ -783,45 +813,45 @@
         </div>
       </div>
       <div class="grid grid-cols-2 gap-3 tabular">
-        <div class="bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800">
+        <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800">
           <div class="text-[11px] font-bold text-slate-400">総合 RT</div>
           <div id="memOverallRt" class="text-xl font-black text-white mt-0.5">1.00</div>
         </div>
-        <div class="bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800">
+        <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800">
           <div class="text-[11px] font-bold text-slate-400">累計投数</div>
           <div id="memTotalDarts" class="text-xl font-black text-slate-200 mt-0.5">0 投</div>
         </div>
-        <div class="bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800">
+        <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800">
           <div class="text-[11px] font-bold text-slate-400">01 RT</div>
           <div id="mem01Rt" class="text-xl font-black text-[#00e5ff] mt-0.5">-</div>
         </div>
-        <div class="bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800">
+        <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800">
           <div class="text-[11px] font-bold text-slate-400">CRICKET RT</div>
-          <div id="memCrRt" class="text-xl font-black text-[#00e676] mt-0.5">-</div>
+          <div id="memCrRt" class="text-xl font-black text-[#10b981] mt-0.5">-</div>
         </div>
       </div>
-      <div class="bg-[#0b0f19] p-4 rounded-xl border border-slate-800 flex flex-col gap-2.5 text-sm">
+      <div class="bg-[#080c14] p-4 rounded-xl border border-slate-800 flex flex-col gap-2.5 text-sm">
         <div>
           <div class="text-[11px] font-bold text-slate-400">使用バレル</div>
           <div id="memBarrel" class="font-bold text-white mt-0.5">未設定</div>
         </div>
         <div class="border-t border-slate-800 pt-2">
           <div class="text-[11px] font-bold text-slate-400">一言コメント</div>
-          <div id="memBio" class="font-semibold text-slate-300 mt-0.5">-</div>
+          <div id="memComment" class="font-semibold text-slate-300 mt-0.5">-</div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================================
-       MODAL 5: CONFIRM LEAVE ACTIVE GAME
+       MODAL 4: CONFIRM LEAVE ACTIVE GAME
        ======================================================================== -->
   <div id="modalConfirmLeave" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#131a2a] border border-slate-700 rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl flex flex-col gap-4">
+    <div class="bg-[#111827] border border-slate-700 rounded-3xl w-full max-w-sm p-6 text-center shadow-2xl flex flex-col gap-4">
       <div class="text-3xl">⚠️</div>
       <h3 class="text-lg font-black text-white">プレイを中断してメニューへ戻りますか？</h3>
       <p class="text-xs text-slate-400 leading-relaxed">
-        現在のプレイは記録されずに終了します。（記録したい場合は「途中終了して記録」を押してください）
+        現在のプレイは記録されずに終了します。（記録したい場合は「終了して結果を記録」を押してください）
       </p>
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button type="button" id="btnCancelLeave" class="py-3 rounded-xl font-bold text-sm bg-slate-800 hover:bg-slate-700 text-slate-200">プレイを続ける</button>
@@ -831,7 +861,7 @@
   </div>
 
   <!-- Toast Bar -->
-  <div id="toastBar" class="hidden fixed bottom-5 right-5 z-50 bg-[#1a2336] border border-[#00e5ff]/50 text-white px-5 py-3 rounded-2xl text-sm font-extrabold shadow-2xl max-w-sm"></div>
+  <div id="toastBar" class="hidden fixed bottom-5 right-5 z-50 bg-[#1a2436] border border-[#00e5ff]/50 text-white px-5 py-3 rounded-2xl text-sm font-extrabold shadow-2xl max-w-sm"></div>
 
   <!-- ========================================================================
        APPLICATION LOGIC
@@ -841,18 +871,142 @@
       'use strict';
 
       /* ======================================================================
-         1. CONSTANTS & PRE-CONFIGURED DARTSLIVE HOME 82-SEGMENT MAP
+         1. CONSTANTS, GAS URL & DARTSLIVE HOME 82-SEGMENT DEFAULT MAP
          ====================================================================== */
       const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby2qLHa7ahPTVENPIk-M5E4lyBipjD5bYvGTg5eLM2I49vagkerbok73ZDQkSURdlJx3w/exec';
 
       const STORAGE_KEYS = {
-        USER: 'dp_user_v2',
-        SESSIONS: 'dp_sessions_v2',
-        CUSTOM_BLE: 'dp_custom_ble_v2'
+        USER: 'dp_user_v3',
+        SESSIONS: 'dp_sessions_v3',
+        CUSTOM_BLE: 'dp_custom_ble_v3',
+        CUSTOM_GAS_URL: 'dp_custom_gas_url_v3'
       };
 
       const BOARD_CLOCKWISE = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
       const CRICKET_TARGETS = [20, 19, 18, 17, 16, 15, 'BULL'];
+
+      // Official 3-dart checkout impossible scores (159..169)
+      const IMPOSSIBLE_3DART_SCORES = new Set([159, 162, 163, 165, 166, 168, 169]);
+
+      // Recommended Arrange Table for Checkout Dojo
+      const ARRANGE_GUIDES = {
+        170: 'T20 → T20 → BULL',
+        167: 'T20 → T19 → BULL',
+        164: 'T20 → T18 → BULL',
+        161: 'T20 → T17 → BULL',
+        160: 'T20 → T20 → D20',
+        158: 'T20 → T20 → D19',
+        157: 'T20 → T19 → D20',
+        156: 'T20 → T20 → D18',
+        155: 'T20 → T19 → D19',
+        154: 'T20 → T18 → D20',
+        153: 'T20 → T19 → D18',
+        152: 'T20 → T20 → D16',
+        151: 'T20 → T17 → D20',
+        150: 'T20 → T18 → D18 (or BULL×3)',
+        148: 'T20 → T16 → D20',
+        144: 'T20 → T20 → D12',
+        141: 'T20 → T19 → D12',
+        140: 'T20 → T20 → D10',
+        138: 'T20 → T18 → D12',
+        136: 'T20 → T20 → D8',
+        135: 'BULL → T15 → D20',
+        132: 'BULL → BULL → D16',
+        130: 'T20 → T20 → D5 (or T20 → 20 → BULL)',
+        128: 'T18 → T14 → D16',
+        127: 'T20 → T17 → D8',
+        126: 'T19 → T19 → D6',
+        125: 'BULL → T20 → D15',
+        124: 'T20 → T16 → D8',
+        123: 'T19 → T16 → D9',
+        122: 'T18 → T18 → D7',
+        121: 'T20 → T11 → D14',
+        120: 'T20 → 20 → D20',
+        118: 'T20 → 18 → D20',
+        116: 'T20 → 16 → D20',
+        115: 'T20 → 15 → D20',
+        114: 'T20 → 14 → D20',
+        112: 'T20 → 12 → D20',
+        110: 'T20 → 10 → D20 (or T20 → BULL)',
+        108: 'T20 → 16 → D16',
+        107: 'T19 → 10 → D20',
+        106: 'T20 → 10 → D18',
+        105: 'T20 → 13 → D16',
+        104: 'T18 → 18 → D16',
+        103: 'T19 → 10 → D18',
+        102: 'T20 → 10 → D16',
+        101: 'T20 → 9 → D16',
+        100: 'T20 → D20',
+        98: 'T20 → D19',
+        96: 'T20 → D18',
+        95: 'T19 → D19',
+        94: 'T18 → D20',
+        92: 'T20 → D16',
+        90: 'T18 → D18 (or T20 → D15)',
+        88: 'T16 → D20',
+        86: 'T18 → D16',
+        85: 'T15 → D20',
+        84: 'T20 → D12',
+        82: 'BULL → D16 (or T14 → D20)',
+        81: 'T19 → D12',
+        80: 'T20 → D10 (or D20 → D20)',
+        78: 'T18 → D12',
+        76: 'T20 → D8',
+        75: 'T17 → D12',
+        74: 'T14 → D16',
+        72: 'T16 → D12',
+        70: 'T18 → D8 (or T10 → D20)',
+        68: 'T20 → D4',
+        66: 'T10 → D18',
+        65: '25 → D20',
+        64: 'T16 → D8',
+        62: 'T10 → D16',
+        61: '25 → D18',
+        60: '20 → D20',
+        58: '18 → D20',
+        56: '16 → D20',
+        54: '14 → D20',
+        52: '12 → D20 (or 20 → D16)',
+        50: 'BULL (or 10 → D20)',
+        48: '16 → D16',
+        46: '6 → D20',
+        44: '12 → D16',
+        42: '10 → D16',
+        40: 'D20',
+        38: 'D19',
+        36: 'D18',
+        34: 'D17',
+        32: 'D16',
+        30: 'D15',
+        28: 'D14',
+        26: 'D13',
+        24: 'D12',
+        22: 'D11',
+        20: 'D10',
+        18: 'D9',
+        16: 'D8',
+        14: 'D7',
+        12: 'D6',
+        10: 'D5',
+        8: 'D4',
+        6: 'D3',
+        4: 'D2',
+        2: 'D1'
+      };
+
+      function getArrangeGuideText(score, outRule) {
+        if (outRule === 'open') {
+          if (score === 50) return 'BULL (1本フィニッシュ)';
+          if (score <= 20) return `S${score} (シングル1本)`;
+          if (score <= 40 && score % 2 === 0) return `D${score / 2} or S${score - 20} → S20`;
+          if (score <= 60 && score % 3 === 0) return `T${score / 3} (トリプル1本)`;
+        }
+        if (ARRANGE_GUIDES[score]) return ARRANGE_GUIDES[score];
+        if (score > 40 && score <= 60) return `${score - 40} → D20`;
+        if (score > 20 && score < 40 && score % 2 === 1) return `1 → D${(score - 1) / 2}`;
+        if (score < 20 && score % 2 === 1) return `1 → D${(score - 1) / 2}`;
+        return 'フィニッシュを狙おう';
+      }
 
       function buildDefaultBleMap() {
         const map = {
@@ -871,6 +1025,14 @@
 
       const DEFAULT_BLE_MAP = buildDefaultBleMap();
       const BOARD_CHANGE_PACKETS = new Set(['A1 03 53 00 00', 'A1 03 54 00 00']);
+
+      function getActiveGasUrl() {
+        try {
+          const custom = localStorage.getItem(STORAGE_KEYS.CUSTOM_GAS_URL);
+          if (custom && custom.trim().startsWith('https://')) return custom.trim();
+        } catch (_) {}
+        return DEFAULT_GAS_URL;
+      }
 
       /* ======================================================================
          2. WEB AUDIO SYNTHESIZER (SOUND EFFECTS)
@@ -930,6 +1092,10 @@
         playRoundChange() {
           this.tone(523.25, 0.07, 'sine', 0.07, 0);
           this.tone(659.25, 0.09, 'sine', 0.07, 0.06);
+        },
+        playBurst() {
+          this.tone(220, 0.16, 'sawtooth', 0.08, 0);
+          this.tone(165, 0.24, 'sawtooth', 0.08, 0.12);
         },
         playMilestoneFanfare() {
           this.tone(523.25, 0.12, 'sine', 0.11, 0);
@@ -994,8 +1160,6 @@
       }
 
       function getCoordsForSegment(seg) {
-        // 200x200 SVG board coordinates (center 100,100; outer double edge r=82)
-        // IN-BULL: 0..4 | OUT-BULL: 5..11 | IS: 15..43 | T: 46..52 | OS: 55..73 | D: 76..82 | MISS: 87..94
         if (seg.code === 'IN-BULL') {
           const a = Math.random() * Math.PI * 2;
           const r = Math.random() * 3.5;
@@ -1032,7 +1196,8 @@
       function normalizeSession(raw) {
         if (!raw || typeof raw !== 'object') return null;
         const mode = raw.mode || 'mode1';
-        const ratingCategory = raw.ratingCategory || ((mode === 'mode2' || mode === 'cricket50') ? 'CRICKET' : '01');
+        const isCricket = mode === 'mode2' || mode === 'cricket50';
+        const ratingCategory = raw.ratingCategory || (isCricket ? 'CRICKET' : '01');
         const throws = Array.isArray(raw.throws)
           ? raw.throws.map(t => {
               const x = Number.isFinite(Number(t && t.x)) ? Number(t.x) : 100;
@@ -1048,43 +1213,29 @@
           : [];
 
         return {
-          id: String(raw.id || `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
+          id: String(raw.id || raw.logId || `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
           dateKey: String(raw.dateKey || new Date().toISOString().slice(0, 10)),
-          timestamp: String(raw.timestamp || new Date().toISOString()),
+          timestamp: String(raw.timestamp || raw.createdAt || new Date().toISOString()),
           mode,
           ratingCategory,
           subLabel: String(raw.subLabel || mode),
           rating: Number(raw.rating) || 1.00,
           totalDarts: Number(raw.totalDarts) || throws.length,
           throws,
-          stats: raw.stats && typeof raw.stats === 'object' ? raw.stats : {}
+          stats: raw.stats && typeof raw.stats === 'object' ? raw.stats : {
+            mainMetric: raw.mainMetric || '',
+            subMetric: raw.subMetric || ''
+          }
         };
       }
 
       function loadInitialSessions() {
         try {
-          let raw = localStorage.getItem(STORAGE_KEYS.SESSIONS);
-          if (!raw) {
-            for (let i = 0; i < localStorage.length; i++) {
-              const k = localStorage.key(i);
-              if (!k) continue;
-              const val = localStorage.getItem(k);
-              if (!val) continue;
-              try {
-                const arr = JSON.parse(val);
-                if (Array.isArray(arr) && arr.length > 0 && arr[0] && arr[0].mode && arr[0].dateKey) {
-                  raw = val;
-                  break;
-                }
-              } catch (_) {}
-            }
-          }
+          const raw = localStorage.getItem(STORAGE_KEYS.SESSIONS);
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed)) return [];
-          const normalized = parsed.map(normalizeSession).filter(Boolean);
-          localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(normalized));
-          return normalized;
+          return parsed.map(normalizeSession).filter(Boolean);
         } catch (_) {
           return [];
         }
@@ -1092,41 +1243,19 @@
 
       function loadCustomBleMap() {
         try {
-          let raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_BLE);
-          if (!raw) {
-            for (let i = 0; i < localStorage.length; i++) {
-              const k = localStorage.key(i);
-              if (!k || k === STORAGE_KEYS.SESSIONS || k === STORAGE_KEYS.USER) continue;
-              const val = localStorage.getItem(k);
-              if (!val) continue;
-              try {
-                const obj = JSON.parse(val);
-                if (obj && typeof obj === 'object' && !Array.isArray(obj) && Object.values(obj).includes('IN-BULL')) {
-                  raw = val;
-                  break;
-                }
-              } catch (_) {}
-            }
-          }
+          const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_BLE);
           if (!raw) return {};
           const parsed = JSON.parse(raw);
           if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-
-          const cleanOverrides = {};
-          let changed = false;
+          const clean = {};
           Object.entries(parsed).forEach(([hex, code]) => {
             const normHex = String(hex).trim().toUpperCase();
             const c = String(code || '').trim().toUpperCase();
-            if (/^S\d{1,2}$/.test(c) || DEFAULT_BLE_MAP[normHex] === c) {
-              changed = true;
-            } else {
-              cleanOverrides[normHex] = c;
+            if (!/^S\d{1,2}$/.test(c) && DEFAULT_BLE_MAP[normHex] !== c) {
+              clean[normHex] = c;
             }
           });
-          if (changed) {
-            localStorage.setItem(STORAGE_KEYS.CUSTOM_BLE, JSON.stringify(cleanOverrides));
-          }
-          return cleanOverrides;
+          return clean;
         } catch (_) {
           return {};
         }
@@ -1135,6 +1264,7 @@
       /* ======================================================================
          5. APPLICATION STATE
          ====================================================================== */
+      const nowDate = new Date();
       const state = {
         view: 'auth',
         user: (() => {
@@ -1145,6 +1275,9 @@
         rankingMembers: [],
         rankingCategory: 'overall',
         historyFilter: 'all',
+        historyDateFilter: null,
+        calYear: nowDate.getFullYear(),
+        calMonth: nowDate.getMonth(),
 
         ble: {
           connected: false,
@@ -1158,7 +1291,9 @@
         setupConfig: {
           m1Variant: 'standard30',
           m2Marks: 3,
-          m2Order: 'normal',
+          m2Order: 'random',
+          f01OutRule: 'double',
+          f01Level: 'mid',
           autoDelayMs: 2500
         },
 
@@ -1181,7 +1316,8 @@
          6. GAS API HELPERS
          ====================================================================== */
       async function callGas(action, payload = {}) {
-        const res = await fetch(DEFAULT_GAS_URL, {
+        const url = getActiveGasUrl();
+        const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action, ...payload })
@@ -1193,11 +1329,16 @@
       }
 
       function computeUserAggregateStats() {
-        const list01 = state.sessions.filter(s => s.ratingCategory === '01' || s.mode === 'mode1' || s.mode === 'countup50');
+        const list01 = state.sessions.filter(s => s.ratingCategory === '01' || s.mode === 'mode1' || s.mode === 'countup50' || s.mode === 'finish01');
         const listCr = state.sessions.filter(s => s.ratingCategory === 'CRICKET' || s.mode === 'mode2' || s.mode === 'cricket50');
 
-        const rt01 = list01.length > 0 ? list01.reduce((a, s) => a + s.rating, 0) / list01.length : 0;
-        const rtCr = listCr.length > 0 ? listCr.reduce((a, s) => a + s.rating, 0) / listCr.length : 0;
+        let sum01 = 0, w01 = 0;
+        list01.forEach(s => { const w = Math.max(1, s.totalDarts || 1); sum01 += s.rating * w; w01 += w; });
+        const rt01 = w01 > 0 ? sum01 / w01 : 0;
+
+        let sumCr = 0, wCr = 0;
+        listCr.forEach(s => { const w = Math.max(1, s.totalDarts || 1); sumCr += s.rating * w; wCr += w; });
+        const rtCr = wCr > 0 ? sumCr / wCr : 0;
 
         let overall = 1.00;
         if (rt01 > 0 && rtCr > 0) overall = (rt01 + rtCr) / 2;
@@ -1209,9 +1350,7 @@
       }
 
       function saveSessionsLocal() {
-        try {
-          localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(state.sessions));
-        } catch (_) {}
+        try { localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(state.sessions)); } catch (_) {}
       }
 
       function saveUserLocal() {
@@ -1224,7 +1363,20 @@
       async function syncSessionToCloud(session) {
         if (!state.user || state.user.isGuest) return;
         try {
-          const res = await callGas('saveSession', { userId: state.user.userId, session });
+          const st = session.stats || {};
+          const payloadSession = {
+            ...session,
+            logId: session.id,
+            createdAt: session.timestamp,
+            mainMetric: st.mainMetric || '',
+            subMetric: st.subMetric || ''
+          };
+          const res = await callGas('syncLog', {
+            userId: state.user.userId,
+            passcode: state.user.passcode || '',
+            session: payloadSession,
+            log: payloadSession
+          });
           if (res.user) {
             state.user = { ...state.user, ...res.user, isGuest: false };
             saveUserLocal();
@@ -1289,7 +1441,6 @@
           return;
         }
         document.getElementById('modalConfirmLeave').classList.add('hidden');
-        document.getElementById('modalVirtualBoard').classList.add('hidden');
         document.getElementById('modalBleSettings').classList.add('hidden');
         document.getElementById('modalSessionDetail').classList.add('hidden');
         document.getElementById('modalMemberProfile').classList.add('hidden');
@@ -1306,7 +1457,7 @@
           return;
         }
         const stats = computeUserAggregateStats();
-        const rt = state.sessions.length > 0 ? stats.overall : (Number(state.user.overallRt) || 1.00);
+        const rt = state.sessions.length > 0 ? stats.overall : (Number(state.user.totalRt) || 1.00);
         nameEl.textContent = state.user.name;
         badgeEl.innerHTML = `Rt ${rt.toFixed(2)} ${flightBadgeHTML(rt)}`;
       }
@@ -1316,7 +1467,7 @@
          ====================================================================== */
       function renderMenu() {
         const stats = computeUserAggregateStats();
-        const overall = state.sessions.length > 0 ? stats.overall : (Number(state.user && state.user.overallRt) || 1.00);
+        const overall = state.sessions.length > 0 ? stats.overall : (Number(state.user && state.user.totalRt) || 1.00);
         document.getElementById('menuOverallRt').textContent = overall.toFixed(2);
         document.getElementById('menuOverallFlight').innerHTML = flightBadgeHTML(overall);
 
@@ -1328,20 +1479,19 @@
           : '-';
 
         const cu50List = state.sessions.filter(s => s.mode === 'countup50');
-        if (cu50List.length > 0) {
-          const maxScore = Math.max(...cu50List.map(s => Number(s.stats.totalScore) || 0));
-          document.getElementById('menuCu50Best').textContent = `${maxScore.toLocaleString()} pts`;
-        } else {
-          document.getElementById('menuCu50Best').textContent = '未挑戦';
-        }
+        document.getElementById('menuCu50Best').textContent = cu50List.length > 0
+          ? `${Math.max(...cu50List.map(s => Number(s.stats.totalScore) || 0)).toLocaleString()} pts`
+          : '未挑戦';
 
         const cr50List = state.sessions.filter(s => s.mode === 'cricket50');
-        if (cr50List.length > 0) {
-          const maxMarks = Math.max(...cr50List.map(s => Number(s.stats.totalMarks) || 0));
-          document.getElementById('menuCr50Best').textContent = `${maxMarks} MARKS`;
-        } else {
-          document.getElementById('menuCr50Best').textContent = '未挑戦';
-        }
+        document.getElementById('menuCr50Best').textContent = cr50List.length > 0
+          ? `${Math.max(...cr50List.map(s => Number(s.stats.totalMarks) || 0))} MARKS`
+          : '未挑戦';
+
+        const f01List = state.sessions.filter(s => s.mode === 'finish01');
+        document.getElementById('menuFinish01Best').textContent = f01List.length > 0
+          ? `${Math.max(...f01List.map(s => Number(s.stats.checkoutPct) || 0))}%`
+          : '未挑戦';
 
         document.getElementById('menuHistoryCount').textContent = `${state.sessions.length} セット`;
       }
@@ -1360,7 +1510,7 @@
         if (modeKey === 'mode1Setup') {
           badge.textContent = 'MODE 01 • BULL / 01';
           badge.className = 'px-3 py-1 rounded-full text-xs font-black bg-cyan-500/15 text-[#00e5ff] border border-[#00e5ff]/30';
-          title.textContent = 'ブル・01練習 セットアップ';
+          title.textContent = '01 ブル＆アレンジ練習 セットアップ';
           desc.textContent = '練習ルールを選択してスタートしてください（終了時に01レートを算出します）';
           btn.className = 'w-full py-4 rounded-2xl font-black text-lg bg-[#00e5ff] hover:bg-cyan-300 text-slate-950 shadow-xl transition';
           btn.textContent = 'ブル・01練習 スタート';
@@ -1369,13 +1519,13 @@
             <div class="flex flex-col gap-2">
               <label class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">ルール選択</label>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button type="button" data-m1-var="standard30" class="m1-var-btn p-4 rounded-2xl text-left bg-[#1a2336] border-2 border-[#00e5ff] transition">
+                <button type="button" data-m1-var="standard30" class="m1-var-btn p-4 rounded-2xl text-left bg-[#1a2436] border-2 border-[#00e5ff] transition">
                   <div class="font-black text-white text-base">スタンダード30（10R / 30投）</div>
-                  <div class="text-xs text-slate-400 mt-1">10ラウンド（30投）でブル命中数と01レートを計測します。</div>
+                  <div class="text-xs text-slate-400 mt-1">10ラウンド（30投）でブル命中数・ファースト率・クラッチ率を計測。</div>
                 </button>
-                <button type="button" data-m1-var="quota" class="m1-var-btn p-4 rounded-2xl text-left bg-[#0b0f19] border-2 border-slate-800 transition">
+                <button type="button" data-m1-var="quota" class="m1-var-btn p-4 rounded-2xl text-left bg-[#080c14] border-2 border-slate-800 transition">
                   <div class="font-black text-white text-base">ノルマ増減式（初期ライフ10）</div>
-                  <div class="text-xs text-slate-400 mt-1">ライフ10開始。ブルで+1、外しで-1。0になるか30R完走で終了。</div>
+                  <div class="text-xs text-slate-400 mt-1">ライフ10開始。ブルで+1、ノーブルラウンドで減少。0になるか30R完走で終了。</div>
                 </button>
               </div>
             </div>
@@ -1383,21 +1533,21 @@
           syncSetupButtons();
         } else if (modeKey === 'mode2Setup') {
           badge.textContent = 'MODE 02 • CRICKET';
-          badge.className = 'px-3 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-[#00e676] border border-[#00e676]/30';
-          title.textContent = 'クリケット練習 セットアップ';
-          desc.textContent = '目標マーク数とターゲット出現順を選択してください';
-          btn.className = 'w-full py-4 rounded-2xl font-black text-lg bg-[#00e676] hover:bg-emerald-300 text-slate-950 shadow-xl transition';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-[#10b981] border border-[#10b981]/30';
+          title.textContent = 'クリケット 練習モード セットアップ';
+          desc.textContent = '必要マーク数とターゲット出現順を選択してください';
+          btn.className = 'w-full py-4 rounded-2xl font-black text-lg bg-[#10b981] hover:bg-emerald-300 text-slate-950 shadow-xl transition';
           btn.textContent = 'クリケット練習 スタート';
 
           host.innerHTML = `
             <div class="flex flex-col gap-2">
               <label class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">必要マーク数</label>
               <div class="grid grid-cols-2 gap-3">
-                <button type="button" data-m2-marks="3" class="m2-marks-btn p-4 rounded-2xl text-left bg-[#1a2336] border-2 border-[#00e676]">
+                <button type="button" data-m2-marks="3" class="m2-marks-btn p-4 rounded-2xl text-left bg-[#1a2436] border-2 border-[#10b981]">
                   <div class="font-black text-white text-base">3マーク（計21マーク）</div>
                   <div class="text-xs text-slate-400 mt-1">各ナンバー3マーク達成で次のターゲットへ進みます。</div>
                 </button>
-                <button type="button" data-m2-marks="5" class="m2-marks-btn p-4 rounded-2xl text-left bg-[#0b0f19] border-2 border-slate-800">
+                <button type="button" data-m2-marks="5" class="m2-marks-btn p-4 rounded-2xl text-left bg-[#080c14] border-2 border-slate-800">
                   <div class="font-black text-white text-base">5マーク（計35マーク）</div>
                   <div class="text-xs text-slate-400 mt-1">各ナンバー5マーク達成で次のターゲットへ進みます。</div>
                 </button>
@@ -1406,48 +1556,88 @@
             <div class="flex flex-col gap-2">
               <label class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">ターゲット出現順</label>
               <div class="grid grid-cols-2 gap-3">
-                <button type="button" data-m2-order="normal" class="m2-order-btn py-3.5 px-4 rounded-xl font-black text-sm bg-[#1a2336] border-2 border-[#00e676] text-white">順番（20 → 15 → BULL）</button>
-                <button type="button" data-m2-order="random" class="m2-order-btn py-3.5 px-4 rounded-xl font-black text-sm bg-[#0b0f19] border-2 border-slate-800 text-slate-300">ランダム順</button>
+                <button type="button" data-m2-order="random" class="m2-order-btn py-3.5 px-4 rounded-xl font-black text-sm bg-[#1a2436] border-2 border-[#10b981] text-white">ランダム順</button>
+                <button type="button" data-m2-order="normal" class="m2-order-btn py-3.5 px-4 rounded-xl font-black text-sm bg-[#080c14] border-2 border-slate-800 text-slate-300">順番（20 → 15 → BULL）</button>
               </div>
             </div>
           `;
           syncSetupButtons();
         } else if (modeKey === 'countup50Setup') {
           badge.textContent = 'MODE 03 • 50R COUNT-UP DOJO';
-          badge.className = 'px-3 py-1 rounded-full text-xs font-black bg-amber-500/20 text-[#ffab00] border border-[#ffab00]/40';
-          title.textContent = 'カウントアップ道場（50ラウンド）';
-          desc.textContent = '全50ラウンド（150投）のシンプルカウントアップ。1ラウンド完了後から「途中終了して記録」も可能です。';
-          btn.className = 'w-full py-4 rounded-2xl font-black text-lg bg-[#ffab00] hover:bg-amber-300 text-slate-950 shadow-xl transition';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-black bg-orange-500/20 text-[#ff6b00] border border-[#ff6b00]/40';
+          title.textContent = 'カウントアップ道場（50R）';
+          desc.textContent = '全50ラウンド（150投）の耐久カウントアップ。1ラウンド完了後からいつでも途中終了・記録が可能です。';
+          btn.className = 'w-full py-4 rounded-2xl font-black text-lg bg-[#ff6b00] hover:bg-orange-400 text-slate-950 shadow-xl transition';
           btn.textContent = 'カウントアップ道場 スタート（50R）';
 
           host.innerHTML = `
-            <div class="bg-[#0b0f19] border border-amber-500/30 rounded-2xl p-4 flex flex-col gap-2 text-sm">
-              <div class="font-black text-[#ffab00]">道場ルール ＆ 計測項目</div>
+            <div class="bg-[#080c14] border border-orange-500/30 rounded-2xl p-4 flex flex-col gap-2 text-sm">
+              <div class="font-black text-[#ff6b00]">道場ルール ＆ 計測項目</div>
               <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
                 <li><strong>全50ラウンド（150投）</strong>の合計スコアと01レーティングを計測します。</li>
                 <li>リアルタイムで<strong>50R換算予測スコア（PPR × 50）</strong>・ブル率・HAT TRICK / HIGH TON / LOW TONを表示。</li>
-                <li>合計スコアが<strong>1,000点突破ごと（1000 / 2000 / 3000...）</strong>にファンファーレ演出が発生します。</li>
+                <li><strong>1,000点突破ごと（1000 / 2000 / 3000...）</strong>にファンファーレ演出が発生します。</li>
               </ul>
             </div>
           `;
         } else if (modeKey === 'cricket50Setup') {
           badge.textContent = 'MODE 04 • 50R CRICKET DOJO';
           badge.className = 'px-3 py-1 rounded-full text-xs font-black bg-teal-500/20 text-teal-300 border border-teal-400/40';
-          title.textContent = 'クリケットカウントアップ道場（50ラウンド）';
+          title.textContent = 'クリケットカウントアップ道場（50R）';
           desc.textContent = '全50ラウンド（150投）で20〜BULLの総マーク数を競う持久道場モードです。';
           btn.className = 'w-full py-4 rounded-2xl font-black text-lg bg-teal-400 hover:bg-teal-300 text-slate-950 shadow-xl transition';
           btn.textContent = 'クリケットCU道場 スタート（50R）';
 
           host.innerHTML = `
-            <div class="bg-[#0b0f19] border border-teal-500/30 rounded-2xl p-4 flex flex-col gap-2 text-sm">
+            <div class="bg-[#080c14] border border-teal-500/30 rounded-2xl p-4 flex flex-col gap-2 text-sm">
               <div class="font-black text-teal-300">道場ルール ＆ 計測項目</div>
               <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
                 <li>毎ラウンド<strong>20・19・18・17・16・15・BULL</strong>がすべて有効（シングル1M / ダブル2M / トリプル3M / IN-BULL 2M）。</li>
-                <li>1〜14およびMISSは0マーク。リアルタイムで<strong>50R換算予測マーク数（MPR × 50）</strong>とナンバー別獲得マークを表示。</li>
-                <li><strong>50マーク突破ごと（50 / 100 / 150 / 200...）</strong>および WHITE HORSE / 9-MARK 達成時に演出が発生します。</li>
+                <li>リアルタイムで<strong>50R換算予測マーク数（MPR × 50）</strong>・クリケット得点・ナンバー別獲得マークを表示。</li>
+                <li><strong>50マーク突破ごと（50 / 100 / 150...）</strong>および WHITE HORSE / 9-MARK 達成時に演出が発生します。</li>
               </ul>
             </div>
           `;
+        } else if (modeKey === 'finish01Setup') {
+          badge.textContent = 'MODE 05 • ENDLESS CHECKOUT DOJO';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-black bg-rose-500/20 text-rose-400 border border-rose-400/40';
+          title.textContent = '01 聴牌上がり道場（エンドレス）';
+          desc.textContent = '3本以内で上がれる聴牌残点を出題。最大3ラウンド（9投）以内に上がれるか連続チャレンジ！';
+          btn.className = 'w-full py-4 rounded-2xl font-black text-lg bg-rose-500 hover:bg-rose-400 text-white shadow-xl transition';
+          btn.textContent = '01 聴牌上がり道場 スタート';
+
+          host.innerHTML = `
+            <div class="flex flex-col gap-2">
+              <label class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">アウト条件</label>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" data-f01-out="open" class="f01-out-btn p-3.5 rounded-2xl text-left bg-[#080c14] border-2 border-slate-800 transition">
+                  <div class="font-black text-white text-sm">オープンアウト</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">どのセグメントでも0ぴったりで上がり</div>
+                </button>
+                <button type="button" data-f01-out="double" class="f01-out-btn p-3.5 rounded-2xl text-left bg-[#1a2436] border-2 border-rose-400 transition">
+                  <div class="font-black text-white text-sm">ダブルアウト</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">ダブルまたはIN-BULLで上がり</div>
+                </button>
+                <button type="button" data-f01-out="master" class="f01-out-btn p-3.5 rounded-2xl text-left bg-[#080c14] border-2 border-slate-800 transition">
+                  <div class="font-black text-white text-sm">マスターアウト</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">ダブル・トリプル・BULLで上がり</div>
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <label class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">出題レベル（聴牌残点の範囲）</label>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" data-f01-lvl="low" class="f01-lvl-btn py-3 px-3 rounded-xl font-black text-xs bg-[#080c14] border-2 border-slate-800 text-slate-300">初級（2 〜 60）</button>
+                <button type="button" data-f01-lvl="mid" class="f01-lvl-btn py-3 px-3 rounded-xl font-black text-xs bg-[#1a2436] border-2 border-rose-400 text-white">標準（2 〜 120）</button>
+                <button type="button" data-f01-lvl="high" class="f01-lvl-btn py-3 px-3 rounded-xl font-black text-xs bg-[#080c14] border-2 border-slate-800 text-slate-300">上級（2 〜 170）</button>
+              </div>
+            </div>
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300 leading-relaxed">
+              • 1投目や2投目で上がった場合でも、その時点で達成となり<strong>次のラウンドから新しい聴牌値</strong>が出題されます。<br/>
+              • 3ラウンド（9投）以内に上がれなかった場合も失敗として<strong>次のラウンドで新しい聴牌値</strong>に進みます。
+            </div>
+          `;
+          syncSetupButtons();
         }
 
         navigateTo('setup');
@@ -1457,31 +1647,79 @@
         document.querySelectorAll('.m1-var-btn').forEach(b => {
           const active = b.getAttribute('data-m1-var') === state.setupConfig.m1Variant;
           b.className = active
-            ? 'm1-var-btn p-4 rounded-2xl text-left bg-[#1a2336] border-2 border-[#00e5ff] transition'
-            : 'm1-var-btn p-4 rounded-2xl text-left bg-[#0b0f19] border-2 border-slate-800 transition';
+            ? 'm1-var-btn p-4 rounded-2xl text-left bg-[#1a2436] border-2 border-[#00e5ff] transition'
+            : 'm1-var-btn p-4 rounded-2xl text-left bg-[#080c14] border-2 border-slate-800 transition';
         });
         document.querySelectorAll('.m2-marks-btn').forEach(b => {
           const active = Number(b.getAttribute('data-m2-marks')) === state.setupConfig.m2Marks;
           b.className = active
-            ? 'm2-marks-btn p-4 rounded-2xl text-left bg-[#1a2336] border-2 border-[#00e676]'
-            : 'm2-marks-btn p-4 rounded-2xl text-left bg-[#0b0f19] border-2 border-slate-800';
+            ? 'm2-marks-btn p-4 rounded-2xl text-left bg-[#1a2436] border-2 border-[#10b981]'
+            : 'm2-marks-btn p-4 rounded-2xl text-left bg-[#080c14] border-2 border-slate-800';
         });
         document.querySelectorAll('.m2-order-btn').forEach(b => {
           const active = b.getAttribute('data-m2-order') === state.setupConfig.m2Order;
           b.className = active
-            ? 'm2-order-btn py-3.5 px-4 rounded-xl font-black text-sm bg-[#1a2336] border-2 border-[#00e676] text-white'
-            : 'm2-order-btn py-3.5 px-4 rounded-xl font-black text-sm bg-[#0b0f19] border-2 border-slate-800 text-slate-300';
+            ? 'm2-order-btn py-3.5 px-4 rounded-xl font-black text-sm bg-[#1a2436] border-2 border-[#10b981] text-white'
+            : 'm2-order-btn py-3.5 px-4 rounded-xl font-black text-sm bg-[#080c14] border-2 border-slate-800 text-slate-300';
+        });
+        document.querySelectorAll('.f01-out-btn').forEach(b => {
+          const active = b.getAttribute('data-f01-out') === state.setupConfig.f01OutRule;
+          b.className = active
+            ? 'f01-out-btn p-3.5 rounded-2xl text-left bg-[#1a2436] border-2 border-rose-400 transition'
+            : 'f01-out-btn p-3.5 rounded-2xl text-left bg-[#080c14] border-2 border-slate-800 transition';
+        });
+        document.querySelectorAll('.f01-lvl-btn').forEach(b => {
+          const active = b.getAttribute('data-f01-lvl') === state.setupConfig.f01Level;
+          b.className = active
+            ? 'f01-lvl-btn py-3 px-3 rounded-xl font-black text-xs bg-[#1a2436] border-2 border-rose-400 text-white'
+            : 'f01-lvl-btn py-3 px-3 rounded-xl font-black text-xs bg-[#080c14] border-2 border-slate-800 text-slate-300';
         });
         document.querySelectorAll('.setup-delay-btn').forEach(b => {
           const active = Number(b.getAttribute('data-delay')) === state.setupConfig.autoDelayMs;
           b.className = active
-            ? 'setup-delay-btn py-3 rounded-xl font-black text-sm bg-[#1a2336] border-2 border-[#00e5ff] text-white'
-            : 'setup-delay-btn py-3 rounded-xl font-black text-sm bg-[#0b0f19] border-2 border-slate-800 text-slate-300';
+            ? 'setup-delay-btn py-3 rounded-xl font-black text-sm bg-[#1a2436] border-2 border-[#00e5ff] text-white'
+            : 'setup-delay-btn py-3 rounded-xl font-black text-sm bg-[#080c14] border-2 border-slate-800 text-slate-300';
         });
       }
 
       /* ======================================================================
-         10. ACTIVE GAME ENGINE (MODE 01 / MODE 02 / COUNTUP 50 / CRICKET 50)
+         10. FINISH01 TARGET GENERATOR & OUT VALIDATOR
+         ====================================================================== */
+      function generateFinish01Target(outRule, level, prevTarget) {
+        let minVal = 2;
+        let maxVal = 120;
+        if (level === 'low') { minVal = 2; maxVal = 60; }
+        else if (level === 'high') { minVal = 32; maxVal = 170; }
+        else { minVal = 2; maxVal = 120; }
+
+        if (outRule === 'open') {
+          maxVal = Math.min(180, maxVal);
+        }
+
+        const candidates = [];
+        for (let v = minVal; v <= maxVal; v++) {
+          if (outRule !== 'open' && IMPOSSIBLE_3DART_SCORES.has(v)) continue;
+          if (outRule === 'master' && v === 158) continue;
+          if (v === prevTarget && maxVal - minVal > 5) continue;
+          candidates.push(v);
+        }
+        return candidates[Math.floor(Math.random() * candidates.length)] || 40;
+      }
+
+      function isValidCheckoutDart(seg, outRule) {
+        if (seg.code === 'MISS') return false;
+        if (outRule === 'open') return true;
+        if (outRule === 'double') {
+          return seg.ring === 'D' || seg.code === 'IN-BULL';
+        }
+        if (outRule === 'master') {
+          return seg.ring === 'D' || seg.ring === 'T' || seg.isBull;
+        }
+        return false;
+      }
+
+      /* ======================================================================
+         11. ACTIVE GAME ENGINE (ALL 5 MODES)
          ====================================================================== */
       function startSelectedGame() {
         const modeKey = state.setupTargetMode;
@@ -1501,6 +1739,9 @@
             undoStack: [],
             bullsScored: 0,
             inBulls: 0,
+            firstDartBulls: 0,
+            clutchOpportunities: 0,
+            clutchHits: 0,
             totalPoints: 0,
             quota: variant === 'quota' ? 10 : 0
           };
@@ -1525,7 +1766,9 @@
             currentDarts: [],
             allThrows: [],
             undoStack: [],
-            totalMarks: 0
+            totalMarks: 0,
+            switchOpportunities: 0,
+            switchHits: 0
           };
         } else if (modeKey === 'countup50Setup') {
           state.activeGame = {
@@ -1539,8 +1782,7 @@
             totalScore: 0,
             bullsScored: 0,
             inBulls: 0,
-            awards: { hatTrick: 0, highTon: 0, lowTon: 0 },
-            roundHistory: []
+            awards: { hatTrick: 0, highTon: 0, lowTon: 0 }
           };
         } else if (modeKey === 'cricket50Setup') {
           state.activeGame = {
@@ -1554,8 +1796,32 @@
             totalMarks: 0,
             cricketPoints: 0,
             targetMarksMap: { 20: 0, 19: 0, 18: 0, 17: 0, 16: 0, 15: 0, BULL: 0 },
-            awards: { whiteHorse: 0, nineMark: 0, sevenMark: 0, fiveMark: 0 },
-            roundHistory: []
+            awards: { whiteHorse: 0, nineMark: 0, sevenMark: 0, fiveMark: 0 }
+          };
+        } else if (modeKey === 'finish01Setup') {
+          const outRule = state.setupConfig.f01OutRule;
+          const level = state.setupConfig.f01Level;
+          const initialTarget = generateFinish01Target(outRule, level, 0);
+          state.activeGame = {
+            mode: 'finish01',
+            outRule,
+            level,
+            totalRound: 1,
+            challengeIndex: 1,
+            challengeRound: 1, // 1..3
+            targetScore: initialTarget,
+            remainingScore: initialTarget,
+            roundStartScore: initialTarget,
+            challengeDartsUsed: 0,
+            roundResolved: false,
+            roundOutcome: null, // 'checkout' | 'burst' | 'failed'
+            currentDarts: [],
+            allThrows: [],
+            undoStack: [],
+            challengesCompleted: 0,
+            checkoutsSuccess: 0,
+            totalCheckoutDarts: 0,
+            totalEffectivePoints: 0
           };
         }
 
@@ -1564,32 +1830,15 @@
       }
 
       function cloneGameSnapshot(g) {
-        return JSON.parse(JSON.stringify({
-          round: g.round,
-          completedRounds: g.completedRounds,
-          currentDarts: g.currentDarts,
-          allThrows: g.allThrows,
-          bullsScored: g.bullsScored,
-          inBulls: g.inBulls,
-          totalPoints: g.totalPoints,
-          quota: g.quota,
-          targets: g.targets,
-          activeIdx: g.activeIdx,
-          totalMarks: g.totalMarks,
-          totalScore: g.totalScore,
-          awards: g.awards,
-          roundHistory: g.roundHistory,
-          cricketPoints: g.cricketPoints,
-          targetMarksMap: g.targetMarksMap
-        }));
+        return JSON.parse(JSON.stringify(g, (key, val) => (key === 'undoStack' ? undefined : val)));
       }
 
       function handleThrowInput(rawCode) {
         const g = state.activeGame;
         if (!g || state.view !== 'play') return;
 
-        // If 3 darts are already thrown and waiting for round change, advance round first!
-        if (g.currentDarts.length >= 3) {
+        // If current round is already complete (3 darts thrown or finish01 round resolved), advance first!
+        if (g.currentDarts.length >= 3 || (g.mode === 'finish01' && g.roundResolved)) {
           clearAutoTimer();
           advanceRound(false);
           if (!state.activeGame) return;
@@ -1618,24 +1867,40 @@
           const pts = seg.isBull ? 50 : seg.number * seg.multiplier;
           dartEntry.points = pts;
           g.totalPoints += pts;
+
+          if (g.currentDarts.length === 0 && seg.isBull) {
+            g.firstDartBulls += 1;
+          }
+          if (g.currentDarts.length === 2) {
+            const prev2Bulls = g.currentDarts.filter(d => d.isBull).length;
+            if (prev2Bulls === 0) {
+              g.clutchOpportunities += 1;
+              if (seg.isBull) g.clutchHits += 1;
+            }
+          }
+
           if (seg.isBull) {
             g.bullsScored += 1;
             if (seg.isInBull) g.inBulls += 1;
             if (g.variant === 'quota') g.quota += 1;
-          } else if (g.variant === 'quota') {
-            g.quota = Math.max(0, g.quota - 1);
           }
 
           g.currentDarts.push(dartEntry);
           g.allThrows.push(dartEntry);
-          renderPlayScreen();
 
-          if (g.variant === 'quota' && g.quota === 0) {
-            setTimeout(() => finalizeGame(true), 400);
-            return;
-          }
           if (g.currentDarts.length === 3) {
+            if (g.variant === 'quota') {
+              const roundBulls = g.currentDarts.filter(d => d.isBull).length;
+              if (roundBulls === 0) g.quota = Math.max(0, g.quota - 1);
+            }
+            renderPlayScreen();
+            if (g.variant === 'quota' && g.quota === 0) {
+              setTimeout(() => finalizeGame(true), 400);
+              return;
+            }
             scheduleAutoAdvance();
+          } else {
+            renderPlayScreen();
           }
         } else if (g.mode === 'mode2') {
           const curTargetObj = g.targets[g.activeIdx];
@@ -1664,6 +1929,14 @@
               renderPlayScreen();
               setTimeout(() => finalizeGame(true), 450);
               return;
+            }
+            if (g.currentDarts.length < 3) {
+              g.switchOpportunities += 1;
+            }
+          } else if (g.currentDarts.length > 1) {
+            const prevDart = g.currentDarts[g.currentDarts.length - 2];
+            if (prevDart.marks > 0 && dartEntry.marks > 0) {
+              // Switched target on previous dart and hit new target
             }
           }
 
@@ -1732,6 +2005,64 @@
           if (g.currentDarts.length === 3) {
             scheduleAutoAdvance();
           }
+        } else if (g.mode === 'finish01') {
+          const pts = seg.isBull ? 50 : seg.number * seg.multiplier;
+          dartEntry.points = pts;
+          g.currentDarts.push(dartEntry);
+          g.allThrows.push(dartEntry);
+          g.challengeDartsUsed += 1;
+
+          const nextRem = g.remainingScore - pts;
+          const minNeededAfter = g.outRule === 'open' ? 1 : 2;
+
+          // Case A: Exact 0 with valid out segment -> CHECKOUT!
+          if (nextRem === 0 && isValidCheckoutDart(seg, g.outRule)) {
+            g.remainingScore = 0;
+            g.roundResolved = true;
+            g.roundOutcome = 'checkout';
+            g.challengesCompleted += 1;
+            g.checkoutsSuccess += 1;
+            g.totalCheckoutDarts += g.challengeDartsUsed;
+            g.totalEffectivePoints += g.targetScore;
+            sound.playMilestoneFanfare();
+            showToast(`🎯 CHECKOUT! (${g.targetScore}点を${g.challengeDartsUsed}投で上がり！)`);
+            renderPlayScreen();
+            scheduleAutoAdvance();
+            return;
+          }
+
+          // Case B: Bust (below 0, or 1 remaining in double/master, or 0 with invalid out segment)
+          if (nextRem < minNeededAfter) {
+            sound.playBurst();
+            g.remainingScore = g.roundStartScore;
+            g.roundResolved = true;
+            if (g.challengeRound >= 3) {
+              g.roundOutcome = 'failed';
+              g.challengesCompleted += 1;
+              showToast(`💥 BUST & 3R終了！次の聴牌へ進みます`);
+            } else {
+              g.roundOutcome = 'burst';
+              showToast(`💥 BUST! 残点 ${g.roundStartScore} に戻ります`);
+            }
+            renderPlayScreen();
+            scheduleAutoAdvance();
+            return;
+          }
+
+          // Case C: Valid reduction, still remaining
+          g.remainingScore = nextRem;
+          if (g.currentDarts.length === 3) {
+            g.roundResolved = true;
+            if (g.challengeRound >= 3) {
+              g.roundOutcome = 'failed';
+              g.challengesCompleted += 1;
+              showToast(`3R終了！次の聴牌値へ進みます`);
+            }
+            renderPlayScreen();
+            scheduleAutoAdvance();
+          } else {
+            renderPlayScreen();
+          }
         }
       }
 
@@ -1755,21 +2086,67 @@
         if (!g) return;
         clearAutoTimer();
 
+        if (g.mode === 'finish01') {
+          // If manual next round was pressed mid-round without resolving, fill remaining darts as MISS
+          if (!g.roundResolved && fillMissingAsMiss && g.currentDarts.length < 3) {
+            g.undoStack.push(cloneGameSnapshot(g));
+            while (g.currentDarts.length < 3) {
+              const missSeg = parseSegmentCode('MISS');
+              const coords = getCoordsForSegment(missSeg);
+              const entry = { code: 'MISS', ring: 'MISS', number: 0, multiplier: 0, isBull: false, isInBull: false, x: coords.x, y: coords.y, points: 0, marks: 0 };
+              g.currentDarts.push(entry);
+              g.allThrows.push(entry);
+              g.challengeDartsUsed += 1;
+            }
+            if (g.challengeRound >= 3) {
+              g.roundOutcome = 'failed';
+              g.challengesCompleted += 1;
+            }
+          }
+
+          const wasCheckout = g.roundOutcome === 'checkout';
+          const wasFailed3R = g.roundOutcome === 'failed' || g.challengeRound >= 3;
+
+          g.totalRound += 1;
+          g.currentDarts = [];
+          g.roundResolved = false;
+          g.roundOutcome = null;
+
+          if (wasCheckout || wasFailed3R) {
+            // Next challenge with a fresh 3-dart finish target!
+            g.challengeIndex += 1;
+            g.challengeRound = 1;
+            const nextTarget = generateFinish01Target(g.outRule, g.level, g.targetScore);
+            g.targetScore = nextTarget;
+            g.remainingScore = nextTarget;
+            g.roundStartScore = nextTarget;
+            g.challengeDartsUsed = 0;
+          } else {
+            // Continue same challenge on next round (2/3 or 3/3)
+            g.challengeRound += 1;
+            g.roundStartScore = g.remainingScore;
+          }
+
+          sound.playRoundChange();
+          renderPlayScreen();
+          return;
+        }
+
         if (fillMissingAsMiss && g.currentDarts.length < 3) {
           g.undoStack.push(cloneGameSnapshot(g));
           while (g.currentDarts.length < 3) {
             const missSeg = parseSegmentCode('MISS');
             const coords = getCoordsForSegment(missSeg);
             const entry = { code: 'MISS', ring: 'MISS', number: 0, multiplier: 0, isBull: false, isInBull: false, x: coords.x, y: coords.y, points: 0, marks: 0 };
-            if (g.mode === 'mode1' && g.variant === 'quota') {
-              g.quota = Math.max(0, g.quota - 1);
-            }
             g.currentDarts.push(entry);
             g.allThrows.push(entry);
           }
+          if (g.mode === 'mode1' && g.variant === 'quota') {
+            const roundBulls = g.currentDarts.filter(d => d.isBull).length;
+            if (roundBulls === 0) g.quota = Math.max(0, g.quota - 1);
+          }
         }
 
-        // Evaluate round awards for Dojo modes
         if (g.mode === 'countup50') {
           const rPts = g.currentDarts.reduce((a, d) => a + d.points, 0);
           const rBulls = g.currentDarts.filter(d => d.isBull).length;
@@ -1783,7 +2160,6 @@
             g.awards.lowTon += 1;
             showToast(`✨ LOW TON! (${rPts})`);
           }
-          g.roundHistory.push({ round: g.round, score: rPts, bulls: rBulls });
         } else if (g.mode === 'cricket50') {
           const rMarks = g.currentDarts.reduce((a, d) => a + d.marks, 0);
           const triples = g.currentDarts.filter(d => d.ring === 'T' && d.number >= 15 && d.number <= 20);
@@ -1801,13 +2177,11 @@
           } else if (rMarks >= 5) {
             g.awards.fiveMark += 1;
           }
-          g.roundHistory.push({ round: g.round, marks: rMarks });
         }
 
         g.completedRounds += 1;
         g.currentDarts = [];
 
-        // Check end conditions
         if (g.mode === 'mode1') {
           if ((g.variant === 'quota' && g.quota === 0) || g.completedRounds >= g.maxRounds) {
             finalizeGame(true);
@@ -1836,29 +2210,37 @@
         showToast('直前の操作を取り消しました');
       }
 
-      function finishDojoEarly() {
+      function finishSessionEarly() {
         const g = state.activeGame;
-        if (!g || (g.mode !== 'countup50' && g.mode !== 'cricket50')) return;
-        if (g.completedRounds < 1) {
-          showToast('1ラウンド以上完了すると途中保存できます');
-          return;
-        }
+        if (!g) return;
         clearAutoTimer();
-        // If mid-round throws exist, roll back to last completed round boundary so darts = completedRounds * 3
-        if (g.currentDarts.length > 0) {
-          const trimCount = g.currentDarts.length;
-          g.allThrows = g.allThrows.slice(0, g.allThrows.length - trimCount);
-          if (g.mode === 'countup50') {
-            g.totalScore = g.allThrows.reduce((a, d) => a + d.points, 0);
-            g.bullsScored = g.allThrows.filter(d => d.isBull).length;
-            g.inBulls = g.allThrows.filter(d => d.isInBull).length;
-          } else if (g.mode === 'cricket50') {
-            g.totalMarks = g.allThrows.reduce((a, d) => a + d.marks, 0);
-            g.cricketPoints = g.allThrows.reduce((a, d) => a + d.points, 0);
+
+        if (g.mode === 'countup50' || g.mode === 'cricket50') {
+          if (g.completedRounds < 1) {
+            showToast('1ラウンド以上完了すると途中保存できます');
+            return;
           }
-          g.currentDarts = [];
+          if (g.currentDarts.length > 0) {
+            const trimCount = g.currentDarts.length;
+            g.allThrows = g.allThrows.slice(0, g.allThrows.length - trimCount);
+            if (g.mode === 'countup50') {
+              g.totalScore = g.allThrows.reduce((a, d) => a + d.points, 0);
+              g.bullsScored = g.allThrows.filter(d => d.isBull).length;
+              g.inBulls = g.allThrows.filter(d => d.isInBull).length;
+            } else {
+              g.totalMarks = g.allThrows.reduce((a, d) => a + d.marks, 0);
+              g.cricketPoints = g.allThrows.reduce((a, d) => a + d.points, 0);
+            }
+            g.currentDarts = [];
+          }
+          finalizeGame(false);
+        } else if (g.mode === 'finish01') {
+          if (g.allThrows.length === 0) {
+            showToast('1投以上投げると結果を記録できます');
+            return;
+          }
+          finalizeGame(true);
         }
-        finalizeGame(false);
       }
 
       function finalizeGame(isFullCompletion) {
@@ -1875,6 +2257,8 @@
           const ppr = totalDarts > 0 ? Number(((g.totalPoints / totalDarts) * 3).toFixed(1)) : 0;
           const rt = calc01Rating(ppr);
           const bullPct = totalDarts > 0 ? Number(((g.bullsScored / totalDarts) * 100).toFixed(1)) : 0;
+          const firstPct = g.completedRounds > 0 ? Number(((g.firstDartBulls / g.completedRounds) * 100).toFixed(1)) : 0;
+          const clutchPct = g.clutchOpportunities > 0 ? Number(((g.clutchHits / g.clutchOpportunities) * 100).toFixed(1)) : 0;
           sessionObj = normalizeSession({
             id: `m1_${Date.now()}`,
             dateKey,
@@ -1890,8 +2274,11 @@
               bullsScored: g.bullsScored,
               inBulls: g.inBulls,
               bullPct,
+              firstPct,
+              clutchPct,
               rounds: g.completedRounds,
-              isFullCompletion
+              mainMetric: `BULL率 ${bullPct}%`,
+              subMetric: `PPR ${ppr}`
             }
           });
         } else if (g.mode === 'mode2') {
@@ -1913,7 +2300,8 @@
               totalMarks: g.totalMarks,
               rounds: g.completedRounds,
               targets: g.targets,
-              isFullCompletion
+              mainMetric: `MPR ${mpr}`,
+              subMetric: `${g.totalMarks} MARKS`
             }
           });
         } else if (g.mode === 'countup50') {
@@ -1944,7 +2332,9 @@
               awards: g.awards,
               roundsPlayed,
               isFullCompletion,
-              completionTag
+              completionTag,
+              mainMetric: `${g.totalScore.toLocaleString()} pts`,
+              subMetric: `PPR ${ppr} / 50R換算 ${projected50.toLocaleString()}`
             }
           });
         } else if (g.mode === 'cricket50') {
@@ -1973,7 +2363,40 @@
               awards: g.awards,
               roundsPlayed,
               isFullCompletion,
-              completionTag
+              completionTag,
+              mainMetric: `${g.totalMarks} MARKS`,
+              subMetric: `MPR ${mpr} / 50R換算 ${projected50}M`
+            }
+          });
+        } else if (g.mode === 'finish01') {
+          const attempts = Math.max(1, g.challengesCompleted + (g.challengeDartsUsed > 0 && !g.roundResolved ? 1 : 0));
+          const checkoutPct = Number(((g.checkoutsSuccess / attempts) * 100).toFixed(1));
+          const avgFinishDarts = g.checkoutsSuccess > 0 ? Number((g.totalCheckoutDarts / g.checkoutsSuccess).toFixed(1)) : 0;
+          const ppr = totalDarts > 0 ? Number(((g.totalEffectivePoints / totalDarts) * 3).toFixed(1)) : 0;
+          // Evaluate 01 Rating blending effective scoring & checkout success rate
+          const blendedPpr = Math.max(ppr, 30 + checkoutPct * 0.65);
+          const rt = calc01Rating(blendedPpr);
+          const outLabelMap = { open: 'オープンアウト', double: 'ダブルアウト', master: 'マスターアウト' };
+
+          sessionObj = normalizeSession({
+            id: `f01_${Date.now()}`,
+            dateKey,
+            timestamp: nowIso,
+            mode: 'finish01',
+            ratingCategory: '01',
+            subLabel: `01聴牌上がり道場 (${outLabelMap[g.outRule]})`,
+            rating: rt,
+            totalDarts,
+            throws: g.allThrows,
+            stats: {
+              outRule: g.outRule,
+              level: g.level,
+              checkoutsSuccess: g.checkoutsSuccess,
+              attempts,
+              checkoutPct,
+              avgFinishDarts,
+              mainMetric: `上がり率 ${checkoutPct}% (${g.checkoutsSuccess}/${attempts})`,
+              subMetric: avgFinishDarts > 0 ? `平均上がり ${avgFinishDarts}投` : `${totalDarts}投`
             }
           });
         }
@@ -1990,7 +2413,7 @@
       }
 
       /* ======================================================================
-         11. PLAY HUD RENDERING
+         12. PLAY HUD RENDERING
          ====================================================================== */
       function renderPlayScreen() {
         const g = state.activeGame;
@@ -2004,11 +2427,17 @@
         if (g.mode === 'countup50' || g.mode === 'cricket50') {
           finishEarlyBtn.classList.remove('hidden');
           finishEarlyBtn.disabled = g.completedRounds < 1;
+          finishEarlyBtn.textContent = '💾 途中終了して記録';
+        } else if (g.mode === 'finish01') {
+          finishEarlyBtn.classList.remove('hidden');
+          finishEarlyBtn.disabled = totalDarts < 1;
+          finishEarlyBtn.textContent = '💾 終了して結果を記録';
         } else {
           finishEarlyBtn.classList.add('hidden');
         }
 
         const pill = document.getElementById('playModePill');
+        const roundKicker = document.getElementById('playRoundKicker');
         const roundEl = document.getElementById('playRoundText');
         const kpisEl = document.getElementById('playLiveKpis');
         const progBar = document.getElementById('playProgressBar');
@@ -2016,6 +2445,8 @@
         const megaEl = document.getElementById('playMegaValue');
         const subEl = document.getElementById('playSubBanner');
         const extraEl = document.getElementById('playExtraStrip');
+
+        roundKicker.textContent = 'ROUND';
 
         if (g.mode === 'mode1') {
           pill.textContent = 'MODE 01 • BULL / 01';
@@ -2048,16 +2479,16 @@
           extraEl.innerHTML = '';
         } else if (g.mode === 'mode2') {
           pill.textContent = 'MODE 02 • CRICKET';
-          pill.className = 'px-3 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-[#00e676] border border-[#00e676]/30';
+          pill.className = 'px-3 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-[#10b981] border border-[#10b981]/30';
           roundEl.textContent = `R${g.round}`;
           const clearedCount = g.targets.filter(t => t.cleared).length;
-          progBar.className = 'h-full bg-[#00e676] transition-all duration-300';
+          progBar.className = 'h-full bg-[#10b981] transition-all duration-300';
           progBar.style.width = `${(clearedCount / g.targets.length) * 100}%`;
 
           const mpr = totalDarts > 0 ? g.totalMarks / (totalDarts / 3) : 0;
           const rt = totalDarts > 0 ? calcCricketRating(mpr) : 1.00;
           kpisEl.innerHTML = `
-            <div><div class="text-[11px] font-bold text-slate-400">CRICKET RT</div><div class="text-xl font-black text-[#00e676]">${rt.toFixed(2)} ${flightBadgeHTML(rt)}</div></div>
+            <div><div class="text-[11px] font-bold text-slate-400">CRICKET RT</div><div class="text-xl font-black text-[#10b981]">${rt.toFixed(2)} ${flightBadgeHTML(rt)}</div></div>
             <div><div class="text-[11px] font-bold text-slate-400">MPR</div><div class="text-xl font-black text-white">${mpr.toFixed(2)}</div></div>
             <div><div class="text-[11px] font-bold text-slate-400">CLEARED</div><div class="text-xl font-black text-emerald-300">${clearedCount} / 7</div></div>
           `;
@@ -2065,7 +2496,7 @@
           const curT = g.targets[Math.min(g.activeIdx, g.targets.length - 1)];
           kickerEl.textContent = 'CURRENT TARGET';
           megaEl.textContent = curT.target;
-          megaEl.className = 'text-7xl sm:text-8xl md:text-9xl font-black tracking-tight text-[#00e676] my-2 tabular text-glow-emerald leading-none';
+          megaEl.className = 'text-7xl sm:text-8xl md:text-9xl font-black tracking-tight text-[#10b981] my-2 tabular text-glow-emerald leading-none';
           subEl.textContent = `${curT.marks} / ${g.targetMarks} MARKS`;
 
           extraEl.innerHTML = `
@@ -2073,16 +2504,16 @@
               ${g.targets.map((t, idx) => {
                 const cls = t.cleared
                   ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 line-through'
-                  : (idx === g.activeIdx ? 'bg-[#00e676] text-slate-950 font-black scale-105' : 'bg-[#0b0f19] border-slate-800 text-slate-400');
+                  : (idx === g.activeIdx ? 'bg-[#10b981] text-slate-950 font-black scale-105' : 'bg-[#080c14] border-slate-800 text-slate-400');
                 return `<span class="px-3 py-1.5 rounded-xl border text-xs font-extrabold ${cls}">${t.target} (${t.marks}/${g.targetMarks})</span>`;
               }).join('')}
             </div>
           `;
         } else if (g.mode === 'countup50') {
           pill.textContent = 'MODE 03 • カウントアップ道場';
-          pill.className = 'px-3 py-1 rounded-full text-xs font-black bg-amber-500/20 text-[#ffab00] border border-[#ffab00]/40';
+          pill.className = 'px-3 py-1 rounded-full text-xs font-black bg-orange-500/20 text-[#ff6b00] border border-[#ff6b00]/40';
           roundEl.textContent = `${g.round} / 50`;
-          progBar.className = 'h-full bg-[#ffab00] transition-all duration-300';
+          progBar.className = 'h-full bg-[#ff6b00] transition-all duration-300';
           progBar.style.width = `${(g.completedRounds / 50) * 100}%`;
 
           const ppr = totalDarts > 0 ? (g.totalScore / totalDarts) * 3 : 0;
@@ -2093,22 +2524,22 @@
           kpisEl.innerHTML = `
             <div><div class="text-[11px] font-bold text-slate-400">01 RT</div><div class="text-xl font-black text-[#00e5ff]">${rt.toFixed(2)} ${flightBadgeHTML(rt)}</div></div>
             <div><div class="text-[11px] font-bold text-slate-400">PPR (AVG)</div><div class="text-xl font-black text-white">${ppr.toFixed(1)}</div></div>
-            <div><div class="text-[11px] font-bold text-slate-400">50R換算予測</div><div class="text-xl font-black text-[#ffab00]">${proj50.toLocaleString()}</div></div>
+            <div><div class="text-[11px] font-bold text-slate-400">50R換算予測</div><div class="text-xl font-black text-[#ff6b00]">${proj50.toLocaleString()}</div></div>
             <div><div class="text-[11px] font-bold text-slate-400">BULL率 (IN)</div><div class="text-xl font-black text-rose-400">${bullPct}% (${g.inBulls})</div></div>
           `;
 
           kickerEl.textContent = `TOTAL SCORE • ROUND ${g.round} OF 50`;
           megaEl.textContent = g.totalScore.toLocaleString();
-          megaEl.className = 'text-7xl sm:text-8xl md:text-9xl font-black tracking-tight text-[#ffab00] my-2 tabular text-glow-amber leading-none';
+          megaEl.className = 'text-7xl sm:text-8xl md:text-9xl font-black tracking-tight text-[#ff6b00] my-2 tabular text-glow-orange leading-none';
 
           const curPts = g.currentDarts.reduce((a, d) => a + d.points, 0);
           subEl.textContent = `現在ラウンド得点: +${curPts} pts • 残り ${50 - g.completedRounds} ラウンド`;
 
           extraEl.innerHTML = `
             <div class="flex items-center justify-center gap-3 flex-wrap text-xs font-black tabular">
-              <span class="px-3 py-1.5 rounded-xl bg-[#0b0f19] border border-slate-800 text-rose-400">🎩 HAT TRICK: ${g.awards.hatTrick}</span>
-              <span class="px-3 py-1.5 rounded-xl bg-[#0b0f19] border border-slate-800 text-[#ffab00]">🔥 HIGH TON: ${g.awards.highTon}</span>
-              <span class="px-3 py-1.5 rounded-xl bg-[#0b0f19] border border-slate-800 text-cyan-300">✨ LOW TON: ${g.awards.lowTon}</span>
+              <span class="px-3 py-1.5 rounded-xl bg-[#080c14] border border-slate-800 text-rose-400">🎩 HAT TRICK: ${g.awards.hatTrick}</span>
+              <span class="px-3 py-1.5 rounded-xl bg-[#080c14] border border-slate-800 text-[#ff6b00]">🔥 HIGH TON: ${g.awards.highTon}</span>
+              <span class="px-3 py-1.5 rounded-xl bg-[#080c14] border border-slate-800 text-cyan-300">✨ LOW TON: ${g.awards.lowTon}</span>
             </div>
           `;
         } else if (g.mode === 'cricket50') {
@@ -2123,7 +2554,7 @@
           const proj50 = Math.round(mpr * 50);
 
           kpisEl.innerHTML = `
-            <div><div class="text-[11px] font-bold text-slate-400">CRICKET RT</div><div class="text-xl font-black text-[#00e676]">${rt.toFixed(2)} ${flightBadgeHTML(rt)}</div></div>
+            <div><div class="text-[11px] font-bold text-slate-400">CRICKET RT</div><div class="text-xl font-black text-[#10b981]">${rt.toFixed(2)} ${flightBadgeHTML(rt)}</div></div>
             <div><div class="text-[11px] font-bold text-slate-400">MPR</div><div class="text-xl font-black text-white">${mpr.toFixed(2)}</div></div>
             <div><div class="text-[11px] font-bold text-slate-400">50R換算予測</div><div class="text-xl font-black text-teal-300">${proj50} M</div></div>
             <div><div class="text-[11px] font-bold text-slate-400">CR SCORE</div><div class="text-xl font-black text-amber-300">${g.cricketPoints.toLocaleString()}</div></div>
@@ -2138,18 +2569,57 @@
 
           const targetPills = CRICKET_TARGETS.map(t => {
             const cnt = g.targetMarksMap[t] || 0;
-            return `<span class="px-2.5 py-1 rounded-lg bg-[#0b0f19] border border-slate-800 text-xs font-extrabold text-slate-200">${t}: <strong class="text-teal-300">${cnt}</strong></span>`;
+            return `<span class="px-2.5 py-1 rounded-lg bg-[#080c14] border border-slate-800 text-xs font-extrabold text-slate-200">${t}: <strong class="text-teal-300">${cnt}</strong></span>`;
           }).join('');
 
           extraEl.innerHTML = `
             <div class="flex flex-col gap-2">
               <div class="flex items-center justify-center gap-1.5 flex-wrap tabular">${targetPills}</div>
               <div class="flex items-center justify-center gap-2.5 flex-wrap text-xs font-black tabular">
-                <span class="px-2.5 py-1 rounded-lg bg-[#0b0f19] border border-slate-800 text-amber-300">🦄 WHITE HORSE: ${g.awards.whiteHorse}</span>
-                <span class="px-2.5 py-1 rounded-lg bg-[#0b0f19] border border-slate-800 text-rose-400">🔥 9-MARK: ${g.awards.nineMark}</span>
-                <span class="px-2.5 py-1 rounded-lg bg-[#0b0f19] border border-slate-800 text-teal-300">⚡ 7-MARK: ${g.awards.sevenMark}</span>
-                <span class="px-2.5 py-1 rounded-lg bg-[#0b0f19] border border-slate-800 text-slate-300">5-MARK: ${g.awards.fiveMark}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-[#080c14] border border-slate-800 text-amber-300">🦄 WHITE HORSE: ${g.awards.whiteHorse}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-[#080c14] border border-slate-800 text-rose-400">🔥 9-MARK: ${g.awards.nineMark}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-[#080c14] border border-slate-800 text-teal-300">⚡ 7-MARK: ${g.awards.sevenMark}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-[#080c14] border border-slate-800 text-slate-300">5-MARK: ${g.awards.fiveMark}</span>
               </div>
+            </div>
+          `;
+        } else if (g.mode === 'finish01') {
+          pill.textContent = 'MODE 05 • 01 聴牌上がり道場';
+          pill.className = 'px-3 py-1 rounded-full text-xs font-black bg-rose-500/20 text-rose-400 border border-rose-400/40';
+          roundKicker.textContent = 'CHALLENGE R';
+          roundEl.textContent = `${g.challengeRound} / 3 R`;
+          progBar.className = 'h-full bg-rose-500 transition-all duration-300';
+          progBar.style.width = `${(g.challengeRound / 3) * 100}%`;
+
+          const attempts = g.challengesCompleted;
+          const successRate = attempts > 0 ? ((g.checkoutsSuccess / attempts) * 100).toFixed(1) : '0.0';
+          const avgDarts = g.checkoutsSuccess > 0 ? (g.totalCheckoutDarts / g.checkoutsSuccess).toFixed(1) : '-';
+
+          kpisEl.innerHTML = `
+            <div><div class="text-[11px] font-bold text-slate-400">問題番号</div><div class="text-xl font-black text-white">第 ${g.challengeIndex} 問</div></div>
+            <div><div class="text-[11px] font-bold text-slate-400">上がり達成</div><div class="text-xl font-black text-rose-400">${g.checkoutsSuccess} / ${attempts} (${successRate}%)</div></div>
+            <div><div class="text-[11px] font-bold text-slate-400">平均上がり投数</div><div class="text-xl font-black text-[#00e5ff]">${avgDarts} 投</div></div>
+          `;
+
+          const outLabelMap = { open: 'OPEN OUT', double: 'DOUBLE OUT', master: 'MASTER OUT' };
+          kickerEl.textContent = `REMAINING SCORE • ${outLabelMap[g.outRule]} (出題値: ${g.targetScore})`;
+          megaEl.textContent = g.remainingScore === 0 ? 'OUT!' : g.remainingScore;
+          megaEl.className = g.remainingScore === 0
+            ? 'text-7xl sm:text-8xl md:text-9xl font-black tracking-tight text-[#10b981] my-2 tabular text-glow-emerald leading-none'
+            : 'text-7xl sm:text-8xl md:text-9xl font-black tracking-tight text-rose-400 my-2 tabular leading-none';
+
+          subEl.textContent = g.remainingScore === 0
+            ? `🎉 ${g.targetScore}点 チェックアウト達成！次の聴牌へ進みます`
+            : `おすすめアレンジ: ${getArrangeGuideText(g.remainingScore, g.outRule)}`;
+
+          extraEl.innerHTML = `
+            <div class="flex items-center justify-center gap-2 text-xs font-extrabold tabular">
+              ${[1, 2, 3].map(rNum => {
+                const cls = rNum === g.challengeRound
+                  ? 'bg-rose-500 text-white border-rose-400'
+                  : (rNum < g.challengeRound ? 'bg-slate-800 text-slate-500 border-slate-700' : 'bg-[#080c14] text-slate-400 border-slate-800');
+                return `<span class="px-3.5 py-1.5 rounded-xl border ${cls}">ROUND ${rNum} / 3</span>`;
+              }).join('')}
             </div>
           `;
         }
@@ -2160,8 +2630,8 @@
         tray.innerHTML = [0, 1, 2].map(idx => {
           const d = g.currentDarts[idx];
           if (d) {
-            const isHighlight = d.isBull || d.marks > 0 || d.multiplier === 3;
-            const borderCls = isHighlight ? 'border-[#00e5ff] bg-cyan-950/30 text-white' : 'border-slate-700 bg-[#0b0f19] text-slate-200';
+            const isHighlight = d.isBull || d.marks > 0 || d.multiplier === 3 || d.ring === 'D';
+            const borderCls = isHighlight ? 'border-[#00e5ff] bg-cyan-950/30 text-white' : 'border-slate-700 bg-[#080c14] text-slate-200';
             const subVal = (g.mode === 'cricket50' || g.mode === 'mode2')
               ? `${d.marks} MARK`
               : `${d.points} pts`;
@@ -2173,9 +2643,9 @@
               </div>
             `;
           }
-          const isCurrent = idx === g.currentDarts.length;
+          const isCurrent = idx === g.currentDarts.length && !(g.mode === 'finish01' && g.roundResolved);
           return `
-            <div class="rounded-2xl border-2 ${isCurrent ? 'border-slate-500 bg-[#1a2336]' : 'border-dashed border-slate-800 bg-[#0b0f19]/60'} p-3.5 sm:p-4 flex flex-col items-center justify-center">
+            <div class="rounded-2xl border-2 ${isCurrent ? 'border-slate-500 bg-[#1a2436]' : 'border-dashed border-slate-800 bg-[#080c14]/60'} p-3.5 sm:p-4 flex flex-col items-center justify-center">
               <span class="text-[10px] font-extrabold text-slate-500">${slotLabels[idx]}</span>
               <span class="text-xl sm:text-2xl font-black text-slate-600 mt-0.5">-</span>
               <span class="text-[11px] font-bold text-transparent mt-0.5">-</span>
@@ -2185,7 +2655,7 @@
       }
 
       /* ======================================================================
-         12. RESULT SCREEN RENDERING
+         13. RESULT SCREEN RENDERING
          ====================================================================== */
       function renderResultScreen(session) {
         if (!session) return;
@@ -2202,8 +2672,8 @@
           compBadge.classList.remove('hidden');
           compBadge.textContent = st.completionTag;
           compBadge.className = st.isFullCompletion
-            ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-[#00e676] border border-[#00e676]/40'
-            : 'px-3 py-1 rounded-full text-xs font-black bg-amber-500/20 text-[#ffab00] border border-[#ffab00]/40';
+            ? 'px-3 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-[#10b981] border border-[#10b981]/40'
+            : 'px-3 py-1 rounded-full text-xs font-black bg-orange-500/20 text-[#ff6b00] border border-[#ff6b00]/40';
         } else {
           compBadge.classList.add('hidden');
         }
@@ -2211,75 +2681,75 @@
         let dotColor = '#00e5ff';
 
         if (session.mode === 'countup50') {
-          dotColor = '#ffab00';
+          dotColor = '#ff6b00';
           titleEl.textContent = 'カウントアップ道場 リザルト';
           subEl.textContent = `${st.completionTag} • 総投数 ${session.totalDarts}投`;
           const aw = st.awards || { hatTrick: 0, highTon: 0, lowTon: 0 };
           kpiGrid.innerHTML = `
-            <div class="bg-[#0b0f19] border border-amber-500/40 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-orange-500/40 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">TOTAL SCORE</div>
-              <div class="text-2xl sm:text-3xl font-black text-[#ffab00] mt-1">${Number(st.totalScore || 0).toLocaleString()}</div>
+              <div class="text-2xl sm:text-3xl font-black text-[#ff6b00] mt-1">${Number(st.totalScore || 0).toLocaleString()}</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">01 RATING</div>
               <div class="flex items-center gap-2 mt-1"><span class="text-2xl font-black text-white">${session.rating.toFixed(2)}</span>${flightBadgeHTML(session.rating)}</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">PPR (AVG)</div>
               <div class="text-2xl font-black text-[#00e5ff] mt-1">${Number(st.ppr || 0).toFixed(1)}</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">50R換算予測スコア</div>
               <div class="text-2xl font-black text-amber-300 mt-1">${Number(st.projected50 || 0).toLocaleString()}</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">BULL率 (IN-BULL)</div>
               <div class="text-xl font-black text-rose-400 mt-1">${st.bullPct || 0}% (${st.inBulls || 0})</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">AWARDS</div>
               <div class="text-xs font-black text-slate-200 mt-1.5">HT:${aw.hatTrick} / H-TON:${aw.highTon} / L-TON:${aw.lowTon}</div>
             </div>
           `;
           extraEl.innerHTML = '';
         } else if (session.mode === 'cricket50') {
-          dotColor = '#00e676';
+          dotColor = '#10b981';
           titleEl.textContent = 'クリケットカウントアップ道場 リザルト';
           subEl.textContent = `${st.completionTag} • 総投数 ${session.totalDarts}投`;
           const aw = st.awards || { whiteHorse: 0, nineMark: 0, sevenMark: 0, fiveMark: 0 };
           const tm = st.targetMarksMap || {};
           kpiGrid.innerHTML = `
-            <div class="bg-[#0b0f19] border border-teal-500/40 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-teal-500/40 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">TOTAL MARKS</div>
               <div class="text-2xl sm:text-3xl font-black text-teal-300 mt-1">${st.totalMarks || 0} M</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">CRICKET RATING</div>
               <div class="flex items-center gap-2 mt-1"><span class="text-2xl font-black text-white">${session.rating.toFixed(2)}</span>${flightBadgeHTML(session.rating)}</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">平均 MPR</div>
-              <div class="text-2xl font-black text-[#00e676] mt-1">${Number(st.mpr || 0).toFixed(2)}</div>
+              <div class="text-2xl font-black text-[#10b981] mt-1">${Number(st.mpr || 0).toFixed(2)}</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">50R換算予測マーク</div>
               <div class="text-2xl font-black text-teal-300 mt-1">${st.projected50 || 0} M</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">CRICKET SCORE</div>
               <div class="text-xl font-black text-amber-300 mt-1">${Number(st.cricketPoints || 0).toLocaleString()} pts</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">AWARDS</div>
               <div class="text-xs font-black text-slate-200 mt-1.5">WH:${aw.whiteHorse} / 9M:${aw.nineMark} / 7M:${aw.sevenMark}</div>
             </div>
           `;
           extraEl.innerHTML = `
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-extrabold text-slate-400 mb-2">ナンバー別獲得マーク数</div>
               <div class="grid grid-cols-7 gap-1.5 text-center tabular">
                 ${CRICKET_TARGETS.map(t => `
-                  <div class="bg-[#131a2a] border border-slate-800 rounded-xl py-2">
+                  <div class="bg-[#111827] border border-slate-800 rounded-xl py-2">
                     <div class="text-[11px] font-bold text-slate-400">${t}</div>
                     <div class="text-base font-black text-teal-300 mt-0.5">${tm[t] || 0}</div>
                   </div>
@@ -2287,39 +2757,66 @@
               </div>
             </div>
           `;
-        } else if (session.mode === 'mode1') {
-          dotColor = '#00e5ff';
-          titleEl.textContent = 'ブル・01練習 リザルト';
+        } else if (session.mode === 'finish01') {
+          dotColor = '#f43f5e';
+          titleEl.textContent = '01 聴牌上がり道場 リザルト';
           subEl.textContent = `${session.subLabel} • 総投数 ${session.totalDarts}投`;
           kpiGrid.innerHTML = `
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-rose-500/40 rounded-2xl p-4">
+              <div class="text-xs font-bold text-slate-400">上がり成功率</div>
+              <div class="text-2xl sm:text-3xl font-black text-rose-400 mt-1">${st.checkoutPct || 0}%</div>
+            </div>
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
+              <div class="text-xs font-bold text-slate-400">達成 / 挑戦数</div>
+              <div class="text-2xl font-black text-white mt-1">${st.checkoutsSuccess || 0} / ${st.attempts || 0}</div>
+            </div>
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
+              <div class="text-xs font-bold text-slate-400">平均上がり投数</div>
+              <div class="text-2xl font-black text-[#00e5ff] mt-1">${st.avgFinishDarts > 0 ? st.avgFinishDarts + ' 投' : '-'}</div>
+            </div>
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">01 RATING</div>
               <div class="flex items-center gap-2 mt-1"><span class="text-2xl font-black text-white">${session.rating.toFixed(2)}</span>${flightBadgeHTML(session.rating)}</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+          `;
+          extraEl.innerHTML = '';
+        } else if (session.mode === 'mode1') {
+          dotColor = '#00e5ff';
+          titleEl.textContent = '01 ブル＆アレンジ練習 リザルト';
+          subEl.textContent = `${session.subLabel} • 総投数 ${session.totalDarts}投`;
+          kpiGrid.innerHTML = `
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
+              <div class="text-xs font-bold text-slate-400">01 RATING</div>
+              <div class="flex items-center gap-2 mt-1"><span class="text-2xl font-black text-white">${session.rating.toFixed(2)}</span>${flightBadgeHTML(session.rating)}</div>
+            </div>
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">PPR (AVG)</div>
               <div class="text-2xl font-black text-[#00e5ff] mt-1">${Number(st.ppr || 0).toFixed(1)}</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">BULL率 (IN-BULL)</div>
               <div class="text-xl font-black text-rose-400 mt-1">${st.bullPct || 0}% (${st.inBulls || 0})</div>
+            </div>
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
+              <div class="text-xs font-bold text-slate-400">ファースト率 / クラッチ率</div>
+              <div class="text-base font-black text-slate-200 mt-1">${st.firstPct || 0}% / ${st.clutchPct || 0}%</div>
             </div>
           `;
           extraEl.innerHTML = '';
         } else {
-          dotColor = '#00e676';
+          dotColor = '#10b981';
           titleEl.textContent = 'クリケット練習 リザルト';
           subEl.textContent = `${session.subLabel} • 総投数 ${session.totalDarts}投`;
           kpiGrid.innerHTML = `
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">CRICKET RATING</div>
               <div class="flex items-center gap-2 mt-1"><span class="text-2xl font-black text-white">${session.rating.toFixed(2)}</span>${flightBadgeHTML(session.rating)}</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">平均 MPR</div>
-              <div class="text-2xl font-black text-[#00e676] mt-1">${Number(st.mpr || 0).toFixed(2)}</div>
+              <div class="text-2xl font-black text-[#10b981] mt-1">${Number(st.mpr || 0).toFixed(2)}</div>
             </div>
-            <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-4">
+            <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-4">
               <div class="text-xs font-bold text-slate-400">総マーク / 投数</div>
               <div class="text-xl font-black text-white mt-1">${st.totalMarks || 0}M / ${session.totalDarts}投</div>
             </div>
@@ -2331,7 +2828,7 @@
       }
 
       /* ======================================================================
-         13. SVG DARTBOARD GROUPING VISUALIZATION & CLICKABLE VIRTUAL BOARD
+         14. SVG DARTBOARD GROUPING VISUALIZATION & CLICKABLE VIRTUAL BOARD
          ====================================================================== */
       function renderGroupingDartboardSVG(hostId, throwsArr, dotColor) {
         const host = document.getElementById(hostId);
@@ -2357,19 +2854,19 @@
         const dots = (throwsArr || []).map(t => {
           const cx = Number.isFinite(Number(t.x)) ? Number(t.x) : 100;
           const cy = Number.isFinite(Number(t.y)) ? Number(t.y) : 100;
-          return `<circle cx="${cx}" cy="${cy}" r="2.7" fill="${dotColor}" fill-opacity="0.82" stroke="#0b0f19" stroke-width="0.7"/>`;
+          return `<circle cx="${cx}" cy="${cy}" r="2.7" fill="${dotColor}" fill-opacity="0.82" stroke="#080c14" stroke-width="0.7"/>`;
         }).join('');
 
         host.innerHTML = `
           <svg width="280" height="280" viewBox="0 0 200 200" class="max-w-full h-auto">
-            <circle cx="100" cy="100" r="98" fill="#0b0f19" stroke="#334155" stroke-width="1.2"/>
-            <circle cx="100" cy="100" r="82" fill="#131a2a" stroke="#475569" stroke-width="1"/>
+            <circle cx="100" cy="100" r="98" fill="#080c14" stroke="#334155" stroke-width="1.2"/>
+            <circle cx="100" cy="100" r="82" fill="#111827" stroke="#475569" stroke-width="1"/>
             <circle cx="100" cy="100" r="75" fill="none" stroke="#334155" stroke-width="0.8"/>
             <circle cx="100" cy="100" r="53" fill="none" stroke="#334155" stroke-width="0.8"/>
             <circle cx="100" cy="100" r="45" fill="none" stroke="#334155" stroke-width="0.8"/>
             ${radials.join('')}
-            <circle cx="100" cy="100" r="12" fill="rgba(0, 230, 118, 0.16)" stroke="#00e676" stroke-width="0.8"/>
-            <circle cx="100" cy="100" r="4.5" fill="rgba(255, 82, 82, 0.25)" stroke="#ff5252" stroke-width="0.8"/>
+            <circle cx="100" cy="100" r="12" fill="rgba(16, 185, 129, 0.18)" stroke="#10b981" stroke-width="0.8"/>
+            <circle cx="100" cy="100" r="4.5" fill="rgba(244, 63, 94, 0.28)" stroke="#f43f5e" stroke-width="0.8"/>
             ${labels}
             ${dots}
           </svg>
@@ -2415,8 +2912,8 @@
         });
 
         host.innerHTML = `
-          <svg width="290" height="290" viewBox="0 0 230 230" class="max-w-full h-auto">
-            <circle cx="115" cy="115" r="113" fill="#090d16" stroke="#334155" stroke-width="1.5" class="cursor-pointer" data-vb-throw="MISS"><title>MISS</title></circle>
+          <svg width="280" height="280" viewBox="0 0 230 230" class="max-w-full h-auto">
+            <circle cx="115" cy="115" r="113" fill="#080c14" stroke="#334155" stroke-width="1.5" class="cursor-pointer" data-vb-throw="MISS"><title>MISS</title></circle>
             ${paths.join('')}
             <circle cx="115" cy="115" r="16" fill="#059669" stroke="#ffffff" stroke-width="0.8" class="cursor-pointer hover:opacity-85" data-vb-throw="OUT-BULL"><title>OUT-BULL</title></circle>
             <circle cx="115" cy="115" r="7" fill="#e11d48" stroke="#ffffff" stroke-width="0.8" class="cursor-pointer hover:opacity-85" data-vb-throw="IN-BULL"><title>IN-BULL</title></circle>
@@ -2426,20 +2923,57 @@
       }
 
       /* ======================================================================
-         14. HISTORY VIEW & SESSION DETAIL MODAL
+         15. HISTORY VIEW, CALENDAR & SESSION DETAIL MODAL
          ====================================================================== */
+      function renderHistoryCalendar() {
+        const y = state.calYear;
+        const m = state.calMonth;
+        document.getElementById('calMonthLabel').textContent = `${y}年 ${m + 1}月`;
+
+        const activeDates = new Set(state.sessions.map(s => s.dateKey));
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+        const cells = [];
+        for (let i = 0; i < firstDay; i++) {
+          cells.push(`<div></div>`);
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dk = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const hasLog = activeDates.has(dk);
+          const isSel = state.historyDateFilter === dk;
+          let cls = 'py-1.5 rounded-lg font-bold transition ';
+          if (isSel) cls += 'bg-purple-500 text-slate-950 font-black';
+          else if (hasLog) cls += 'bg-purple-500/20 text-purple-300 border border-purple-400/40 hover:bg-purple-500/40';
+          else cls += 'text-slate-500 hover:bg-slate-800/50';
+          cells.push(`<button type="button" data-cal-date="${dk}" class="${cls}">${d}</button>`);
+        }
+        document.getElementById('calGridHost').innerHTML = cells.join('');
+
+        const clearBtn = document.getElementById('btnCalClearDate');
+        if (state.historyDateFilter) {
+          clearBtn.classList.remove('hidden');
+          clearBtn.textContent = `日付絞り込み解除 (${state.historyDateFilter})`;
+        } else {
+          clearBtn.classList.add('hidden');
+        }
+      }
+
       function renderHistoryView() {
+        renderHistoryCalendar();
         const filter = state.historyFilter;
         document.querySelectorAll('.hist-filter-btn').forEach(btn => {
           const active = btn.getAttribute('data-hist-filter') === filter;
           btn.className = active
-            ? 'hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#b388ff] text-slate-950'
-            : 'hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#0b0f19] border border-slate-700 text-slate-300';
+            ? 'hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-purple-500 text-slate-950'
+            : 'hist-filter-btn px-3.5 py-2 rounded-full text-xs font-black bg-[#080c14] border border-slate-700 text-slate-300';
         });
 
-        const filtered = filter === 'all'
-          ? state.sessions
-          : state.sessions.filter(s => s.mode === filter);
+        const filtered = state.sessions.filter(s => {
+          if (filter !== 'all' && s.mode !== filter) return false;
+          if (state.historyDateFilter && s.dateKey !== state.historyDateFilter) return false;
+          return true;
+        });
 
         const totalDarts = filtered.reduce((a, s) => a + (s.totalDarts || 0), 0);
         const list01 = filtered.filter(s => s.ratingCategory === '01');
@@ -2448,21 +2982,21 @@
         const avgCr = listCr.length > 0 ? (listCr.reduce((a, s) => a + s.rating, 0) / listCr.length).toFixed(2) : '-';
 
         document.getElementById('historySummaryGrid').innerHTML = `
-          <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-3.5">
+          <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-3.5">
             <div class="text-[11px] font-bold text-slate-400">表示セット数</div>
             <div class="text-xl font-black text-white mt-0.5">${filtered.length} セット</div>
           </div>
-          <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-3.5">
+          <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-3.5">
             <div class="text-[11px] font-bold text-slate-400">累計投数</div>
             <div class="text-xl font-black text-slate-200 mt-0.5">${totalDarts.toLocaleString()} 投</div>
           </div>
-          <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-3.5">
+          <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-3.5">
             <div class="text-[11px] font-bold text-slate-400">平均 01 RT</div>
             <div class="text-xl font-black text-[#00e5ff] mt-0.5">${avg01}</div>
           </div>
-          <div class="bg-[#0b0f19] border border-slate-800 rounded-2xl p-3.5">
+          <div class="bg-[#080c14] border border-slate-800 rounded-2xl p-3.5">
             <div class="text-[11px] font-bold text-slate-400">平均 CRICKET RT</div>
-            <div class="text-xl font-black text-[#00e676] mt-0.5">${avgCr}</div>
+            <div class="text-xl font-black text-[#10b981] mt-0.5">${avgCr}</div>
           </div>
         `;
 
@@ -2474,14 +3008,15 @@
 
         host.innerHTML = filtered.map(s => {
           const dt = new Date(s.timestamp).toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-          let headline = `${s.totalDarts}投`;
-          if (s.mode === 'countup50') headline = `${Number(s.stats.totalScore || 0).toLocaleString()} pts (PPR ${s.stats.ppr || 0})`;
-          else if (s.mode === 'cricket50') headline = `${s.stats.totalMarks || 0} MARKS (MPR ${s.stats.mpr || 0})`;
-          else if (s.mode === 'mode1') headline = `BULL率 ${s.stats.bullPct || 0}% (PPR ${s.stats.ppr || 0})`;
-          else if (s.mode === 'mode2') headline = `MPR ${s.stats.mpr || 0} (${s.totalDarts}投)`;
+          let headline = s.stats.mainMetric || `${s.totalDarts}投`;
+          if (s.mode === 'countup50' && s.stats.totalScore !== undefined) headline = `${Number(s.stats.totalScore).toLocaleString()} pts (PPR ${s.stats.ppr || 0})`;
+          else if (s.mode === 'cricket50' && s.stats.totalMarks !== undefined) headline = `${s.stats.totalMarks} MARKS (MPR ${s.stats.mpr || 0})`;
+          else if (s.mode === 'finish01' && s.stats.checkoutPct !== undefined) headline = `上がり率 ${s.stats.checkoutPct}% (${s.stats.checkoutsSuccess}/${s.stats.attempts})`;
+          else if (s.mode === 'mode1' && s.stats.bullPct !== undefined) headline = `BULL率 ${s.stats.bullPct}% (PPR ${s.stats.ppr || 0})`;
+          else if (s.mode === 'mode2' && s.stats.mpr !== undefined) headline = `MPR ${s.stats.mpr} (${s.totalDarts}投)`;
 
           return `
-            <button type="button" data-open-sess="${s.id}" class="w-full bg-[#0b0f19] hover:bg-[#1a2336] border border-slate-800 hover:border-[#b388ff] rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 text-left transition tabular">
+            <button type="button" data-open-sess="${s.id}" class="w-full bg-[#080c14] hover:bg-[#1a2436] border border-slate-800 hover:border-purple-400 rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 text-left transition tabular">
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-black text-sm text-white">${s.subLabel}</span>
@@ -2507,7 +3042,7 @@
 
         const st = s.stats || {};
         let rowsHtml = `
-          <div class="bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+          <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
             <span class="text-xs font-bold text-slate-400">レーティング</span>
             <span class="text-lg font-black text-white">Rt ${s.rating.toFixed(2)} ${flightBadgeHTML(s.rating)}</span>
           </div>
@@ -2515,50 +3050,61 @@
 
         if (s.mode === 'countup50') {
           rowsHtml += `
-            <div class="bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+            <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
               <span class="text-xs font-bold text-slate-400">合計スコア / 50R換算</span>
-              <span class="text-base font-black text-[#ffab00]">${Number(st.totalScore || 0).toLocaleString()} / ${Number(st.projected50 || 0).toLocaleString()}</span>
+              <span class="text-base font-black text-[#ff6b00]">${Number(st.totalScore || 0).toLocaleString()} / ${Number(st.projected50 || 0).toLocaleString()}</span>
             </div>
-            <div class="bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+            <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
               <span class="text-xs font-bold text-slate-400">PPR / ブル率</span>
               <span class="text-base font-black text-slate-200">${st.ppr || 0} / ${st.bullPct || 0}%</span>
             </div>
           `;
         } else if (s.mode === 'cricket50') {
           rowsHtml += `
-            <div class="bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+            <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
               <span class="text-xs font-bold text-slate-400">総マーク / 50R換算</span>
               <span class="text-base font-black text-teal-300">${st.totalMarks || 0}M / ${st.projected50 || 0}M</span>
             </div>
-            <div class="bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+            <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
               <span class="text-xs font-bold text-slate-400">MPR / CRポイント</span>
               <span class="text-base font-black text-slate-200">${st.mpr || 0} / ${Number(st.cricketPoints || 0).toLocaleString()} pts</span>
             </div>
           `;
+        } else if (s.mode === 'finish01') {
+          rowsHtml += `
+            <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+              <span class="text-xs font-bold text-slate-400">上がり成功率</span>
+              <span class="text-base font-black text-rose-400">${st.checkoutPct || 0}% (${st.checkoutsSuccess || 0}/${st.attempts || 0})</span>
+            </div>
+            <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+              <span class="text-xs font-bold text-slate-400">平均上がり投数</span>
+              <span class="text-base font-black text-[#00e5ff]">${st.avgFinishDarts > 0 ? st.avgFinishDarts + ' 投' : '-'}</span>
+            </div>
+          `;
         } else if (s.mode === 'mode1') {
           rowsHtml += `
-            <div class="bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+            <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
               <span class="text-xs font-bold text-slate-400">PPR / ブル率</span>
               <span class="text-base font-black text-[#00e5ff]">${st.ppr || 0} / ${st.bullPct || 0}%</span>
             </div>
           `;
         } else {
           rowsHtml += `
-            <div class="bg-[#0b0f19] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
+            <div class="bg-[#080c14] p-3.5 rounded-xl border border-slate-800 flex justify-between items-center">
               <span class="text-xs font-bold text-slate-400">MPR / 総マーク</span>
-              <span class="text-base font-black text-[#00e676]">${st.mpr || 0} / ${st.totalMarks || 0}M</span>
+              <span class="text-base font-black text-[#10b981]">${st.mpr || 0} / ${st.totalMarks || 0}M</span>
             </div>
           `;
         }
 
         document.getElementById('sessDetStatsHost').innerHTML = rowsHtml;
-        const dotColor = s.ratingCategory === 'CRICKET' ? '#00e676' : '#00e5ff';
+        const dotColor = s.ratingCategory === 'CRICKET' ? '#10b981' : '#00e5ff';
         renderGroupingDartboardSVG('sessDetGroupingHost', s.throws, dotColor);
         document.getElementById('modalSessionDetail').classList.remove('hidden');
       }
 
       /* ======================================================================
-         15. RANKING & PROFILE VIEWS
+         16. RANKING & PROFILE VIEWS
          ====================================================================== */
       async function loadRankingView(force) {
         const statusEl = document.getElementById('rankStatusMessage');
@@ -2567,7 +3113,7 @@
           statusEl.textContent = 'スプレッドシートからランキングを取得中...';
           try {
             const res = await callGas('getRanking');
-            state.rankingMembers = Array.isArray(res.members) ? res.members : [];
+            state.rankingMembers = Array.isArray(res.ranking) ? res.ranking : (Array.isArray(res.members) ? res.members : []);
           } catch (err) {
             statusEl.textContent = `ランキング取得に失敗しました: ${err.message}`;
             return;
@@ -2582,8 +3128,8 @@
         document.querySelectorAll('.rank-tab-btn').forEach(btn => {
           const active = btn.getAttribute('data-rank-cat') === cat;
           btn.className = active
-            ? 'rank-tab-btn px-4 py-2 rounded-full text-xs font-black bg-[#ffab00] text-slate-950'
-            : 'rank-tab-btn px-4 py-2 rounded-full text-xs font-black bg-[#0b0f19] border border-slate-700 text-slate-300';
+            ? 'rank-tab-btn px-4 py-2 rounded-full text-xs font-black bg-amber-400 text-slate-950'
+            : 'rank-tab-btn px-4 py-2 rounded-full text-xs font-black bg-[#080c14] border border-slate-700 text-slate-300';
         });
 
         const members = [...state.rankingMembers].map(m => {
@@ -2591,12 +3137,12 @@
             const local = computeUserAggregateStats();
             return {
               ...m,
-              overallRt: Number(local.overall.toFixed(2)),
+              totalRt: Number(local.overall.toFixed(2)),
               mode1Rt: Number(local.rt01.toFixed(2)),
               mode2Rt: Number(local.rtCr.toFixed(2)),
               totalDarts: local.totalDarts,
               barrel: state.user.barrel || m.barrel,
-              bio: state.user.bio || m.bio
+              comment: state.user.comment || m.comment
             };
           }
           return m;
@@ -2606,26 +3152,26 @@
           if (cat === 'mode1') return (b.mode1Rt || 0) - (a.mode1Rt || 0);
           if (cat === 'mode2') return (b.mode2Rt || 0) - (a.mode2Rt || 0);
           if (cat === 'darts') return (b.totalDarts || 0) - (a.totalDarts || 0);
-          return (b.overallRt || 1) - (a.overallRt || 1);
+          return (b.totalRt || b.overallRt || 1) - (a.totalRt || a.overallRt || 1);
         });
 
         const formatMetric = (m) => {
           if (cat === 'mode1') return m.mode1Rt > 0 ? `<span class="text-xl font-black text-[#00e5ff]">${m.mode1Rt.toFixed(2)}</span> ${flightBadgeHTML(m.mode1Rt)}` : `<span class="text-xs text-slate-500">未計測</span>`;
-          if (cat === 'mode2') return m.mode2Rt > 0 ? `<span class="text-xl font-black text-[#00e676]">${m.mode2Rt.toFixed(2)}</span> ${flightBadgeHTML(m.mode2Rt)}` : `<span class="text-xs text-slate-500">未計測</span>`;
+          if (cat === 'mode2') return m.mode2Rt > 0 ? `<span class="text-xl font-black text-[#10b981]">${m.mode2Rt.toFixed(2)}</span> ${flightBadgeHTML(m.mode2Rt)}` : `<span class="text-xs text-slate-500">未計測</span>`;
           if (cat === 'darts') return `<span class="text-xl font-black text-white">${Number(m.totalDarts || 0).toLocaleString()}</span> <span class="text-xs text-slate-400">投</span>`;
-          const rt = Number(m.overallRt) || 1.00;
-          return `<span class="text-xl font-black text-[#ffab00]">${rt.toFixed(2)}</span> ${flightBadgeHTML(rt)}`;
+          const rt = Number(m.totalRt || m.overallRt) || 1.00;
+          return `<span class="text-xl font-black text-amber-400">${rt.toFixed(2)}</span> ${flightBadgeHTML(rt)}`;
         };
 
         const medals = ['🥇 1ST', '🥈 2ND', '🥉 3RD'];
         document.getElementById('rankPodiumHost').innerHTML = members.slice(0, 3).map((m, idx) => {
           const isMe = state.user && m.userId === state.user.userId;
           return `
-            <button type="button" data-mem-id="${m.userId}" class="bg-[#0b0f19] hover:bg-[#1a2336] border ${idx === 0 ? 'border-[#ffab00]' : 'border-slate-800'} rounded-2xl p-4 text-center flex flex-col items-center gap-1.5 transition">
-              <div class="text-sm font-black text-[#ffab00]">${medals[idx]}</div>
+            <button type="button" data-mem-id="${m.userId}" class="bg-[#080c14] hover:bg-[#1a2436] border ${idx === 0 ? 'border-amber-400' : 'border-slate-800'} rounded-2xl p-4 text-center flex flex-col items-center gap-1.5 transition">
+              <div class="text-sm font-black text-amber-400">${medals[idx]}</div>
               <div class="font-black text-lg text-white">${m.name} ${isMe ? '<span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-[#00e5ff]">YOU</span>' : ''}</div>
               <div class="flex items-center gap-1.5">${formatMetric(m)}</div>
-              <div class="text-xs text-slate-400 truncate max-w-full">${m.barrel || m.bio || 'バレル未設定'}</div>
+              <div class="text-xs text-slate-400 truncate max-w-full">${m.barrel || m.comment || 'バレル未設定'}</div>
             </button>
           `;
         }).join('');
@@ -2633,7 +3179,7 @@
         document.getElementById('rankRowsHost').innerHTML = members.map((m, idx) => {
           const isMe = state.user && m.userId === state.user.userId;
           return `
-            <button type="button" data-mem-id="${m.userId}" class="w-full bg-[#0b0f19] hover:bg-[#1a2336] border ${isMe ? 'border-[#00e5ff]' : 'border-slate-800'} rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-left transition">
+            <button type="button" data-mem-id="${m.userId}" class="w-full bg-[#080c14] hover:bg-[#1a2436] border ${isMe ? 'border-[#00e5ff]' : 'border-slate-800'} rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-left transition">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="w-8 h-8 rounded-lg bg-slate-800 text-white font-black text-sm flex items-center justify-center shrink-0">${idx + 1}</span>
                 <div class="min-w-0">
@@ -2650,7 +3196,7 @@
       function openMemberModal(userId) {
         const m = state.rankingMembers.find(x => x.userId === userId);
         if (!m) return;
-        const rt = Number(m.overallRt) || 1.00;
+        const rt = Number(m.totalRt || m.overallRt) || 1.00;
         document.getElementById('memAvatar').textContent = (m.name || 'M').slice(0, 1).toUpperCase();
         document.getElementById('memName').textContent = m.name;
         document.getElementById('memFlight').innerHTML = flightBadgeHTML(rt);
@@ -2660,7 +3206,7 @@
         document.getElementById('mem01Rt').textContent = m.mode1Rt > 0 ? Number(m.mode1Rt).toFixed(2) : '-';
         document.getElementById('memCrRt').textContent = m.mode2Rt > 0 ? Number(m.mode2Rt).toFixed(2) : '-';
         document.getElementById('memBarrel').textContent = m.barrel || '未設定';
-        document.getElementById('memBio').textContent = m.bio || '-';
+        document.getElementById('memComment').textContent = m.comment || m.bio || '-';
         document.getElementById('modalMemberProfile').classList.remove('hidden');
       }
 
@@ -2668,7 +3214,7 @@
         const u = state.user;
         if (!u) return;
         const stats = computeUserAggregateStats();
-        const overall = state.sessions.length > 0 ? stats.overall : (Number(u.overallRt) || 1.00);
+        const overall = state.sessions.length > 0 ? stats.overall : (Number(u.totalRt) || 1.00);
         const rt01 = state.sessions.some(s => s.ratingCategory === '01') ? stats.rt01 : (Number(u.mode1Rt) || 0);
         const rtCr = state.sessions.some(s => s.ratingCategory === 'CRICKET') ? stats.rtCr : (Number(u.mode2Rt) || 0);
 
@@ -2684,18 +3230,17 @@
         document.getElementById('profCrFlight').innerHTML = rtCr > 0 ? flightBadgeHTML(rtCr) : '';
 
         document.getElementById('profEditBarrel').value = u.barrel || '';
-        document.getElementById('profEditBio').value = u.bio || '';
+        document.getElementById('profEditComment').value = u.comment || u.bio || '';
       }
 
       /* ======================================================================
-         16. WEB BLUETOOTH & BLE SETTINGS MODAL
+         17. WEB BLUETOOTH & BLE SETTINGS MODAL
          ====================================================================== */
       function decodeBlePacket(bytes) {
         const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
         state.ble.lastHex = hex;
         document.getElementById('bleLastHexLabel').textContent = hex;
 
-        // Check Wizard Mode
         if (!document.getElementById('modalBleSettings').classList.contains('hidden')) {
           const now = Date.now();
           if (now - state.ble.wizLastAt > 600 && state.ble.wizIndex < WIZARD_SEQUENCE.length) {
@@ -2785,11 +3330,11 @@
         const dot = document.getElementById('bleDot');
         const label = document.getElementById('bleStatusLabel');
         if (state.ble.connected) {
-          btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-emerald-950/70 border border-[#00e676] text-[#00e676] transition';
-          dot.className = 'w-2.5 h-2.5 rounded-full bg-[#00e676] pulse-dot';
+          btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-emerald-950/70 border border-[#10b981] text-[#10b981] transition';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-[#10b981] pulse-dot';
           label.textContent = '接続中（切断）';
         } else {
-          btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#131a2a] border border-slate-700 hover:border-[#00e5ff] text-slate-200 transition';
+          btn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#111827] border border-slate-700 hover:border-[#00e5ff] text-slate-200 transition';
           dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
           label.textContent = 'ボード接続';
         }
@@ -2799,6 +3344,7 @@
         const idx = Math.min(state.ble.wizIndex, WIZARD_SEQUENCE.length - 1);
         document.getElementById('bleWizProgress').textContent = `STEP ${idx + 1} / ${WIZARD_SEQUENCE.length}`;
         document.getElementById('bleWizTargetLabel').textContent = WIZARD_SEQUENCE[idx];
+        document.getElementById('inputCustomGasUrl').value = getActiveGasUrl();
 
         const entries = Object.entries(state.customBleMap);
         document.getElementById('bleCustomCount').textContent = entries.length;
@@ -2807,7 +3353,7 @@
           host.innerHTML = `<div class="text-slate-400 py-2 text-center">カスタム上書きなし（DARTSLIVE Home 標準82セグメントで動作中）</div>`;
         } else {
           host.innerHTML = entries.map(([hex, code]) => `
-            <div class="flex items-center justify-between bg-[#131a2a] px-3 py-2 rounded-lg border border-slate-800 tabular">
+            <div class="flex items-center justify-between bg-[#111827] px-3 py-1.5 rounded-lg border border-slate-800 tabular">
               <span>${hex} → <strong class="text-[#00e5ff]">${code}</strong></span>
               <button type="button" data-del-ble="${hex}" class="text-rose-400 font-bold">削除</button>
             </div>
@@ -2816,7 +3362,7 @@
       }
 
       /* ======================================================================
-         17. EVENT BINDING & BOOTSTRAP
+         18. EVENT BINDING & BOOTSTRAP
          ====================================================================== */
       function bindAllEvents() {
         initClickableVirtualBoardSVG();
@@ -2847,13 +3393,13 @@
 
         // Auth Events
         document.getElementById('tabAuthLogin').addEventListener('click', () => {
-          document.getElementById('tabAuthLogin').className = 'py-2 rounded-lg text-sm font-extrabold bg-[#1a2336] text-[#00e5ff] shadow';
+          document.getElementById('tabAuthLogin').className = 'py-2 rounded-lg text-sm font-extrabold bg-[#1a2436] text-[#00e5ff] shadow';
           document.getElementById('tabAuthRegister').className = 'py-2 rounded-lg text-sm font-extrabold text-slate-400 hover:text-white';
           document.getElementById('formLogin').classList.remove('hidden');
           document.getElementById('formRegister').classList.add('hidden');
         });
         document.getElementById('tabAuthRegister').addEventListener('click', () => {
-          document.getElementById('tabAuthRegister').className = 'py-2 rounded-lg text-sm font-extrabold bg-[#1a2336] text-[#00e5ff] shadow';
+          document.getElementById('tabAuthRegister').className = 'py-2 rounded-lg text-sm font-extrabold bg-[#1a2436] text-[#00e5ff] shadow';
           document.getElementById('tabAuthLogin').className = 'py-2 rounded-lg text-sm font-extrabold text-slate-400 hover:text-white';
           document.getElementById('formRegister').classList.remove('hidden');
           document.getElementById('formLogin').classList.add('hidden');
@@ -2862,17 +3408,18 @@
         document.getElementById('formLogin').addEventListener('submit', async ev => {
           ev.preventDefault();
           const name = document.getElementById('loginName').value.trim();
-          const pin = document.getElementById('loginPin').value.trim();
+          const passcode = document.getElementById('loginPin').value.trim();
           const btn = document.getElementById('btnSubmitLogin');
           btn.disabled = true;
           btn.textContent = '確認中...';
           try {
-            const res = await callGas('login', { name, pin });
-            state.user = { ...res.user, isGuest: false };
+            const res = await callGas('login', { name, passcode });
+            state.user = { ...res.user, passcode, isGuest: false };
             saveUserLocal();
-            if (Array.isArray(res.sessions) && res.sessions.length > 0) {
+            const incoming = res.logs || res.sessions || [];
+            if (Array.isArray(incoming) && incoming.length > 0) {
               const map = new Map(state.sessions.map(s => [s.id, s]));
-              res.sessions.forEach(raw => { const n = normalizeSession(raw); if (n) map.set(n.id, n); });
+              incoming.forEach(raw => { const n = normalizeSession(raw); if (n) map.set(n.id, n); });
               state.sessions = Array.from(map.values()).sort((a, b) => b.timestamp.localeCompare(a.timestamp));
               saveSessionsLocal();
             }
@@ -2889,15 +3436,15 @@
         document.getElementById('formRegister').addEventListener('submit', async ev => {
           ev.preventDefault();
           const name = document.getElementById('regName').value.trim();
-          const pin = document.getElementById('regPin').value.trim();
+          const passcode = document.getElementById('regPin').value.trim();
           const barrel = document.getElementById('regBarrel').value.trim();
-          const bio = document.getElementById('regBio').value.trim();
+          const comment = document.getElementById('regComment').value.trim();
           const btn = document.getElementById('btnSubmitRegister');
           btn.disabled = true;
           btn.textContent = '作成中...';
           try {
-            const res = await callGas('register', { name, pin, barrel, bio, bleMap: state.customBleMap });
-            state.user = { ...res.user, isGuest: false };
+            const res = await callGas('register', { name, passcode, barrel, comment, bleMap: state.customBleMap });
+            state.user = { ...res.user, passcode, isGuest: false };
             saveUserLocal();
             showToast(`アカウント「${state.user.name}」を作成しました`);
             navigateTo('menu');
@@ -2910,12 +3457,12 @@
         });
 
         document.getElementById('btnGuestMode').addEventListener('click', () => {
-          state.user = { userId: 'guest', name: 'ゲスト', isGuest: true, barrel: '', bio: '' };
+          state.user = { userId: 'guest', name: 'ゲスト', isGuest: true, barrel: '', comment: '' };
           saveUserLocal();
           navigateTo('menu');
         });
 
-        // Menu Navigation Cards
+        // Menu Cards
         document.querySelectorAll('[data-open-mode]').forEach(btn => {
           btn.addEventListener('click', () => {
             const target = btn.getAttribute('data-open-mode');
@@ -2933,6 +3480,10 @@
           if (m2m) { state.setupConfig.m2Marks = Number(m2m.getAttribute('data-m2-marks')); syncSetupButtons(); }
           const m2o = ev.target.closest('[data-m2-order]');
           if (m2o) { state.setupConfig.m2Order = m2o.getAttribute('data-m2-order'); syncSetupButtons(); }
+          const f01o = ev.target.closest('[data-f01-out]');
+          if (f01o) { state.setupConfig.f01OutRule = f01o.getAttribute('data-f01-out'); syncSetupButtons(); }
+          const f01l = ev.target.closest('[data-f01-lvl]');
+          if (f01l) { state.setupConfig.f01Level = f01l.getAttribute('data-f01-lvl'); syncSetupButtons(); }
         });
         document.getElementById('setupDelayRow').addEventListener('click', ev => {
           const d = ev.target.closest('[data-delay]');
@@ -2947,18 +3498,40 @@
         document.getElementById('btnUndoThrow').addEventListener('click', undoLastThrow);
         document.getElementById('btnNextRoundManual').addEventListener('click', () => advanceRound(true));
         document.getElementById('btnForceNextRound').addEventListener('click', () => advanceRound(false));
-        document.getElementById('btnFinishEarly').addEventListener('click', finishDojoEarly);
+        document.getElementById('btnFinishEarly').addEventListener('click', finishSessionEarly);
 
         // Result Screen
         document.getElementById('btnPlayAgain').addEventListener('click', startSelectedGame);
 
-        // History View
+        // History View & Calendar
         document.getElementById('historyFilterRow').addEventListener('click', ev => {
           const btn = ev.target.closest('[data-hist-filter]');
           if (btn) {
             state.historyFilter = btn.getAttribute('data-hist-filter');
             renderHistoryView();
           }
+        });
+        document.getElementById('btnCalPrev').addEventListener('click', () => {
+          state.calMonth -= 1;
+          if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+          renderHistoryCalendar();
+        });
+        document.getElementById('btnCalNext').addEventListener('click', () => {
+          state.calMonth += 1;
+          if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+          renderHistoryCalendar();
+        });
+        document.getElementById('calGridHost').addEventListener('click', ev => {
+          const cell = ev.target.closest('[data-cal-date]');
+          if (cell) {
+            const dk = cell.getAttribute('data-cal-date');
+            state.historyDateFilter = state.historyDateFilter === dk ? null : dk;
+            renderHistoryView();
+          }
+        });
+        document.getElementById('btnCalClearDate').addEventListener('click', () => {
+          state.historyDateFilter = null;
+          renderHistoryView();
         });
         document.getElementById('historyListHost').addEventListener('click', ev => {
           const item = ev.target.closest('[data-open-sess]');
@@ -2985,19 +3558,27 @@
           document.getElementById('modalMemberProfile').classList.add('hidden');
         });
 
-        // Profile View
+        // Profile View & Cloud BLE Sync
         document.getElementById('formProfileEdit').addEventListener('submit', async ev => {
           ev.preventDefault();
           const barrel = document.getElementById('profEditBarrel').value.trim();
-          const bio = document.getElementById('profEditBio').value.trim();
-          state.user = { ...state.user, barrel, bio };
+          const comment = document.getElementById('profEditComment').value.trim();
+          state.user = { ...state.user, barrel, comment };
           saveUserLocal();
 
           if (!state.user.isGuest) {
             try {
-              const res = await callGas('updateProfile', { userId: state.user.userId, barrel, bio });
+              const res = await callGas('updateProfile', {
+                userId: state.user.userId,
+                passcode: state.user.passcode || '',
+                name: state.user.name,
+                barrel,
+                comment,
+                customBleMap: state.customBleMap,
+                bleMap: state.customBleMap
+              });
               if (res.user) {
-                state.user = { ...state.user, ...res.user, isGuest: false };
+                state.user = { ...state.user, ...res.user, passcode: state.user.passcode, isGuest: false };
                 saveUserLocal();
               }
               showToast('プロファイルをスプレッドシートに保存しました');
@@ -3008,31 +3589,62 @@
             showToast('端末内にプロファイルを保存しました');
           }
         });
+
+        document.getElementById('btnPushBleCloud').addEventListener('click', async () => {
+          if (!state.user || state.user.isGuest) {
+            showToast('クラウド保存にはログインが必要です');
+            return;
+          }
+          try {
+            await callGas('updateProfile', {
+              userId: state.user.userId,
+              passcode: state.user.passcode || '',
+              name: state.user.name,
+              barrel: state.user.barrel || '',
+              comment: state.user.comment || '',
+              customBleMap: state.customBleMap,
+              bleMap: state.customBleMap
+            });
+            showToast('端末のBLE設定をクラウドへ保存しました');
+          } catch (err) {
+            showToast(`保存エラー: ${err.message}`);
+          }
+        });
+
+        document.getElementById('btnRestoreBleCloud').addEventListener('click', () => {
+          if (!state.user || state.user.isGuest) {
+            showToast('クラウド復元にはログインが必要です');
+            return;
+          }
+          if (state.user.bleMap && typeof state.user.bleMap === 'object') {
+            state.customBleMap = { ...state.user.bleMap };
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_BLE, JSON.stringify(state.customBleMap));
+            showToast('クラウドからBLEカスタム設定を復元しました');
+          } else {
+            showToast('クラウドに保存されたカスタム設定はありません');
+          }
+        });
+
         document.getElementById('btnLogout').addEventListener('click', () => {
           state.user = null;
           saveUserLocal();
           navigateTo('auth');
         });
 
-        // Virtual Board Modal
-        document.getElementById('btnOpenVirtualBoard').addEventListener('click', () => {
-          document.getElementById('modalVirtualBoard').classList.remove('hidden');
-        });
-        document.getElementById('btnCloseVirtualBoard').addEventListener('click', () => {
-          document.getElementById('modalVirtualBoard').classList.add('hidden');
-        });
-        document.getElementById('modalVirtualBoard').addEventListener('click', ev => {
-          const target = ev.target.closest('[data-vb-throw]');
-          if (target) handleThrowInput(target.getAttribute('data-vb-throw'));
-        });
-
-        // BLE Settings Modal
+        // BLE Settings & Virtual Board Modal
         document.getElementById('btnOpenBleSettings').addEventListener('click', () => {
           renderBleSettingsUI();
           document.getElementById('modalBleSettings').classList.remove('hidden');
         });
         document.getElementById('btnCloseBleSettings').addEventListener('click', () => {
           document.getElementById('modalBleSettings').classList.add('hidden');
+        });
+        document.getElementById('modalBleSettings').addEventListener('click', ev => {
+          const target = ev.target.closest('[data-vb-throw]');
+          if (target) handleThrowInput(target.getAttribute('data-vb-throw'));
+        });
+        document.getElementById('btnVbChange').addEventListener('click', () => {
+          advanceRound(true);
         });
         document.getElementById('btnBleWizPrev').addEventListener('click', () => {
           state.ble.wizIndex = Math.max(0, state.ble.wizIndex - 1);
@@ -3055,6 +3667,18 @@
           localStorage.setItem(STORAGE_KEYS.CUSTOM_BLE, JSON.stringify({}));
           renderBleSettingsUI();
           showToast('DARTSLIVE Home 標準82セグメントにリセットしました');
+        });
+        document.getElementById('btnSaveCustomGasUrl').addEventListener('click', () => {
+          const val = document.getElementById('inputCustomGasUrl').value.trim();
+          if (!val) {
+            localStorage.removeItem(STORAGE_KEYS.CUSTOM_GAS_URL);
+            showToast('標準GAS URLに戻しました');
+          } else if (val.startsWith('https://')) {
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_GAS_URL, val);
+            showToast('カスタムGAS URLを保存しました');
+          } else {
+            showToast('https:// から始まるURLを入力してください');
+          }
         });
 
         // Keyboard Shortcuts
