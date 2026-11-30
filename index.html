@@ -1,0 +1,4436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DARTS PRACTICE - ダーツライブホーム練習アプリ</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & GLOBAL RESET (LIGHT MINIMALIST HIGH-CONTRAST)
+       ========================================================================== */
+    :root {
+      --bg-page: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-muted: #E2E8F0;
+      --text-main: #0F172A;
+      --text-sub: #334155;
+      --text-muted: #64748B;
+      --text-faint: #94A3B8;
+      --border: #CBD5E1;
+      --border-light: #E2E8F0;
+
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --red-border: #FECACA;
+      --blue: #2563EB;
+      --blue-bg: #EFF6FF;
+      --blue-border: #BFDBFE;
+      --green: #059669;
+      --green-bg: #ECFDF5;
+      --green-border: #A7F3D0;
+      --amber: #D97706;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL & PERSISTENT HEADER
+       ========================================================================== */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .brand-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--text-main);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .pill-btn.connected {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-faint);
+    }
+
+    .status-dot.online {
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+    }
+
+    /* ==========================================================================
+       3. MAIN VIEW CONTAINER & CARDS
+       ========================================================================== */
+    .main-area {
+      flex: 1;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .back-link:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* ==========================================================================
+       4. FLIGHT BADGES & MENU SCREEN
+       ========================================================================== */
+    .flight-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+      border: 1px solid transparent;
+      vertical-align: middle;
+    }
+
+    .flight-C  { background: #E0F2FE; color: #0369A1; border-color: #BAE6FD; }
+    .flight-CC { background: #DBEAFE; color: #1D4ED8; border-color: #BFDBFE; }
+    .flight-B  { background: #F3E8FF; color: #7E22CE; border-color: #E9D5FF; }
+    .flight-BB { background: #EDE9FE; color: #5B21B6; border-color: #DDD6FE; }
+    .flight-A  { background: #FFEDD5; color: #C2410C; border-color: #FED7AA; }
+    .flight-AA { background: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+    .flight-SA { background: #FEF9C3; color: #A16207; border-color: #FDE047; }
+
+    .menu-hero {
+      padding: 8px 4px 2px;
+    }
+
+    .menu-hero h1 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .menu-hero p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    @media (max-width: 920px) {
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .menu-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 28px 26px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-card:hover {
+      border-color: var(--text-main);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+    }
+
+    .menu-card.mode1:hover { border-color: var(--red); }
+    .menu-card.mode2:hover { border-color: var(--blue); }
+
+    .mode-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .mode-badge.red { background: var(--red-bg); color: var(--red); }
+    .mode-badge.blue { background: var(--blue-bg); color: var(--blue); }
+    .mode-badge.slate { background: var(--bg-muted); color: var(--text-sub); }
+
+    .menu-card-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin-top: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .menu-card-sub {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .menu-card-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      line-height: 1.55;
+    }
+
+    .menu-card-stats {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--text-main);
+    }
+
+    .stat-val-sm {
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: var(--text-sub);
+    }
+
+    /* ==========================================================================
+       5. SETUP SCREENS
+       ========================================================================== */
+    .setup-card {
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .setup-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setup-label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      letter-spacing: 0.03em;
+    }
+
+    .option-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .option-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .choice-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-light);
+      background: var(--bg-subtle);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .choice-card:hover {
+      border-color: var(--border);
+    }
+
+    .choice-card.selected-red {
+      background: var(--red-bg);
+      border-color: var(--red);
+    }
+
+    .choice-card.selected-blue {
+      background: var(--blue-bg);
+      border-color: var(--blue);
+    }
+
+    .choice-card.selected-dark {
+      background: #FFFFFF;
+      border-color: var(--text-main);
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .choice-title {
+      font-weight: 900;
+      font-size: 0.98rem;
+    }
+
+    .choice-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .seg-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-light);
+      background: var(--bg-subtle);
+      font-weight: 800;
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    .seg-btn.selected {
+      background: var(--text-main);
+      border-color: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    .seg-btn.selected-blue {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .btn-primary {
+      padding: 16px 28px;
+      border-radius: var(--radius-md);
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      background: var(--text-main);
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+    }
+
+    .btn-primary.red {
+      background: var(--red);
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.24);
+    }
+
+    .btn-primary.blue {
+      background: var(--blue);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+    }
+
+    .btn-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+    }
+
+    .btn-pill.active-red {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .btn-pill.active-blue {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+      color: var(--blue);
+    }
+
+    /* ==========================================================================
+       6. ACTIVE PLAY ARENA (MODE 1 & MODE 2)
+       ========================================================================== */
+    .play-top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 20px;
+      flex-wrap: wrap;
+    }
+
+    .play-metrics {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .metric-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .metric-k {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .metric-v {
+      font-size: 1.35rem;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .life-hearts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .heart-pip {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      font-weight: 900;
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid var(--red-border);
+    }
+
+    .heart-pip.lost {
+      background: var(--bg-subtle);
+      color: var(--text-faint);
+      border-color: var(--border-light);
+    }
+
+    .shield-badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .shield-badge.ready {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    .play-center-stage {
+      flex: 1;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      min-height: 300px;
+    }
+
+    .stage-kicker {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .stage-mega-num {
+      font-size: clamp(4.8rem, 12vw, 8.8rem);
+      font-weight: 900;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      margin: 10px 0;
+    }
+
+    .stage-sub-note {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .darts-tray {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      width: 100%;
+      max-width: 780px;
+      margin-top: 22px;
+    }
+
+    .dart-slot {
+      background: var(--bg-subtle);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .dart-slot.active {
+      border-style: solid;
+      border-color: var(--text-main);
+      background: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .dart-slot.filled {
+      border-style: solid;
+      border-color: var(--border);
+      background: #FFFFFF;
+    }
+
+    .dart-slot.hit-bull {
+      border-color: var(--red);
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .dart-slot.hit-cr {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    .dart-slot-idx {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-faint);
+      letter-spacing: 0.06em;
+    }
+
+    .dart-slot-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    /* Extraction Lock Banner */
+    .lock-banner {
+      width: 100%;
+      max-width: 780px;
+      margin-top: 16px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #92400E;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .lock-progress-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(217, 119, 6, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .lock-progress-fill {
+      height: 100%;
+      background: var(--amber);
+      transition: width 0.1s linear;
+    }
+
+    /* Cricket Target Strip & Multi-Slot Mark Display */
+    .cr-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .cr-chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cr-chip.current {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+      transform: scale(1.06);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .cr-chip.done {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+      text-decoration: line-through;
+    }
+
+    .cr-mark-slots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin: 8px 0 6px;
+      flex-wrap: wrap;
+    }
+
+    .cr-mark-box {
+      width: 96px;
+      height: 96px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-light);
+      display: grid;
+      place-items: center;
+    }
+
+    .cr-mark-box.closed {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+    }
+
+    .cr-prog-track {
+      width: 100%;
+      max-width: 340px;
+      height: 8px;
+      background: var(--bg-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px auto 4px;
+    }
+
+    .cr-prog-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* Bottom Action Bar */
+    .play-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 4px 0;
+    }
+
+    .action-btn {
+      padding: 13px 22px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 800;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .action-btn.out-btn {
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .kbd-hint {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-muted);
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       7. RESULTS & DETAIL 2-COLUMN DASHBOARD
+       ========================================================================== */
+    .dashboard-2col {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 960px) {
+      .dashboard-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .kpi-box.dark {
+      background: var(--text-main);
+      color: #FFFFFF;
+      border-color: var(--text-main);
+    }
+
+    .kpi-box.dark .kpi-k {
+      color: var(--text-faint);
+    }
+
+    .kpi-box.red {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .kpi-box.blue {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+      color: var(--blue);
+    }
+
+    .kpi-k {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-v {
+      font-size: 1.75rem;
+      font-weight: 900;
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .breakdown-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .breakdown-table th {
+      text-align: left;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 800;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .breakdown-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-light);
+      font-weight: 700;
+    }
+
+    .grouping-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       8. MODE 3: CALENDAR HISTORY VIEW (DATA)
+       ========================================================================== */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .cal-month-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cal-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .cal-month-pill {
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 0.96rem;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-bottom: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+    }
+
+    .cal-wd {
+      text-align: center;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .cal-wd.sun { color: var(--red); }
+    .cal-wd.sat { color: var(--blue); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+
+    .cal-cell {
+      min-height: 82px;
+      border-right: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+    }
+
+    .cal-cell:nth-child(7n) {
+      border-right: none;
+    }
+
+    .cal-cell.other-month {
+      background: var(--bg-subtle);
+      opacity: 0.45;
+    }
+
+    .cal-cell.has-data {
+      cursor: pointer;
+    }
+
+    .cal-cell.has-data:hover {
+      background: var(--blue-bg);
+    }
+
+    .cal-day-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .cal-day-num.today {
+      background: var(--red);
+      color: #FFFFFF;
+      font-weight: 900;
+    }
+
+    .cal-rt-val {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .cal-rt-val.mode1-color { color: var(--red); }
+    .cal-rt-val.mode2-color { color: var(--blue); }
+
+    .cal-metric-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-light);
+    }
+
+    .metric-tab-btn {
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      color: var(--text-sub);
+    }
+
+    .metric-tab-btn.active {
+      background: var(--text-main);
+      border-color: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    .metric-tab-btn.active-red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF;
+    }
+
+    .metric-tab-btn.active-blue {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .session-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .session-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-light);
+      background: var(--bg-subtle);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .session-item.selected {
+      background: #FFFFFF;
+      border-color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       9. MODALS (BLE SETUP & VIRTUAL BOARD)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-panel {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 720px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .modal-tab-btn {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .modal-tab-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .wizard-box {
+      border: 2px solid var(--blue-border);
+      background: var(--blue-bg);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wizard-stage-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 16px;
+      align-items: center;
+      background: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1px solid var(--border-light);
+    }
+
+    @media (max-width: 600px) {
+      .wizard-stage-row {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+
+    @keyframes pulseGuide {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.28; }
+    }
+
+    .guide-blink {
+      animation: pulseGuide 0.9s infinite ease-in-out;
+    }
+
+    .wizard-prog-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(37, 99, 235, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .wizard-prog-fill {
+      height: 100%;
+      background: var(--blue);
+      transition: width 0.2s ease;
+    }
+
+    .mapping-list-wrap {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mapping-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FFFFFF;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .vboard-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .vb-btn {
+      padding: 9px 4px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .vb-btn:hover {
+      background: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background: var(--text-main);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      max-width: 380px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         PERSISTENT HEADER
+         ====================================================================== -->
+    <header class="app-header">
+      <button type="button" id="btnHomeBrand" class="brand-btn" title="メニュー画面へ戻る">
+        <div class="brand-mark">DP</div>
+        <div>
+          <div class="brand-title">DARTS PRACTICE</div>
+          <div class="brand-sub">DARTSLIVE Home Training Suite</div>
+        </div>
+      </button>
+
+      <div class="header-actions">
+        <button type="button" id="btnBleConnect" class="pill-btn">
+          <span id="bleDot" class="status-dot"></span>
+          <span id="bleStatusText">ボード接続</span>
+        </button>
+
+        <button type="button" id="btnOpenBleConfig" class="pill-btn" title="BLE信号設定・連続セットアップ">
+          <span>⚙ BLE設定</span>
+        </button>
+
+        <button type="button" id="btnToggleMute" class="pill-btn" title="効果音の消音切替">
+          <span id="muteIcon">🔊 効果音 ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         MAIN SCREEN AREA
+         ====================================================================== -->
+    <main class="main-area">
+      <!-- 1. MENU VIEW (HOME) -->
+      <section id="viewMenu" class="view-screen">
+        <div class="menu-hero">
+          <h1>トレーニングメニュー</h1>
+          <p>練習モードまたは履歴データ（DATA）を選択してください</p>
+        </div>
+
+        <div class="menu-grid">
+          <!-- Mode 1 Card -->
+          <button type="button" id="cardOpenMode1" class="menu-card mode1">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="mode-badge red">MODE 01</span>
+                <span style="font-weight:900; color:var(--text-faint); font-size:1.25rem;">→</span>
+              </div>
+              <h2 class="menu-card-title">01練習</h2>
+              <p class="menu-card-sub" style="color:var(--red);">ブル・プレッシャーサバイバル</p>
+              <p class="menu-card-desc">
+                1ラウンド3本すべて外すとライフ減少・ノルマ増加。緊張感の中でブル決定力と3投目のクラッチ力を鍛えます。
+              </p>
+            </div>
+            <div class="menu-card-stats tabular">
+              <div class="stat-row">
+                <span class="stat-label">直近 01 RT</span>
+                <span style="display:inline-flex; align-items:center; gap:6px;">
+                  <span id="menuM1LatestRt" class="stat-val">-</span>
+                  <span id="menuM1LatestFlight"></span>
+                </span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">自己ベスト</span>
+                <span id="menuM1Best" class="stat-val-sm">-</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Mode 2 Card -->
+          <button type="button" id="cardOpenMode2" class="menu-card mode2">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="mode-badge blue">MODE 02</span>
+                <span style="font-weight:900; color:var(--text-faint); font-size:1.25rem;">→</span>
+              </div>
+              <h2 class="menu-card-title">クリケット練習</h2>
+              <p class="menu-card-sub" style="color:var(--blue);">マーク・クリアランス（3 / 6 / 9）</p>
+              <p class="menu-card-desc">
+                20〜BULLの7ターゲットを指定マーク数（3・6・9）ずつ最短でクリア。達成瞬間の即時切替で実戦力を鍛えます。
+              </p>
+            </div>
+            <div class="menu-card-stats tabular">
+              <div class="stat-row">
+                <span class="stat-label">直近 CRICKET RT</span>
+                <span style="display:inline-flex; align-items:center; gap:6px;">
+                  <span id="menuM2LatestRt" class="stat-val">-</span>
+                  <span id="menuM2LatestFlight"></span>
+                </span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">自己ベスト (3M / 6M / 9M)</span>
+                <span id="menuM2Best" class="stat-val-sm">- / - / -</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Mode 3 Card -->
+          <button type="button" id="cardOpenMode3" class="menu-card mode3">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <span class="mode-badge slate">MODE 03</span>
+                <span style="font-weight:900; color:var(--text-faint); font-size:1.25rem;">→</span>
+              </div>
+              <h2 class="menu-card-title">履歴閲覧（DATA）</h2>
+              <p class="menu-card-sub" style="color:var(--text-sub);">月間カレンダー ＆ 日別詳細スタッツ</p>
+              <p class="menu-card-desc">
+                日ごとの総合RT・01 RT・クリケットRTをカレンダーで一覧表示。日付をタップすると当日の全投球データを確認できます。
+              </p>
+            </div>
+            <div class="menu-card-stats tabular">
+              <div class="stat-row">
+                <span class="stat-label">今月の練習日数</span>
+                <span id="menuM3ActiveDays" class="stat-val">0日</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">今月の平均 RT</span>
+                <span style="display:inline-flex; align-items:center; gap:6px;">
+                  <span id="menuM3AvgRt" class="stat-val-sm">-</span>
+                  <span id="menuM3AvgFlight"></span>
+                </span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. MODE 1 SETUP VIEW (01 PRACTICE) -->
+      <section id="viewMode1Setup" class="view-screen hidden">
+        <div class="section-top-bar">
+          <button type="button" class="back-link" data-nav="menu">← メニューへ戻る</button>
+          <span class="mode-badge red">MODE 01 SETUP</span>
+        </div>
+
+        <div class="card setup-card">
+          <div>
+            <h2 style="font-size:1.4rem; font-weight:900;">01練習：ブル・プレッシャーサバイバル</h2>
+            <p style="color:var(--text-muted); font-size:0.88rem; margin-top:4px;">ルールとダーツ抜去時の誤反応防止タイマーを設定して開始します</p>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">① ルール選択</span>
+            <div class="option-grid-3" id="m1PresetGrid">
+              <button type="button" class="choice-card selected-red" data-m1-preset="standard30">
+                <span class="choice-title">スタンダード（30ブル）</span>
+                <span class="choice-desc">ライフ3。0ブルラウンドでライフ-1。30ブル達成でクリア。</span>
+              </button>
+              <button type="button" class="choice-card" data-m1-preset="standard50">
+                <span class="choice-title">スタンダード（50ブル）</span>
+                <span class="choice-desc">ライフ3。0ブルラウンドでライフ-1。50ブル達成でクリア。</span>
+              </button>
+              <button type="button" class="choice-card" data-m1-preset="quota">
+                <span class="choice-title">ノルマ増減式（30ブル）</span>
+                <span class="choice-desc">ゲームオーバーなし。0ブルラウンドで残りノルマが+3増加。</span>
+              </button>
+              <button type="button" class="choice-card" data-m1-preset="sudden">
+                <span class="choice-title">サドンデス（ライフ1）</span>
+                <span class="choice-desc">1度でも0ブルラウンドを出すと即終了。連続ブル記録に挑戦。</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">② インブル・シールド（IN-BULL 2本で0ブル1回無効化）</span>
+            <div class="seg-row" id="m1ShieldRow">
+              <button type="button" class="seg-btn selected" data-m1-shield="on">ON（有効）</button>
+              <button type="button" class="seg-btn" data-m1-shield="off">OFF（無効）</button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">③ 自動チェンジ後の抜去インターバル（誤反応防止ロック）</span>
+            <div class="seg-row" id="m1IntervalRow">
+              <button type="button" class="seg-btn" data-m1-interval="0">OFF（即受付）</button>
+              <button type="button" class="seg-btn selected" data-m1-interval="3">3秒ロック</button>
+              <button type="button" class="seg-btn" data-m1-interval="5">5秒ロック</button>
+            </div>
+          </div>
+
+          <button type="button" id="btnStartMode1" class="btn-primary red">01練習スタート</button>
+        </div>
+      </section>
+
+      <!-- 3. MODE 1 PLAY VIEW -->
+      <section id="viewMode1Play" class="view-screen hidden">
+        <div class="card play-top-strip">
+          <div class="play-metrics tabular">
+            <div class="metric-box">
+              <span class="metric-k">ROUND</span>
+              <span id="m1PlayRound" class="metric-v">1</span>
+            </div>
+            <div id="m1LifeBox" class="metric-box">
+              <span class="metric-k">LIFE</span>
+              <div id="m1PlayHearts" class="life-hearts"></div>
+            </div>
+            <div id="m1ShieldBox" class="metric-box">
+              <span class="metric-k">SHIELD</span>
+              <span id="m1PlayShield" class="shield-badge">IN 0/2</span>
+            </div>
+          </div>
+
+          <div class="play-metrics tabular">
+            <div class="metric-box">
+              <span class="metric-k">BULL RATE</span>
+              <span id="m1PlayBullRate" class="metric-v" style="color:var(--red);">0.0%</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-k">STREAK</span>
+              <span id="m1PlayStreak" class="metric-v">0</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-k">LIVE 01 RT</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span id="m1PlayLiveRt" class="metric-v">-</span>
+                <span id="m1PlayLiveFlight"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card play-center-stage">
+          <div id="m1StageKicker" class="stage-kicker">REMAINING BULLS</div>
+          <div id="m1StageMega" class="stage-mega-num tabular" style="color:var(--red);">30</div>
+          <div id="m1StageSub" class="stage-sub-note">TARGET: BULL</div>
+
+          <div class="darts-tray tabular" id="m1DartsTray">
+            <div class="dart-slot active">
+              <span class="dart-slot-idx">1ST DART</span>
+              <span class="dart-slot-val">-</span>
+            </div>
+            <div class="dart-slot">
+              <span class="dart-slot-idx">2ND DART</span>
+              <span class="dart-slot-val">-</span>
+            </div>
+            <div class="dart-slot">
+              <span class="dart-slot-idx">3RD DART</span>
+              <span class="dart-slot-val">-</span>
+            </div>
+          </div>
+
+          <div id="m1LockBanner" class="lock-banner hidden">
+            <span id="m1LockText">ダーツを抜いてください（あと 3.0秒）</span>
+            <div class="lock-progress-track">
+              <div id="m1LockBar" class="lock-progress-fill" style="width:100%;"></div>
+            </div>
+            <button type="button" id="btnM1SkipLock" class="btn-pill">今すぐ解除</button>
+          </div>
+        </div>
+
+        <div class="play-bottom-bar">
+          <button type="button" id="btnM1Out" class="action-btn out-btn">
+            <span>OUT（枠外ミス）</span>
+            <span class="kbd-hint">Space</span>
+          </button>
+          <button type="button" id="btnM1Undo" class="action-btn">
+            <span>↶ 1投戻す</span>
+            <span class="kbd-hint">Backspace</span>
+          </button>
+          <button type="button" id="btnM1Vboard" class="action-btn">
+            <span>🎯 仮想ボード</span>
+          </button>
+          <button type="button" id="btnM1Quit" class="action-btn">
+            <span>メニューへ戻る</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. MODE 1 RESULT VIEW -->
+      <section id="viewMode1Result" class="view-screen hidden">
+        <div class="section-top-bar">
+          <button type="button" class="back-link" data-nav="menu">← メニューへ戻る</button>
+          <span id="res01Badge" class="mode-badge red">MODE 01 RESULT</span>
+        </div>
+
+        <div class="dashboard-2col">
+          <div class="card" style="padding:24px; display:flex; flex-direction:column; gap:18px;">
+            <div>
+              <h2 id="res01Title" style="font-size:1.35rem; font-weight:900;">01練習 リザルト</h2>
+              <p id="res01Sub" style="color:var(--text-muted); font-size:0.86rem; margin-top:2px;"></p>
+            </div>
+
+            <div class="kpi-grid-4 tabular">
+              <div class="kpi-box dark">
+                <div class="kpi-k">01 RATING</div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                  <span id="res01Rt" class="kpi-v" style="margin-top:0;">-</span>
+                  <span id="res01Flight"></span>
+                </div>
+                <div id="res01Ppr" class="kpi-sub" style="color:#CBD5E1;">PPR 0.0</div>
+              </div>
+              <div class="kpi-box red">
+                <div class="kpi-k">全体ブル率</div>
+                <div id="res01BullPct" class="kpi-v">0.0%</div>
+                <div id="res01BullCount" class="kpi-sub">0 / 0 投</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-k">1投目ブル率</div>
+                <div id="res01FirstPct" class="kpi-v">0.0%</div>
+                <div class="kpi-sub">ラウンド初弾の精度</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-k">3投目クラッチ率</div>
+                <div id="res01ClutchPct" class="kpi-v">-</div>
+                <div id="res01ClutchSub" class="kpi-sub">2本外し後の回避率</div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;" class="tabular">
+              <div class="kpi-box">
+                <div class="kpi-k">0ブルラウンド率</div>
+                <div id="res01ZeroPct" class="kpi-v" style="font-size:1.35rem;">0.0%</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-k">最大連続ブル</div>
+                <div id="res01MaxStreak" class="kpi-v" style="font-size:1.35rem;">0 本</div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:12px; margin-top:auto;">
+              <button type="button" id="btnRetryMode1" class="btn-primary red" style="flex:1;">
+                もう一度プレイ（Enter）
+              </button>
+              <button type="button" class="action-btn" data-nav="mode3">
+                履歴を見る
+              </button>
+            </div>
+          </div>
+
+          <div class="card grouping-wrap">
+            <div style="font-weight:900; font-size:1rem;">着弾分布（IS / OS / BULL グルーピング）</div>
+            <div id="res01GroupingHost"></div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">※インナーシングル(IS)はトリプル内側、アウターシングル(OS)は外側に表示</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MODE 2 SETUP VIEW (CRICKET PRACTICE) -->
+      <section id="viewMode2Setup" class="view-screen hidden">
+        <div class="section-top-bar">
+          <button type="button" class="back-link" data-nav="menu">← メニューへ戻る</button>
+          <span class="mode-badge blue">MODE 02 SETUP</span>
+        </div>
+
+        <div class="card setup-card">
+          <div>
+            <h2 style="font-size:1.4rem; font-weight:900;">クリケット練習：マーク・クリアランス</h2>
+            <p style="color:var(--text-muted); font-size:0.88rem; margin-top:4px;">必要マーク数（3 / 6 / 9）とターゲット順を設定して最短クリアを目指します</p>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">① 1ナンバーあたりの必要マーク数</span>
+            <div class="option-grid-3" id="m2MarksGrid">
+              <button type="button" class="choice-card selected-blue" data-m2-marks="3">
+                <span class="choice-title">3マーク（標準）</span>
+                <span class="choice-desc">各ナンバー3マーク（計21マーク）で即次ナンバーへ切替。</span>
+              </button>
+              <button type="button" class="choice-card" data-m2-marks="6">
+                <span class="choice-title">6マーク（ダブルボリューム）</span>
+                <span class="choice-desc">各ナンバー6マーク（計42マーク）。持続的なグルーピング強化。</span>
+              </button>
+              <button type="button" class="choice-card" data-m2-marks="9">
+                <span class="choice-title">9マーク（トリプルボリューム）</span>
+                <span class="choice-desc">各ナンバー9マーク（計63マーク）。高密度の反復練習向け。</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">② ターゲット出現順</span>
+            <div class="seg-row" id="m2OrderRow">
+              <button type="button" class="seg-btn selected-blue" data-m2-order="normal">ノーマル（20→15→BULL）</button>
+              <button type="button" class="seg-btn" data-m2-order="reverse">リバース（BULL→15→20）</button>
+              <button type="button" class="seg-btn" data-m2-order="random">ランダム</button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">③ 0マークペナルティ（1ラウンド0マーク時に現在ナンバーのマーク-1）</span>
+            <div class="seg-row" id="m2PenaltyRow">
+              <button type="button" class="seg-btn" data-m2-penalty="off">OFF（ペナルティなし）</button>
+              <button type="button" class="seg-btn selected-blue" data-m2-penalty="on">ON（0マークで-1）</button>
+            </div>
+          </div>
+
+          <div class="setup-group">
+            <span class="setup-label">④ 自動チェンジ後の抜去インターバル</span>
+            <div class="seg-row" id="m2IntervalRow">
+              <button type="button" class="seg-btn" data-m2-interval="0">OFF（即受付）</button>
+              <button type="button" class="seg-btn selected-blue" data-m2-interval="3">3秒ロック</button>
+              <button type="button" class="seg-btn" data-m2-interval="5">5秒ロック</button>
+            </div>
+          </div>
+
+          <button type="button" id="btnStartMode2" class="btn-primary blue">クリケット練習スタート</button>
+        </div>
+      </section>
+
+      <!-- 6. MODE 2 PLAY VIEW -->
+      <section id="viewMode2Play" class="view-screen hidden">
+        <div class="card play-top-strip">
+          <div class="play-metrics tabular">
+            <div class="metric-box">
+              <span class="metric-k">ROUND</span>
+              <span id="m2PlayRound" class="metric-v">1</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-k">TOTAL DARTS</span>
+              <span id="m2PlayDarts" class="metric-v">0</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-k">GOAL</span>
+              <span id="m2PlayGoalBadge" class="metric-v" style="color:var(--blue);">3 MARKS</span>
+            </div>
+          </div>
+
+          <div class="play-metrics tabular">
+            <div class="metric-box">
+              <span class="metric-k">MPR</span>
+              <span id="m2PlayMpr" class="metric-v" style="color:var(--blue);">0.00</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-k">CRICKET RT</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span id="m2PlayRt" class="metric-v">-</span>
+                <span id="m2PlayFlight"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card play-center-stage">
+          <div id="m2TargetStrip" class="cr-strip tabular"></div>
+
+          <div class="stage-kicker">CURRENT TARGET</div>
+          <div id="m2StageMega" class="stage-mega-num tabular" style="color:var(--blue);">20</div>
+
+          <div id="m2MarkSlotsHost" class="cr-mark-slots"></div>
+          <div class="cr-prog-track">
+            <div id="m2ProgFill" class="cr-prog-fill" style="width:0%;"></div>
+          </div>
+          <div id="m2StageSub" class="stage-sub-note tabular">0 / 3 MARKS</div>
+
+          <div class="darts-tray tabular" id="m2DartsTray">
+            <div class="dart-slot active">
+              <span class="dart-slot-idx">1ST DART</span>
+              <span class="dart-slot-val">-</span>
+            </div>
+            <div class="dart-slot">
+              <span class="dart-slot-idx">2ND DART</span>
+              <span class="dart-slot-val">-</span>
+            </div>
+            <div class="dart-slot">
+              <span class="dart-slot-idx">3RD DART</span>
+              <span class="dart-slot-val">-</span>
+            </div>
+          </div>
+
+          <div id="m2LockBanner" class="lock-banner hidden">
+            <span id="m2LockText">ダーツを抜いてください（あと 3.0秒）</span>
+            <div class="lock-progress-track">
+              <div id="m2LockBar" class="lock-progress-fill" style="width:100%;"></div>
+            </div>
+            <button type="button" id="btnM2SkipLock" class="btn-pill">今すぐ解除</button>
+          </div>
+        </div>
+
+        <div class="play-bottom-bar">
+          <button type="button" id="btnM2Out" class="action-btn out-btn">
+            <span>OUT（枠外ミス）</span>
+            <span class="kbd-hint">Space</span>
+          </button>
+          <button type="button" id="btnM2Undo" class="action-btn">
+            <span>↶ 1投戻す</span>
+            <span class="kbd-hint">Backspace</span>
+          </button>
+          <button type="button" id="btnM2Vboard" class="action-btn">
+            <span>🎯 仮想ボード</span>
+          </button>
+          <button type="button" id="btnM2Quit" class="action-btn">
+            <span>メニューへ戻る</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 7. MODE 2 RESULT VIEW -->
+      <section id="viewMode2Result" class="view-screen hidden">
+        <div class="section-top-bar">
+          <button type="button" class="back-link" data-nav="menu">← メニューへ戻る</button>
+          <span id="resCrBadge" class="mode-badge blue">MODE 02 RESULT</span>
+        </div>
+
+        <div class="dashboard-2col">
+          <div class="card" style="padding:24px; display:flex; flex-direction:column; gap:18px;">
+            <div>
+              <h2 id="resCrTitle" style="font-size:1.35rem; font-weight:900;">クリケット練習 リザルト</h2>
+              <p id="resCrSub" style="color:var(--text-muted); font-size:0.86rem; margin-top:2px;"></p>
+            </div>
+
+            <div class="kpi-grid-4 tabular">
+              <div class="kpi-box dark">
+                <div class="kpi-k">CRICKET RT</div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                  <span id="resCrRt" class="kpi-v" style="margin-top:0;">-</span>
+                  <span id="resCrFlight"></span>
+                </div>
+                <div id="resCrMarksSub" class="kpi-sub" style="color:#CBD5E1;">計 0 マーク</div>
+              </div>
+              <div class="kpi-box blue">
+                <div class="kpi-k">平均 MPR</div>
+                <div id="resCrMpr" class="kpi-v">0.00</div>
+                <div class="kpi-sub">1ラウンド平均マーク数</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-k">総投数 / ラウンド</div>
+                <div id="resCrDartsRounds" class="kpi-v">0投 / 0R</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-k">切替直後1投目命中率</div>
+                <div id="resCrSwitchPct" class="kpi-v">-</div>
+                <div id="resCrSwitchSub" class="kpi-sub">ターゲット移行直後の初弾</div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.8rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;">ナンバー別消費投数・ラウンド数</div>
+              <table class="breakdown-table tabular">
+                <thead>
+                  <tr>
+                    <th>ターゲット</th>
+                    <th>獲得マーク</th>
+                    <th>消費投数</th>
+                    <th>消費ラウンド</th>
+                  </tr>
+                </thead>
+                <tbody id="resCrTableBody"></tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; gap:12px; margin-top:auto;">
+              <button type="button" id="btnRetryMode2" class="btn-primary blue" style="flex:1;">
+                もう一度プレイ（Enter）
+              </button>
+              <button type="button" class="action-btn" data-nav="mode3">
+                履歴を見る
+              </button>
+            </div>
+          </div>
+
+          <div class="card grouping-wrap">
+            <div style="font-weight:900; font-size:1rem;">着弾分布（IS / OS / BULL グルーピング）</div>
+            <div id="resCrGroupingHost"></div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">※インナーシングル(IS)はトリプル内側、アウターシングル(OS)は外側に表示</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. MODE 3: CALENDAR HISTORY VIEW (DATA) -->
+      <section id="viewMode3Calendar" class="view-screen hidden">
+        <div class="section-top-bar">
+          <button type="button" class="back-link" data-nav="menu">← メニューへ戻る</button>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button type="button" id="btnAddSampleData" class="btn-pill">+ サンプル履歴追加</button>
+            <button type="button" id="btnClearHistory" class="btn-pill active-red">履歴全消去</button>
+          </div>
+        </div>
+
+        <div class="card" style="overflow:hidden;">
+          <div class="cal-header">
+            <div style="font-weight:900; font-size:1.2rem; letter-spacing:0.03em;">DATA</div>
+            <div class="cal-month-nav">
+              <button type="button" id="btnCalPrevMonth" class="cal-nav-btn" aria-label="前月">‹</button>
+              <div id="calMonthTitle" class="cal-month-pill tabular">2026年11月</div>
+              <button type="button" id="btnCalNextMonth" class="cal-nav-btn" aria-label="翌月">›</button>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">
+              ※レート表示日をタップで詳細表示
+            </div>
+          </div>
+
+          <div class="cal-weekdays">
+            <div class="cal-wd sun">日</div>
+            <div class="cal-wd">月</div>
+            <div class="cal-wd">火</div>
+            <div class="cal-wd">水</div>
+            <div class="cal-wd">木</div>
+            <div class="cal-wd">金</div>
+            <div class="cal-wd sat">土</div>
+          </div>
+
+          <div id="calGridHost" class="cal-grid tabular"></div>
+
+          <div class="cal-metric-tabs">
+            <button type="button" class="metric-tab-btn active" data-cal-metric="overall">RT（総合）</button>
+            <button type="button" class="metric-tab-btn" data-cal-metric="mode1">01</button>
+            <button type="button" class="metric-tab-btn" data-cal-metric="mode2">CRICKET</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. MODE 3: DAY DETAIL VIEW -->
+      <section id="viewMode3DayDetail" class="view-screen hidden">
+        <div class="section-top-bar">
+          <button type="button" class="back-link" data-nav="mode3">← カレンダーへ戻る</button>
+          <span id="detailDateBadge" class="mode-badge slate tabular">2026-11-30</span>
+        </div>
+
+        <div class="card play-top-strip">
+          <div class="play-metrics tabular">
+            <div class="metric-box">
+              <span class="metric-k">総合 RT</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span id="detailOverallRt" class="metric-v">-</span>
+                <span id="detailOverallFlight"></span>
+              </div>
+            </div>
+            <div class="metric-box">
+              <span class="metric-k">01 RT</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span id="detail01Rt" class="metric-v" style="color:var(--red);">-</span>
+                <span id="detail01Flight"></span>
+              </div>
+            </div>
+            <div class="metric-box">
+              <span class="metric-k">CRICKET RT</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span id="detailCrRt" class="metric-v" style="color:var(--blue);">-</span>
+                <span id="detailCrFlight"></span>
+              </div>
+            </div>
+            <div class="metric-box">
+              <span class="metric-k">総投数 / セット数</span>
+              <span id="detailDartsSets" class="metric-v">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-2col">
+          <div class="card" style="padding:20px; display:flex; flex-direction:column; gap:12px;">
+            <div style="font-weight:900; font-size:1rem;">当日のプレイ履歴（クリックで切替）</div>
+            <button type="button" id="btnSelectDayAggregate" class="session-item selected">
+              <div>
+                <div style="font-weight:900; font-size:0.94rem;">📊 1日合算データ（全セット統合）</div>
+                <div id="detailAggregateSub" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;"></div>
+              </div>
+            </button>
+            <div id="detailSessionList" class="session-list"></div>
+          </div>
+
+          <div class="card" style="padding:22px; display:flex; flex-direction:column; gap:18px;">
+            <div id="detailStatsContent"></div>
+            <div class="grouping-wrap" style="padding:8px 0 0;">
+              <div style="font-weight:800; font-size:0.88rem; color:var(--text-sub);">着弾分布（IS / OS / BULL グルーピング）</div>
+              <div id="detailGroupingHost"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: BLE SIGNAL SETTINGS (WIZARD + INDIVIDUAL)
+       ======================================================================== -->
+  <div id="modalBleConfig" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <h3 style="font-size:1.2rem; font-weight:900;">BLE信号設定・連続セットアップ</h3>
+          <p style="font-size:0.82rem; color:var(--text-muted);">DARTSLIVE Homeのセンサー信号とセグメント（IS / OS区別）を紐付けます</p>
+        </div>
+        <button type="button" id="btnCloseBleModal" class="pill-btn">✕ 閉じる</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" id="tabBtnWizard" class="modal-tab-btn active">⚡ 連続セットアップ（一括登録）</button>
+        <button type="button" id="tabBtnSingle" class="modal-tab-btn">🔧 個別割り当て（1つずつ設定）</button>
+      </div>
+
+      <!-- TAB 1: CONTINUOUS SETUP WIZARD -->
+      <div id="bleTabWizard" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="setup-group">
+          <span class="setup-label">登録コース選択（シングルは内側IS・外側OSの2回登録）</span>
+          <div class="seg-row" id="wizardCourseRow">
+            <button type="button" class="seg-btn selected-blue" data-wiz-course="essential">練習必須（26ヶ所）</button>
+            <button type="button" class="seg-btn" data-wiz-course="clockwise">時計回り全周（82ヶ所）</button>
+            <button type="button" class="seg-btn" data-wiz-course="numeric">数字順全周（82ヶ所）</button>
+          </div>
+        </div>
+
+        <div class="wizard-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span id="wizStepCounter" class="tabular" style="font-weight:900; font-size:0.9rem; color:var(--blue);">STEP 1 / 26</span>
+            <span id="wizLastHexBadge" class="tabular" style="font-size:0.78rem; font-weight:700; color:var(--text-sub);">受信待機中...</span>
+          </div>
+
+          <div class="wizard-prog-track">
+            <div id="wizProgFill" class="wizard-prog-fill" style="width:0%;"></div>
+          </div>
+
+          <div class="wizard-stage-row">
+            <div id="wizMiniBoardHost" style="display:grid; place-items:center;"></div>
+            <div>
+              <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted);">次にボードで押す場所</div>
+              <div id="wizTargetLabel" style="font-size:1.55rem; font-weight:900; color:var(--text-main); margin:4px 0;">OUT-BULL（アウターブル）</div>
+              <div id="wizTargetSub" style="font-size:0.84rem; font-weight:700; color:var(--blue);">コード: OUT-BULL</div>
+              <p style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">
+                ※該当セグメントを指で1回押すと自動保存され、次のステップへ進みます（600ms誤反応防止ガード付き）。
+              </p>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap;">
+            <button type="button" id="btnWizPrev" class="pill-btn">← 1つ前に戻る</button>
+            <button type="button" id="btnWizRestart" class="pill-btn">最初からやり直す</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: INDIVIDUAL SIGNAL ASSIGNMENT -->
+      <div id="bleTabSingle" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+        <div style="padding:14px; border-radius:var(--radius-md); background:var(--bg-subtle); border:1px solid var(--border-light);">
+          <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted);">最後に受信したHEXデータ</div>
+          <div id="bleLastHexDisplay" class="tabular" style="font-size:1.3rem; font-weight:900; margin-top:4px; color:var(--blue); letter-spacing:0.06em;">-- -- --</div>
+          <div id="bleLastDecodedDisplay" style="font-size:0.8rem; color:var(--text-sub); margin-top:2px;">判定: 未受信</div>
+
+          <div style="margin-top:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="text" id="bleManualHexInput" placeholder="手入力HEX (例: 01 14 01)" class="tabular" style="padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-weight:700; font-size:0.85rem; width:190px; background:var(--bg-card); color:var(--text-main);" />
+            <select id="bleMapTargetSelect" style="padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-weight:700; font-size:0.85rem;"></select>
+            <button type="button" id="btnBleBindHex" class="btn-primary blue" style="padding:8px 14px; font-size:0.84rem;">この信号に割り当て保存</button>
+          </div>
+          <div style="font-size:0.73rem; color:var(--text-muted); margin-top:6px;">
+            ※手入力欄が空欄の場合は「最後に受信したHEXデータ」に割り当てられます。
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.84rem; font-weight:800; color:var(--text-main);">登録済みカスタム信号一覧（<strong id="bleCustomCount">0</strong>件）</span>
+            <button type="button" id="btnResetBleMap" class="btn-pill active-red" style="font-size:0.76rem; padding:5px 10px;">すべて初期化</button>
+          </div>
+          <div id="bleMappingListHost" class="mapping-list-wrap tabular"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: VIRTUAL BOARD (FOR TESTING WITHOUT HARDWARE)
+       ======================================================================== -->
+  <div id="modalVirtualBoard" class="modal-backdrop hidden">
+    <div class="modal-panel" style="max-width:560px;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <h3 style="font-size:1.15rem; font-weight:900;">🎯 仮想ボード入力（テスト用）</h3>
+          <p style="font-size:0.8rem; color:var(--text-muted);">タップしたセグメントの投球信号を送信します</p>
+        </div>
+        <button type="button" id="btnCloseVboard" class="pill-btn">✕ 閉じる</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+        <button type="button" class="btn-primary red" style="padding:12px;" data-vb-code="IN-BULL">IN-BULL</button>
+        <button type="button" class="btn-primary" style="padding:12px; background:#B91C1C;" data-vb-code="OUT-BULL">OUT-BULL</button>
+        <button type="button" class="action-btn out-btn" style="justify-content:center;" data-vb-code="OUT">OUT</button>
+      </div>
+
+      <div id="vboardNumberRows" style="display:flex; flex-direction:column; gap:6px; max-height:360px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBar" class="toast-bar hidden"></div>
+
+  <!-- ========================================================================
+       EMBEDDED APPLICATION SCRIPT
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. CONSTANTS & DARTS GEOMETRY
+         ====================================================================== */
+      const STORAGE_KEY_SESSIONS = 'darts_practice_v4_sessions';
+      const STORAGE_KEY_BLE_MAP = 'darts_practice_v4_ble_map';
+
+      const BOARD_CLOCKWISE = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+      const CRICKET_NUMBERS = [20, 19, 18, 17, 16, 15, 'BULL'];
+
+      /* ======================================================================
+         2. WEB AUDIO SYNTHESIZER (NO SPEECH, CLEAN ELECTRONIC SE ONLY)
+         ====================================================================== */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        ensureCtx() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        tone(freq, duration, type = 'sine', gainVal = 0.14, delay = 0, endFreq = null) {
+          if (this.muted) return;
+          this.ensureCtx();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+          }
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        playMiss() {
+          this.tone(240, 0.07, 'triangle', 0.08, 0, 160);
+        }
+
+        playSingle(isInner) {
+          // Crisp mallet click: IS slightly brighter than OS
+          const baseFreq = isInner ? 587.33 : 523.25; // D5 vs C5
+          this.tone(baseFreq, 0.11, 'triangle', 0.13, 0, baseFreq * 0.96);
+        }
+
+        playDouble() {
+          // Bright 2-note chime
+          this.tone(659.25, 0.11, 'triangle', 0.13, 0);    // E5
+          this.tone(987.77, 0.18, 'sine', 0.13, 0.065);    // B5
+        }
+
+        playTriple() {
+          // Crisp 3-note arpeggio hit
+          this.tone(783.99, 0.09, 'triangle', 0.13, 0);    // G5
+          this.tone(987.77, 0.09, 'triangle', 0.13, 0.055); // B5
+          this.tone(1318.51, 0.22, 'sine', 0.15, 0.11);    // E6
+        }
+
+        playOutBull() {
+          this.tone(880, 0.22, 'sine', 0.16, 0);
+        }
+
+        playInBull() {
+          this.tone(880, 0.16, 'sine', 0.15, 0);
+          this.tone(1318.5, 0.28, 'sine', 0.17, 0.08);
+        }
+
+        playTargetSwitch() {
+          this.tone(587.33, 0.11, 'triangle', 0.14, 0);
+          this.tone(880, 0.14, 'triangle', 0.14, 0.07);
+          this.tone(1174.66, 0.22, 'sine', 0.15, 0.14);
+        }
+
+        playPenalty() {
+          this.tone(220, 0.22, 'sawtooth', 0.09, 0, 155);
+        }
+
+        playWizardStep() {
+          this.tone(740, 0.12, 'sine', 0.14, 0);
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      /* ======================================================================
+         3. OFFICIAL DARTSLIVE RATING & FLIGHT TABLES (RT 1..18)
+         ====================================================================== */
+      function interpolateRatingTable(value, table) {
+        if (!Number.isFinite(value) || value <= table[0][0]) return 1.00;
+        const lastIdx = table.length - 1;
+        const [maxThreshold, maxRt] = table[lastIdx];
+
+        if (value >= maxThreshold) {
+          const prevThreshold = table[lastIdx - 1][0];
+          const stepWidth = maxThreshold - prevThreshold;
+          const extra = stepWidth > 0 ? (value - maxThreshold) / stepWidth : 0;
+          return Number(Math.min(18.99, maxRt + extra).toFixed(2));
+        }
+
+        for (let i = 0; i < lastIdx; i++) {
+          const [x0, y0] = table[i];
+          const [x1, y1] = table[i + 1];
+          if (value >= x0 && value < x1) {
+            const ratio = (value - x0) / (x1 - x0);
+            return Number((y0 + ratio * (y1 - y0)).toFixed(2));
+          }
+        }
+        return 1.00;
+      }
+
+      function calc01RatingFromPPR(ppr) {
+        const table = [
+          [0.0, 1.00],
+          [40.0, 2.00],
+          [45.0, 3.00],
+          [50.0, 4.00],
+          [55.0, 5.00],
+          [60.0, 6.00],
+          [65.0, 7.00],
+          [70.0, 8.00],
+          [75.0, 9.00],
+          [80.0, 10.00],
+          [85.0, 11.00],
+          [90.0, 12.00],
+          [95.0, 13.00],
+          [102.0, 14.00],
+          [109.0, 15.00],
+          [116.0, 16.00],
+          [123.0, 17.00],
+          [130.0, 18.00]
+        ];
+        return interpolateRatingTable(ppr, table);
+      }
+
+      function calcCricketRatingFromMPR(mpr) {
+        const table = [
+          [0.00, 1.00],
+          [1.30, 2.00],
+          [1.50, 3.00],
+          [1.70, 4.00],
+          [1.90, 5.00],
+          [2.10, 6.00],
+          [2.30, 7.00],
+          [2.50, 8.00],
+          [2.70, 9.00],
+          [2.90, 10.00],
+          [3.10, 11.00],
+          [3.30, 12.00],
+          [3.50, 13.00],
+          [3.75, 14.00],
+          [4.00, 15.00],
+          [4.25, 16.00],
+          [4.50, 17.00],
+          [4.75, 18.00]
+        ];
+        return interpolateRatingTable(mpr, table);
+      }
+
+      function getFlightFromRating(rt) {
+        const val = Number(rt);
+        if (!Number.isFinite(val) || val < 4) return 'C';
+        if (val < 6) return 'CC';
+        if (val < 8) return 'B';
+        if (val < 10) return 'BB';
+        if (val < 13) return 'A';
+        if (val < 16) return 'AA';
+        return 'SA';
+      }
+
+      function renderFlightBadgeHTML(rt) {
+        if (rt === null || rt === undefined || !Number.isFinite(Number(rt))) return '';
+        const flight = getFlightFromRating(rt);
+        return `<span class="flight-badge flight-${flight}">${flight}</span>`;
+      }
+
+      /* ======================================================================
+         4. STORAGE VALIDATION & SCHEMA MIGRATION
+         ====================================================================== */
+      function toLocalDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function normalizeSession(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const mode = raw.mode === 'mode2' ? 'mode2' : (raw.mode === 'mode1' ? 'mode1' : null);
+        if (!mode) return null;
+
+        const dateKey = typeof raw.dateKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dateKey)
+          ? raw.dateKey
+          : toLocalDateKey(new Date());
+
+        const rating = Number.isFinite(Number(raw.rating)) ? Number(raw.rating) : 1.00;
+        const totalDarts = Number.isFinite(Number(raw.totalDarts)) ? Math.max(0, Math.round(Number(raw.totalDarts))) : 0;
+        const throws = Array.isArray(raw.throws) ? raw.throws : [];
+        const rawStats = raw.stats && typeof raw.stats === 'object' ? raw.stats : {};
+
+        if (mode === 'mode1') {
+          const pprVal = Number.isFinite(Number(rawStats.ppr)) ? Number(rawStats.ppr) : 0;
+          const computedRt = pprVal > 0 ? calc01RatingFromPPR(pprVal) : rating;
+          return {
+            id: typeof raw.id === 'string' ? raw.id : `m1_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            dateKey,
+            timestamp: typeof raw.timestamp === 'string' ? raw.timestamp : new Date().toISOString(),
+            mode: 'mode1',
+            subLabel: typeof raw.subLabel === 'string' ? raw.subLabel : 'スタンダード',
+            rating: computedRt,
+            totalDarts,
+            throws,
+            stats: {
+              variant: typeof rawStats.variant === 'string' ? rawStats.variant : 'standard30',
+              ppr: pprVal,
+              bullsScored: Number.isFinite(Number(rawStats.bullsScored)) ? Number(rawStats.bullsScored) : 0,
+              inBullCount: Number.isFinite(Number(rawStats.inBullCount)) ? Number(rawStats.inBullCount) : 0,
+              bullPct: Number.isFinite(Number(rawStats.bullPct)) ? Number(rawStats.bullPct) : 0,
+              firstPct: Number.isFinite(Number(rawStats.firstPct)) ? Number(rawStats.firstPct) : 0,
+              clutchPct: rawStats.clutchPct !== null && Number.isFinite(Number(rawStats.clutchPct)) ? Number(rawStats.clutchPct) : null,
+              clutchDetail: typeof rawStats.clutchDetail === 'string' ? rawStats.clutchDetail : '0/0',
+              zeroBullPct: Number.isFinite(Number(rawStats.zeroBullPct)) ? Number(rawStats.zeroBullPct) : 0,
+              maxStreak: Number.isFinite(Number(rawStats.maxStreak)) ? Number(rawStats.maxStreak) : 0,
+              rounds: Number.isFinite(Number(rawStats.rounds)) ? Number(rawStats.rounds) : 0,
+              isCleared: Boolean(rawStats.isCleared)
+            }
+          };
+        } else {
+          const targetMarks = [3, 6, 9].includes(Number(rawStats.targetMarks))
+            ? Number(rawStats.targetMarks)
+            : ([3, 6, 9].includes(Number(rawStats.requiredMarks)) ? Number(rawStats.requiredMarks) : 3);
+          const mprVal = Number.isFinite(Number(rawStats.mpr)) ? Number(rawStats.mpr) : 0;
+          const computedCrRt = mprVal > 0 ? calcCricketRatingFromMPR(mprVal) : rating;
+          const rawTargets = Array.isArray(rawStats.targets) ? rawStats.targets : [];
+          const targets = rawTargets.length > 0
+            ? rawTargets.map(t => ({
+                target: t && t.target !== undefined ? t.target : 20,
+                marks: Number.isFinite(Number(t && t.marks)) ? Number(t.marks) : 0,
+                dartsThrown: Number.isFinite(Number(t && t.dartsThrown)) ? Number(t.dartsThrown) : 0,
+                roundsPlayed: Number.isFinite(Number(t && t.roundsPlayed)) ? Number(t.roundsPlayed) : 0,
+                cleared: Boolean(t && t.cleared)
+              }))
+            : CRICKET_NUMBERS.map(num => ({
+                target: num,
+                marks: targetMarks,
+                dartsThrown: 0,
+                roundsPlayed: 0,
+                cleared: true
+              }));
+
+          return {
+            id: typeof raw.id === 'string' ? raw.id : `m2_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            dateKey,
+            timestamp: typeof raw.timestamp === 'string' ? raw.timestamp : new Date().toISOString(),
+            mode: 'mode2',
+            subLabel: typeof raw.subLabel === 'string' ? raw.subLabel : `${targetMarks}マーク・ノーマル`,
+            rating: computedCrRt,
+            totalDarts,
+            throws,
+            stats: {
+              targetMarks,
+              order: typeof rawStats.order === 'string' ? rawStats.order : 'normal',
+              mpr: mprVal,
+              totalMarks: Number.isFinite(Number(rawStats.totalMarks)) ? Number(rawStats.totalMarks) : 0,
+              rounds: Number.isFinite(Number(rawStats.rounds)) ? Number(rawStats.rounds) : 0,
+              switchPct: rawStats.switchPct !== null && Number.isFinite(Number(rawStats.switchPct)) ? Number(rawStats.switchPct) : null,
+              switchDetail: typeof rawStats.switchDetail === 'string' ? rawStats.switchDetail : '0/0',
+              isAllCleared: rawStats.isAllCleared !== false,
+              targets
+            }
+          };
+        }
+      }
+
+      function loadSessionsFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_SESSIONS);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(normalizeSession).filter(Boolean);
+        } catch (err) {
+          console.warn('Storage load error, resetting clean state:', err);
+          return [];
+        }
+      }
+
+      function saveSessionsToStorage(sessions) {
+        try {
+          localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(sessions));
+        } catch (err) {
+          console.error('Storage save error:', err);
+        }
+      }
+
+      function loadBleMapFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_BLE_MAP);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveBleMapToStorage(mapObj) {
+        try {
+          localStorage.setItem(STORAGE_KEY_BLE_MAP, JSON.stringify(mapObj));
+        } catch (err) {
+          console.error('BLE map save error:', err);
+        }
+      }
+
+      /* ======================================================================
+         5. APPLICATION STATE
+         ====================================================================== */
+      const now = new Date();
+      const state = {
+        view: 'menu',
+        sessions: loadSessionsFromStorage(),
+        lastSession01: null,
+        lastSessionCr: null,
+
+        ble: {
+          connected: false,
+          device: null,
+          customMap: loadBleMapFromStorage(),
+          lastHex: '',
+          lastDecoded: '',
+          activeTab: 'wizard',
+          wizardCourse: 'essential',
+          wizardStepIndex: 0,
+          wizardLastRegisteredAt: 0,
+          wizardLastHex: ''
+        },
+
+        m1Config: {
+          preset: 'standard30',
+          shield: true,
+          intervalSec: 3
+        },
+        m1: null,
+
+        m2Config: {
+          targetMarks: 3,
+          order: 'normal',
+          penalty: true,
+          intervalSec: 3
+        },
+        m2: null,
+
+        calYear: now.getFullYear(),
+        calMonth: now.getMonth(),
+        calMetric: 'overall',
+        detailDateKey: null,
+        detailSelectedSessionId: null,
+
+        lockTimerId: null,
+        autoNextTimerId: null,
+        lockedUntil: 0,
+        lockDurationMs: 0
+      };
+
+      /* ======================================================================
+         6. SEGMENT PARSING & COORDINATES (IS / OS SEPARATED)
+         ====================================================================== */
+      function parseSegmentCode(code) {
+        if (!code || code === 'OUT') {
+          return { code: 'OUT', label: 'OUT', number: 0, multiplier: 0, ring: 'OUT', isBull: false, isInBull: false };
+        }
+        if (code === 'IN-BULL') {
+          return { code: 'IN-BULL', label: 'IN-BULL', number: 25, multiplier: 2, ring: 'IN-BULL', isBull: true, isInBull: true };
+        }
+        if (code === 'OUT-BULL') {
+          return { code: 'OUT-BULL', label: 'OUT-BULL', number: 25, multiplier: 1, ring: 'OUT-BULL', isBull: true, isInBull: false };
+        }
+        const match = /^(IS|OS|S|D|T)(\d{1,2})$/.exec(code);
+        if (match) {
+          const prefix = match[1];
+          const num = Number(match[2]);
+          if (num >= 1 && num <= 20) {
+            const mult = prefix === 'T' ? 3 : (prefix === 'D' ? 2 : 1);
+            const ring = prefix === 'S' ? 'OS' : prefix;
+            return {
+              code: `${ring}${num}`,
+              label: `${ring}${num}`,
+              number: num,
+              multiplier: mult,
+              ring,
+              isBull: false,
+              isInBull: false
+            };
+          }
+        }
+        return { code: 'OUT', label: 'OUT', number: 0, multiplier: 0, ring: 'OUT', isBull: false, isInBull: false };
+      }
+
+      function getCoordsForDart(dart) {
+        // Radius on 200x200 board (center 100,100; outer double edge r=82)
+        // IN-BULL: 0..4 | OUT-BULL: 5..11 | IS: 15..43 | T: 46..52 | OS: 55..73 | D: 76..82 | OUT: 88..94
+        if (dart.code === 'IN-BULL') {
+          const a = Math.random() * Math.PI * 2;
+          const r = Math.random() * 3.5;
+          return { x: 100 + Math.cos(a) * r, y: 100 + Math.sin(a) * r };
+        }
+        if (dart.code === 'OUT-BULL') {
+          const a = Math.random() * Math.PI * 2;
+          const r = 5.5 + Math.random() * 5.0;
+          return { x: 100 + Math.cos(a) * r, y: 100 + Math.sin(a) * r };
+        }
+        if (dart.code === 'OUT') {
+          const a = Math.random() * Math.PI * 2;
+          const r = 87 + Math.random() * 6;
+          return { x: 100 + Math.cos(a) * r, y: 100 + Math.sin(a) * r };
+        }
+
+        const idx = BOARD_CLOCKWISE.indexOf(dart.number);
+        const sectorCenterDeg = -90 + (idx >= 0 ? idx : 0) * 18;
+        const jitterDeg = (Math.random() - 0.5) * 11;
+        const rad = ((sectorCenterDeg + jitterDeg) * Math.PI) / 180;
+
+        let r = 30;
+        if (dart.ring === 'IS') r = 17 + Math.random() * 24;
+        else if (dart.ring === 'T') r = 47 + Math.random() * 4.5;
+        else if (dart.ring === 'OS') r = 56 + Math.random() * 16;
+        else if (dart.ring === 'D') r = 77 + Math.random() * 4.5;
+
+        return {
+          x: Number((100 + Math.cos(rad) * r).toFixed(1)),
+          y: Number((100 + Math.sin(rad) * r).toFixed(1))
+        };
+      }
+
+      /* ======================================================================
+         7. NAVIGATION & TOAST HELPERS
+         ====================================================================== */
+      let toastTimeout = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastBar');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function clearTimers() {
+        if (state.lockTimerId) {
+          clearInterval(state.lockTimerId);
+          state.lockTimerId = null;
+        }
+        if (state.autoNextTimerId) {
+          clearTimeout(state.autoNextTimerId);
+          state.autoNextTimerId = null;
+        }
+        state.lockedUntil = 0;
+      }
+
+      function navigateTo(viewName) {
+        clearTimers();
+        state.view = viewName;
+
+        const map = {
+          menu: 'viewMenu',
+          mode1Setup: 'viewMode1Setup',
+          mode1Play: 'viewMode1Play',
+          mode1Result: 'viewMode1Result',
+          mode2Setup: 'viewMode2Setup',
+          mode2Play: 'viewMode2Play',
+          mode2Result: 'viewMode2Result',
+          mode3: 'viewMode3Calendar',
+          mode3Detail: 'viewMode3DayDetail'
+        };
+
+        Object.values(map).forEach(id => {
+          document.getElementById(id).classList.add('hidden');
+        });
+
+        const targetId = map[viewName] || 'viewMenu';
+        document.getElementById(targetId).classList.remove('hidden');
+
+        if (viewName === 'menu') renderMenuStats();
+        if (viewName === 'mode3') renderCalendar();
+        if (viewName === 'mode3Detail') renderDayDetail();
+      }
+
+      /* ======================================================================
+         8. MENU SCREEN RENDERING
+         ====================================================================== */
+      function renderMenuStats() {
+        const m1List = state.sessions.filter(s => s.mode === 'mode1');
+        const m2List = state.sessions.filter(s => s.mode === 'mode2');
+
+        const latestM1 = m1List[m1List.length - 1];
+        document.getElementById('menuM1LatestRt').textContent = latestM1 ? latestM1.rating.toFixed(2) : '-';
+        document.getElementById('menuM1LatestFlight').innerHTML = latestM1 ? renderFlightBadgeHTML(latestM1.rating) : '';
+
+        const clearedM1 = m1List.filter(s => s.stats && s.stats.isCleared && s.stats.variant !== 'sudden');
+        const suddenM1 = m1List.filter(s => s.stats && s.stats.variant === 'sudden');
+        const bestParts = [];
+        if (clearedM1.length > 0) {
+          const minR = Math.min(...clearedM1.map(s => s.stats.rounds || 999));
+          if (minR < 999) bestParts.push(`最短 ${minR}R`);
+        }
+        if (suddenM1.length > 0) {
+          const maxB = Math.max(...suddenM1.map(s => s.stats.bullsScored || 0));
+          bestParts.push(`連続 ${maxB}BULL`);
+        }
+        document.getElementById('menuM1Best').textContent = bestParts.length > 0 ? bestParts.join(' / ') : '-';
+
+        const latestM2 = m2List[m2List.length - 1];
+        document.getElementById('menuM2LatestRt').textContent = latestM2 ? latestM2.rating.toFixed(2) : '-';
+        document.getElementById('menuM2LatestFlight').innerHTML = latestM2 ? renderFlightBadgeHTML(latestM2.rating) : '';
+
+        const bestM2Text = [3, 6, 9].map(tm => {
+          const matched = m2List.filter(s => s.stats && s.stats.targetMarks === tm && s.stats.isAllCleared !== false && s.totalDarts > 0);
+          if (matched.length === 0) return `${tm}M: -`;
+          const minD = Math.min(...matched.map(s => s.totalDarts));
+          return `${tm}M: ${minD}投`;
+        }).join(' / ');
+        document.getElementById('menuM2Best').textContent = bestM2Text;
+
+        const ymPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        const monthSessions = state.sessions.filter(s => s.dateKey.startsWith(ymPrefix));
+        const uniqueDays = new Set(monthSessions.map(s => s.dateKey));
+        document.getElementById('menuM3ActiveDays').textContent = `${uniqueDays.size}日`;
+
+        if (uniqueDays.size > 0) {
+          let sumDailyRt = 0;
+          uniqueDays.forEach(dk => {
+            sumDailyRt += computeDailyRatings(dk).overall;
+          });
+          const avgMonthRt = sumDailyRt / uniqueDays.size;
+          document.getElementById('menuM3AvgRt').textContent = avgMonthRt.toFixed(2);
+          document.getElementById('menuM3AvgFlight').innerHTML = renderFlightBadgeHTML(avgMonthRt);
+        } else {
+          document.getElementById('menuM3AvgRt').textContent = '-';
+          document.getElementById('menuM3AvgFlight').innerHTML = '';
+        }
+      }
+
+      /* ======================================================================
+         9. MODE 1: 01 PRACTICE (BULL PRESSURE SURVIVAL)
+         ====================================================================== */
+      function startMode1Game() {
+        const cfg = state.m1Config;
+        const targetBulls = cfg.preset === 'standard50' ? 50 : (cfg.preset === 'sudden' ? 9999 : 30);
+        const maxLives = cfg.preset === 'sudden' ? 1 : (cfg.preset === 'quota' ? 0 : 3);
+
+        state.m1 = {
+          preset: cfg.preset,
+          shieldEnabled: cfg.shield,
+          intervalSec: cfg.intervalSec,
+          targetBulls,
+          remainingBulls: targetBulls,
+          maxLives,
+          lives: maxLives,
+          inBullCharge: 0,
+          shieldReady: false,
+          round: 1,
+          currentDarts: [],
+          roundHistory: [],
+          allThrows: [],
+          bullsScored: 0,
+          inBullCount: 0,
+          firstDartAttempts: 0,
+          firstDartBulls: 0,
+          clutchOpportunities: 0,
+          clutchHits: 0,
+          zeroBullRounds: 0,
+          currentStreak: 0,
+          maxStreak: 0
+        };
+
+        navigateTo('mode1Play');
+        renderMode1Play();
+      }
+
+      function calcMode1LivePPR() {
+        const m1 = state.m1;
+        if (!m1 || m1.allThrows.length === 0) return 0;
+        let pts = 0;
+        m1.allThrows.forEach(t => {
+          if (t.code === 'IN-BULL' || t.code === 'OUT-BULL') pts += 50;
+          else pts += t.number * t.multiplier;
+        });
+        return (pts / m1.allThrows.length) * 3;
+      }
+
+      function playSoundForDart(dart) {
+        if (dart.code === 'IN-BULL') sound.playInBull();
+        else if (dart.code === 'OUT-BULL') sound.playOutBull();
+        else if (dart.multiplier === 3) sound.playTriple();
+        else if (dart.multiplier === 2) sound.playDouble();
+        else if (dart.multiplier === 1) sound.playSingle(dart.ring === 'IS');
+        else sound.playMiss();
+      }
+
+      function handleMode1Dart(dart) {
+        const m1 = state.m1;
+        if (!m1 || m1.currentDarts.length >= 3) return;
+
+        const throwIndexInRound = m1.currentDarts.length;
+        const pt = getCoordsForDart(dart);
+
+        const prevSnap = {
+          remainingBulls: m1.remainingBulls,
+          lives: m1.lives,
+          inBullCharge: m1.inBullCharge,
+          shieldReady: m1.shieldReady,
+          bullsScored: m1.bullsScored,
+          inBullCount: m1.inBullCount,
+          firstDartAttempts: m1.firstDartAttempts,
+          firstDartBulls: m1.firstDartBulls,
+          clutchOpportunities: m1.clutchOpportunities,
+          clutchHits: m1.clutchHits,
+          currentStreak: m1.currentStreak,
+          maxStreak: m1.maxStreak
+        };
+
+        const throwRecord = {
+          code: dart.code,
+          label: dart.label,
+          ring: dart.ring,
+          number: dart.number,
+          multiplier: dart.multiplier,
+          isBull: dart.isBull,
+          isInBull: dart.isInBull,
+          intendedTarget: 'BULL',
+          x: pt.x,
+          y: pt.y,
+          prevSnap
+        };
+
+        if (throwIndexInRound === 0) {
+          m1.firstDartAttempts += 1;
+          if (dart.isBull) m1.firstDartBulls += 1;
+        }
+        if (throwIndexInRound === 2) {
+          const prevTwoMissed = !m1.currentDarts[0].isBull && !m1.currentDarts[1].isBull;
+          if (prevTwoMissed) {
+            m1.clutchOpportunities += 1;
+            if (dart.isBull) m1.clutchHits += 1;
+          }
+        }
+
+        if (dart.isBull) {
+          m1.bullsScored += 1;
+          m1.currentStreak += 1;
+          if (m1.currentStreak > m1.maxStreak) m1.maxStreak = m1.currentStreak;
+          if (m1.preset !== 'sudden') {
+            m1.remainingBulls = Math.max(0, m1.remainingBulls - 1);
+          }
+          if (dart.isInBull) {
+            m1.inBullCount += 1;
+            if (m1.shieldEnabled && !m1.shieldReady) {
+              m1.inBullCharge += 1;
+              if (m1.inBullCharge >= 2) {
+                m1.shieldReady = true;
+                m1.inBullCharge = 0;
+              }
+            }
+          }
+        } else {
+          m1.currentStreak = 0;
+        }
+
+        playSoundForDart(dart);
+        m1.currentDarts.push(throwRecord);
+        m1.allThrows.push(throwRecord);
+        renderMode1Play();
+
+        if (m1.preset !== 'sudden' && m1.remainingBulls === 0) {
+          setTimeout(() => finishMode1Game(true), 450);
+          return;
+        }
+
+        if (m1.currentDarts.length === 3) {
+          state.autoNextTimerId = setTimeout(() => {
+            finalizeMode1Round();
+          }, 1300);
+        }
+      }
+
+      function finalizeMode1Round() {
+        const m1 = state.m1;
+        if (!m1 || m1.currentDarts.length < 3) return;
+
+        const roundBulls = m1.currentDarts.filter(d => d.isBull).length;
+        let penaltyApplied = 'none';
+
+        if (roundBulls === 0) {
+          m1.zeroBullRounds += 1;
+          sound.playPenalty();
+
+          if (m1.shieldEnabled && m1.shieldReady) {
+            m1.shieldReady = false;
+            penaltyApplied = 'shield';
+            showToast('🛡 インブル・シールド発動！0ブルペナルティを無効化しました');
+          } else if (m1.preset === 'quota') {
+            m1.remainingBulls += 3;
+            penaltyApplied = 'quota+3';
+            showToast('0ブルラウンド：残りノルマが +3 増加しました');
+          } else {
+            m1.lives = Math.max(0, m1.lives - 1);
+            penaltyApplied = 'life-1';
+            if (m1.lives === 0) {
+              m1.roundHistory.push({
+                round: m1.round,
+                darts: [...m1.currentDarts],
+                penaltyApplied
+              });
+              m1.currentDarts = [];
+              finishMode1Game(false);
+              return;
+            }
+          }
+        }
+
+        m1.roundHistory.push({
+          round: m1.round,
+          darts: [...m1.currentDarts],
+          penaltyApplied
+        });
+        m1.currentDarts = [];
+        m1.round += 1;
+
+        renderMode1Play();
+        startExtractionLock(m1.intervalSec, 'm1');
+      }
+
+      function undoMode1Dart() {
+        const m1 = state.m1;
+        if (!m1) return;
+        clearTimers();
+        hideLockBanner('m1');
+
+        if (m1.currentDarts.length > 0) {
+          const popped = m1.currentDarts.pop();
+          m1.allThrows.pop();
+          Object.assign(m1, popped.prevSnap);
+          renderMode1Play();
+          showToast('直前の1投を取り消しました');
+          return;
+        }
+
+        if (m1.roundHistory.length > 0) {
+          const prevRound = m1.roundHistory.pop();
+          m1.round = prevRound.round;
+
+          if (prevRound.penaltyApplied !== 'none') {
+            m1.zeroBullRounds = Math.max(0, m1.zeroBullRounds - 1);
+            if (prevRound.penaltyApplied === 'shield') m1.shieldReady = true;
+            else if (prevRound.penaltyApplied === 'quota+3') m1.remainingBulls = Math.max(1, m1.remainingBulls - 3);
+            else if (prevRound.penaltyApplied === 'life-1') m1.lives = Math.min(m1.maxLives, m1.lives + 1);
+          }
+
+          const thirdThrow = prevRound.darts[2];
+          m1.allThrows.pop();
+          Object.assign(m1, thirdThrow.prevSnap);
+          m1.currentDarts = [prevRound.darts[0], prevRound.darts[1]];
+          renderMode1Play();
+          showToast(`ラウンド ${m1.round} の3投目まで巻き戻しました`);
+        }
+      }
+
+      function finishMode1Game(isCleared) {
+        clearTimers();
+        const m1 = state.m1;
+        if (!m1) return;
+
+        const totalDarts = m1.allThrows.length;
+        const ppr = Number(calcMode1LivePPR().toFixed(1));
+        const rating = totalDarts > 0 ? calc01RatingFromPPR(ppr) : 1.00;
+        const bullPct = totalDarts > 0 ? Number(((m1.bullsScored / totalDarts) * 100).toFixed(1)) : 0;
+        const firstPct = m1.firstDartAttempts > 0 ? Number(((m1.firstDartBulls / m1.firstDartAttempts) * 100).toFixed(1)) : 0;
+        const clutchPct = m1.clutchOpportunities > 0 ? Number(((m1.clutchHits / m1.clutchOpportunities) * 100).toFixed(1)) : null;
+        const roundsCompleted = m1.roundHistory.length + (m1.currentDarts.length > 0 ? 1 : 0);
+        const zeroBullPct = roundsCompleted > 0 ? Number(((m1.zeroBullRounds / roundsCompleted) * 100).toFixed(1)) : 0;
+
+        const presetNames = {
+          standard30: 'スタンダード30',
+          standard50: 'スタンダード50',
+          quota: 'ノルマ増減式',
+          sudden: 'サドンデス'
+        };
+
+        const session = normalizeSession({
+          id: `m1_${Date.now()}`,
+          dateKey: toLocalDateKey(new Date()),
+          timestamp: new Date().toISOString(),
+          mode: 'mode1',
+          subLabel: presetNames[m1.preset] || 'スタンダード',
+          rating,
+          totalDarts,
+          throws: m1.allThrows.map(t => ({
+            code: t.code,
+            label: t.label,
+            ring: t.ring,
+            number: t.number,
+            multiplier: t.multiplier,
+            intendedTarget: 'BULL',
+            x: t.x,
+            y: t.y
+          })),
+          stats: {
+            variant: m1.preset,
+            ppr,
+            bullsScored: m1.bullsScored,
+            inBullCount: m1.inBullCount,
+            bullPct,
+            firstPct,
+            clutchPct,
+            clutchDetail: `${m1.clutchHits}/${m1.clutchOpportunities}`,
+            zeroBullPct,
+            maxStreak: m1.maxStreak,
+            rounds: roundsCompleted,
+            isCleared
+          }
+        });
+
+        if (session && totalDarts > 0) {
+          state.sessions.push(session);
+          saveSessionsToStorage(state.sessions);
+        }
+        state.lastSession01 = session;
+        renderResult01(session);
+        navigateTo('mode1Result');
+      }
+
+      function renderMode1Play() {
+        const m1 = state.m1;
+        if (!m1) return;
+
+        document.getElementById('m1PlayRound').textContent = m1.round;
+        const totalDarts = m1.allThrows.length;
+        const bullPct = totalDarts > 0 ? ((m1.bullsScored / totalDarts) * 100).toFixed(1) : '0.0';
+        document.getElementById('m1PlayBullRate').textContent = `${bullPct}%`;
+        document.getElementById('m1PlayStreak').textContent = m1.currentStreak;
+
+        const ppr = calcMode1LivePPR();
+        if (totalDarts > 0) {
+          const live01Rt = calc01RatingFromPPR(ppr);
+          document.getElementById('m1PlayLiveRt').textContent = live01Rt.toFixed(2);
+          document.getElementById('m1PlayLiveFlight').innerHTML = renderFlightBadgeHTML(live01Rt);
+        } else {
+          document.getElementById('m1PlayLiveRt').textContent = '-';
+          document.getElementById('m1PlayLiveFlight').innerHTML = '';
+        }
+
+        if (m1.preset === 'sudden') {
+          document.getElementById('m1StageKicker').textContent = 'CONSECUTIVE BULLS';
+          document.getElementById('m1StageMega').textContent = m1.bullsScored;
+          document.getElementById('m1StageSub').textContent = `BEST STREAK: ${m1.maxStreak} • TARGET: BULL`;
+        } else {
+          document.getElementById('m1StageKicker').textContent = 'REMAINING BULLS';
+          document.getElementById('m1StageMega').textContent = m1.remainingBulls;
+          document.getElementById('m1StageSub').textContent = `SCORED: ${m1.bullsScored} / ${m1.targetBulls} • TARGET: BULL`;
+        }
+
+        const lifeBox = document.getElementById('m1LifeBox');
+        if (m1.maxLives > 0) {
+          lifeBox.classList.remove('hidden');
+          const heartsHtml = [];
+          for (let i = 0; i < m1.maxLives; i++) {
+            const alive = i < m1.lives;
+            heartsHtml.push(`<span class="heart-pip ${alive ? '' : 'lost'}">♥</span>`);
+          }
+          document.getElementById('m1PlayHearts').innerHTML = heartsHtml.join('');
+        } else {
+          lifeBox.classList.add('hidden');
+        }
+
+        const shieldBox = document.getElementById('m1ShieldBox');
+        if (m1.shieldEnabled) {
+          shieldBox.classList.remove('hidden');
+          const shEl = document.getElementById('m1PlayShield');
+          if (m1.shieldReady) {
+            shEl.textContent = 'SHIELD READY';
+            shEl.className = 'shield-badge ready';
+          } else {
+            shEl.textContent = `IN ${m1.inBullCharge}/2`;
+            shEl.className = 'shield-badge';
+          }
+        } else {
+          shieldBox.classList.add('hidden');
+        }
+
+        renderDartsTray('m1DartsTray', m1.currentDarts, d => d.isBull, 'hit-bull');
+        document.getElementById('btnM1Undo').disabled = (m1.currentDarts.length === 0 && m1.roundHistory.length === 0);
+      }
+
+      function renderResult01(session) {
+        if (!session) return;
+        const s = session.stats;
+        document.getElementById('res01Badge').textContent = `MODE 01 • ${session.subLabel}`;
+        document.getElementById('res01Title').textContent = s.isCleared ? '01練習 クリアリザルト' : '01練習 リザルト';
+        document.getElementById('res01Rt').textContent = session.rating.toFixed(2);
+        document.getElementById('res01Flight').innerHTML = renderFlightBadgeHTML(session.rating);
+        document.getElementById('res01Ppr').textContent = `PPR ${s.ppr.toFixed(1)}`;
+        document.getElementById('res01BullPct').textContent = `${s.bullPct.toFixed(1)}%`;
+        document.getElementById('res01BullCount').textContent = `${s.bullsScored} / ${session.totalDarts} 投（IN: ${s.inBullCount}）`;
+        document.getElementById('res01FirstPct').textContent = `${s.firstPct.toFixed(1)}%`;
+        document.getElementById('res01ClutchPct').textContent = s.clutchPct !== null ? `${s.clutchPct.toFixed(1)}%` : '-';
+        document.getElementById('res01ClutchSub').textContent = `回避成功 ${s.clutchDetail}`;
+        document.getElementById('res01ZeroPct').textContent = `${s.zeroBullPct.toFixed(1)}%`;
+        document.getElementById('res01MaxStreak').textContent = `${s.maxStreak} 本`;
+        document.getElementById('res01Sub').textContent = `総消費ラウンド: ${s.rounds}R / 総投数: ${session.totalDarts}投`;
+
+        renderGroupingSVG('res01GroupingHost', session.throws, '#DC2626');
+      }
+
+      /* ======================================================================
+         10. MODE 2: CRICKET PRACTICE (3 / 6 / 9 MARK CLEARANCE)
+         ====================================================================== */
+      function startMode2Game() {
+        const cfg = state.m2Config;
+        let seq = [...CRICKET_NUMBERS];
+        if (cfg.order === 'reverse') {
+          seq.reverse();
+        } else if (cfg.order === 'random') {
+          for (let i = seq.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [seq[i], seq[j]] = [seq[j], seq[i]];
+          }
+        }
+
+        const targets = seq.map(t => ({
+          target: t,
+          marks: 0,
+          dartsThrown: 0,
+          roundsPlayed: 0,
+          cleared: false
+        }));
+
+        state.m2 = {
+          targetMarks: cfg.targetMarks,
+          order: cfg.order,
+          penaltyEnabled: cfg.penalty,
+          intervalSec: cfg.intervalSec,
+          targets,
+          activeIndex: 0,
+          round: 1,
+          currentDarts: [],
+          roundHistory: [],
+          allThrows: [],
+          totalDarts: 0,
+          totalMarks: 0,
+          roundMarksEarned: 0,
+          roundTargetStartIdx: 0,
+          justSwitchedPending: false,
+          switchOpportunities: 0,
+          switchFirstHits: 0
+        };
+
+        navigateTo('mode2Play');
+        renderMode2Play();
+      }
+
+      function calcMode2LiveMPR() {
+        const m2 = state.m2;
+        if (!m2 || m2.totalDarts === 0) return 0;
+        return m2.totalMarks / (m2.totalDarts / 3);
+      }
+
+      function handleMode2Dart(dart) {
+        const m2 = state.m2;
+        if (!m2 || m2.currentDarts.length >= 3 || m2.activeIndex >= m2.targets.length) return;
+
+        const targetObj = m2.targets[m2.activeIndex];
+        const currentTarget = targetObj.target;
+        const pt = getCoordsForDart(dart);
+
+        const prevSnap = {
+          activeIndex: m2.activeIndex,
+          totalDarts: m2.totalDarts,
+          totalMarks: m2.totalMarks,
+          roundMarksEarned: m2.roundMarksEarned,
+          justSwitchedPending: m2.justSwitchedPending,
+          switchOpportunities: m2.switchOpportunities,
+          switchFirstHits: m2.switchFirstHits,
+          targetsSnapshot: m2.targets.map(t => ({ ...t }))
+        };
+
+        let rawMarks = 0;
+        if (currentTarget === 'BULL') {
+          if (dart.code === 'IN-BULL') rawMarks = 2;
+          else if (dart.code === 'OUT-BULL') rawMarks = 1;
+        } else if (dart.number === currentTarget) {
+          rawMarks = dart.multiplier;
+        }
+
+        const needed = m2.targetMarks - targetObj.marks;
+        const effectiveMarks = Math.min(needed, rawMarks);
+
+        if (m2.justSwitchedPending) {
+          m2.switchOpportunities += 1;
+          if (effectiveMarks > 0) m2.switchFirstHits += 1;
+          m2.justSwitchedPending = false;
+        }
+
+        m2.totalDarts += 1;
+        targetObj.dartsThrown += 1;
+        targetObj.marks += effectiveMarks;
+        m2.totalMarks += effectiveMarks;
+        m2.roundMarksEarned += effectiveMarks;
+
+        const throwRecord = {
+          code: dart.code,
+          label: dart.label,
+          ring: dart.ring,
+          number: dart.number,
+          multiplier: dart.multiplier,
+          intendedTarget: String(currentTarget),
+          marksAdded: effectiveMarks,
+          x: pt.x,
+          y: pt.y,
+          prevSnap
+        };
+
+        m2.currentDarts.push(throwRecord);
+        m2.allThrows.push(throwRecord);
+
+        let clearedNow = false;
+        if (targetObj.marks >= m2.targetMarks) {
+          targetObj.cleared = true;
+          targetObj.roundsPlayed += 1;
+          clearedNow = true;
+          m2.activeIndex += 1;
+
+          if (m2.activeIndex >= m2.targets.length) {
+            sound.playTargetSwitch();
+            renderMode2Play();
+            setTimeout(() => finishMode2Game(true), 450);
+            return;
+          } else {
+            sound.playTargetSwitch();
+            m2.justSwitchedPending = true;
+          }
+        } else {
+          playSoundForDart(dart);
+        }
+
+        renderMode2Play();
+
+        if (m2.currentDarts.length === 3) {
+          state.autoNextTimerId = setTimeout(() => {
+            finalizeMode2Round(clearedNow);
+          }, 1300);
+        }
+      }
+
+      function finalizeMode2Round(clearedOnThirdThrow) {
+        const m2 = state.m2;
+        if (!m2 || m2.currentDarts.length < 3) return;
+
+        let penaltyApplied = false;
+        const activeTargetObj = m2.targets[m2.activeIndex];
+
+        if (!clearedOnThirdThrow && activeTargetObj && !activeTargetObj.cleared) {
+          activeTargetObj.roundsPlayed += 1;
+        }
+
+        if (m2.roundMarksEarned === 0 && m2.penaltyEnabled && activeTargetObj && activeTargetObj.marks > 0) {
+          activeTargetObj.marks = Math.max(0, activeTargetObj.marks - 1);
+          penaltyApplied = true;
+          sound.playPenalty();
+          showToast(`0マークペナルティ：${activeTargetObj.target} のマークが -1 されました`);
+        }
+
+        m2.roundHistory.push({
+          round: m2.round,
+          darts: [...m2.currentDarts],
+          penaltyApplied,
+          targetIndexAtEnd: m2.activeIndex,
+          clearedOnThirdThrow
+        });
+
+        m2.currentDarts = [];
+        m2.roundMarksEarned = 0;
+        m2.round += 1;
+
+        renderMode2Play();
+        startExtractionLock(m2.intervalSec, 'm2');
+      }
+
+      function undoMode2Dart() {
+        const m2 = state.m2;
+        if (!m2) return;
+        clearTimers();
+        hideLockBanner('m2');
+
+        if (m2.currentDarts.length > 0) {
+          const popped = m2.currentDarts.pop();
+          m2.allThrows.pop();
+          const snap = popped.prevSnap;
+          m2.activeIndex = snap.activeIndex;
+          m2.totalDarts = snap.totalDarts;
+          m2.totalMarks = snap.totalMarks;
+          m2.roundMarksEarned = snap.roundMarksEarned;
+          m2.justSwitchedPending = snap.justSwitchedPending;
+          m2.switchOpportunities = snap.switchOpportunities;
+          m2.switchFirstHits = snap.switchFirstHits;
+          m2.targets = snap.targetsSnapshot.map(t => ({ ...t }));
+          renderMode2Play();
+          showToast('直前の1投を取り消しました');
+          return;
+        }
+
+        if (m2.roundHistory.length > 0) {
+          const prevRound = m2.roundHistory.pop();
+          m2.round = prevRound.round;
+          const thirdThrow = prevRound.darts[2];
+          m2.allThrows.pop();
+          const snap = thirdThrow.prevSnap;
+
+          m2.activeIndex = snap.activeIndex;
+          m2.totalDarts = snap.totalDarts;
+          m2.totalMarks = snap.totalMarks;
+          m2.roundMarksEarned = snap.roundMarksEarned;
+          m2.justSwitchedPending = snap.justSwitchedPending;
+          m2.switchOpportunities = snap.switchOpportunities;
+          m2.switchFirstHits = snap.switchFirstHits;
+          m2.targets = snap.targetsSnapshot.map(t => ({ ...t }));
+          m2.currentDarts = [prevRound.darts[0], prevRound.darts[1]];
+          renderMode2Play();
+          showToast(`ラウンド ${m2.round} の3投目まで巻き戻しました`);
+        }
+      }
+
+      function finishMode2Game(isAllCleared) {
+        clearTimers();
+        const m2 = state.m2;
+        if (!m2) return;
+
+        const mpr = Number(calcMode2LiveMPR().toFixed(2));
+        const rating = m2.totalDarts > 0 ? calcCricketRatingFromMPR(mpr) : 1.00;
+        const switchPct = m2.switchOpportunities > 0
+          ? Number(((m2.switchFirstHits / m2.switchOpportunities) * 100).toFixed(1))
+          : null;
+        const roundsCompleted = m2.roundHistory.length + (m2.currentDarts.length > 0 ? 1 : 0);
+
+        const orderLabels = { normal: 'ノーマル', reverse: 'リバース', random: 'ランダム' };
+        const subLabel = `${m2.targetMarks}マーク・${orderLabels[m2.order] || 'ノーマル'}`;
+
+        const session = normalizeSession({
+          id: `m2_${Date.now()}`,
+          dateKey: toLocalDateKey(new Date()),
+          timestamp: new Date().toISOString(),
+          mode: 'mode2',
+          subLabel,
+          rating,
+          totalDarts: m2.totalDarts,
+          throws: m2.allThrows.map(t => ({
+            code: t.code,
+            label: t.label,
+            ring: t.ring,
+            number: t.number,
+            multiplier: t.multiplier,
+            intendedTarget: t.intendedTarget,
+            x: t.x,
+            y: t.y
+          })),
+          stats: {
+            targetMarks: m2.targetMarks,
+            order: m2.order,
+            mpr,
+            totalMarks: m2.totalMarks,
+            rounds: roundsCompleted,
+            switchPct,
+            switchDetail: `${m2.switchFirstHits}/${m2.switchOpportunities}`,
+            isAllCleared,
+            targets: m2.targets.map(t => ({ ...t }))
+          }
+        });
+
+        if (session && m2.totalDarts > 0) {
+          state.sessions.push(session);
+          saveSessionsToStorage(state.sessions);
+        }
+        state.lastSessionCr = session;
+        renderResultCricket(session);
+        navigateTo('mode2Result');
+      }
+
+      function renderCricketMarkSVG(marksCount) {
+        const m = Math.max(0, Math.min(3, marksCount));
+        if (m === 0) {
+          return `<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="none" stroke="#CBD5E1" stroke-width="4" stroke-dasharray="4 4"/></svg>`;
+        }
+        if (m === 1) {
+          return `<svg width="64" height="64" viewBox="0 0 64 64"><line x1="16" y1="48" x2="48" y2="16" stroke="#2563EB" stroke-width="7" stroke-linecap="round"/></svg>`;
+        }
+        if (m === 2) {
+          return `<svg width="64" height="64" viewBox="0 0 64 64">
+            <line x1="16" y1="48" x2="48" y2="16" stroke="#2563EB" stroke-width="7" stroke-linecap="round"/>
+            <line x1="16" y1="16" x2="48" y2="48" stroke="#2563EB" stroke-width="7" stroke-linecap="round"/>
+          </svg>`;
+        }
+        return `<svg width="64" height="64" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="24" fill="none" stroke="#2563EB" stroke-width="5.5"/>
+          <line x1="18" y1="46" x2="46" y2="18" stroke="#2563EB" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="18" y1="18" x2="46" y2="46" stroke="#2563EB" stroke-width="6.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      function renderMode2Play() {
+        const m2 = state.m2;
+        if (!m2) return;
+
+        document.getElementById('m2PlayRound').textContent = m2.round;
+        document.getElementById('m2PlayDarts').textContent = m2.totalDarts;
+        document.getElementById('m2PlayGoalBadge').textContent = `${m2.targetMarks} MARKS`;
+
+        const mpr = calcMode2LiveMPR();
+        document.getElementById('m2PlayMpr').textContent = mpr.toFixed(2);
+        if (m2.totalDarts > 0) {
+          const liveCrRt = calcCricketRatingFromMPR(mpr);
+          document.getElementById('m2PlayRt').textContent = liveCrRt.toFixed(2);
+          document.getElementById('m2PlayFlight').innerHTML = renderFlightBadgeHTML(liveCrRt);
+        } else {
+          document.getElementById('m2PlayRt').textContent = '-';
+          document.getElementById('m2PlayFlight').innerHTML = '';
+        }
+
+        const stripHtml = m2.targets.map((t, idx) => {
+          const cls = t.cleared ? 'cr-chip done' : (idx === m2.activeIndex ? 'cr-chip current' : 'cr-chip');
+          return `<span class="${cls}">${t.target} <small>(${t.marks}/${m2.targetMarks})</small></span>`;
+        }).join('');
+        document.getElementById('m2TargetStrip').innerHTML = stripHtml;
+
+        const activeObj = m2.targets[Math.min(m2.activeIndex, m2.targets.length - 1)];
+        document.getElementById('m2StageMega').textContent = activeObj.target;
+
+        const slotCount = m2.targetMarks / 3;
+        const boxesHtml = [];
+        for (let s = 0; s < slotCount; s++) {
+          const slotMarks = Math.max(0, Math.min(3, activeObj.marks - s * 3));
+          boxesHtml.push(`<div class="cr-mark-box ${slotMarks === 3 ? 'closed' : ''}">${renderCricketMarkSVG(slotMarks)}</div>`);
+        }
+        document.getElementById('m2MarkSlotsHost').innerHTML = boxesHtml.join('');
+
+        const pct = Math.min(100, (activeObj.marks / m2.targetMarks) * 100);
+        document.getElementById('m2ProgFill').style.width = `${pct}%`;
+        document.getElementById('m2StageSub').textContent = `${activeObj.marks} / ${m2.targetMarks} MARKS`;
+
+        renderDartsTray('m2DartsTray', m2.currentDarts, d => d.marksAdded > 0, 'hit-cr');
+        document.getElementById('btnM2Undo').disabled = (m2.currentDarts.length === 0 && m2.roundHistory.length === 0);
+      }
+
+      function renderResultCricket(session) {
+        if (!session) return;
+        const s = session.stats;
+        const reqMarks = s.targetMarks || 3;
+        document.getElementById('resCrBadge').textContent = `MODE 02 • ${session.subLabel}`;
+        document.getElementById('resCrTitle').textContent = s.isAllCleared ? 'クリケット練習 クリアリザルト' : 'クリケット練習 リザルト';
+        document.getElementById('resCrRt').textContent = session.rating.toFixed(2);
+        document.getElementById('resCrFlight').innerHTML = renderFlightBadgeHTML(session.rating);
+        document.getElementById('resCrMarksSub').textContent = `計 ${s.totalMarks} マーク（${reqMarks}マーク制）`;
+        document.getElementById('resCrMpr').textContent = s.mpr.toFixed(2);
+        document.getElementById('resCrDartsRounds').textContent = `${session.totalDarts}投 / ${s.rounds}R`;
+        document.getElementById('resCrSwitchPct').textContent = s.switchPct !== null ? `${s.switchPct.toFixed(1)}%` : '-';
+        document.getElementById('resCrSwitchSub').textContent = `切替直後命中 ${s.switchDetail}`;
+        document.getElementById('resCrSub').textContent = `ターゲット7種 × ${reqMarks}マーク（計 ${7 * reqMarks} マーク達成）`;
+
+        const tbody = document.getElementById('resCrTableBody');
+        tbody.innerHTML = (s.targets || []).map(t => `
+          <tr>
+            <td>${t.target}</td>
+            <td>${t.marks} / ${reqMarks}</td>
+            <td>${t.dartsThrown} 投</td>
+            <td>${t.roundsPlayed} R</td>
+          </tr>
+        `).join('');
+
+        renderGroupingSVG('resCrGroupingHost', session.throws, '#2563EB');
+      }
+
+      /* ======================================================================
+         11. SHARED PLAY UI HELPERS
+         ====================================================================== */
+      function renderDartsTray(containerId, darts, isHitFn, hitClass) {
+        const container = document.getElementById(containerId);
+        const labels = ['1ST DART', '2ND DART', '3RD DART'];
+        const html = [0, 1, 2].map(idx => {
+          const d = darts[idx];
+          if (d) {
+            const cls = isHitFn(d) ? `dart-slot filled ${hitClass}` : 'dart-slot filled';
+            return `<div class="${cls}"><span class="dart-slot-idx">${labels[idx]}</span><span class="dart-slot-val">${d.label}</span></div>`;
+          }
+          const isCurrent = idx === darts.length;
+          return `<div class="dart-slot ${isCurrent ? 'active' : ''}"><span class="dart-slot-idx">${labels[idx]}</span><span class="dart-slot-val">-</span></div>`;
+        }).join('');
+        container.innerHTML = html;
+      }
+
+      function startExtractionLock(seconds, modePrefix) {
+        if (!seconds || seconds <= 0) return;
+        const durationMs = seconds * 1000;
+        state.lockDurationMs = durationMs;
+        state.lockedUntil = Date.now() + durationMs;
+
+        const banner = document.getElementById(`${modePrefix}LockBanner`);
+        const textEl = document.getElementById(`${modePrefix}LockText`);
+        const barEl = document.getElementById(`${modePrefix}LockBar`);
+        banner.classList.remove('hidden');
+
+        state.lockTimerId = setInterval(() => {
+          const rem = state.lockedUntil - Date.now();
+          if (rem <= 0) {
+            hideLockBanner(modePrefix);
+            clearInterval(state.lockTimerId);
+            state.lockTimerId = null;
+            state.lockedUntil = 0;
+          } else {
+            textEl.textContent = `ダーツを抜いてください（あと ${(rem / 1000).toFixed(1)}秒）`;
+            barEl.style.width = `${Math.max(0, (rem / durationMs) * 100)}%`;
+          }
+        }, 80);
+      }
+
+      function hideLockBanner(modePrefix) {
+        const banner = document.getElementById(`${modePrefix}LockBanner`);
+        if (banner) banner.classList.add('hidden');
+      }
+
+      function isInputLocked() {
+        return Date.now() < state.lockedUntil;
+      }
+
+      function dispatchThrowCode(rawCode) {
+        const dart = parseSegmentCode(rawCode);
+
+        // If BLE Config Wizard is open, register signal to current step
+        const bleModal = document.getElementById('modalBleConfig');
+        if (!bleModal.classList.contains('hidden') && state.ble.activeTab === 'wizard') {
+          return;
+        }
+
+        if (isInputLocked()) {
+          showToast('抜去インターバルロック中です（「今すぐ解除」で解除できます）');
+          return;
+        }
+
+        if (state.view === 'mode1Play') handleMode1Dart(dart);
+        else if (state.view === 'mode2Play') handleMode2Dart(dart);
+      }
+
+      /* ======================================================================
+         12. SVG GROUPING VISUALIZATION
+         ====================================================================== */
+      function renderGroupingSVG(hostId, throwsArr, dotColor) {
+        const host = document.getElementById(hostId);
+        if (!host) return;
+
+        const radialLines = [];
+        for (let i = 0; i < 20; i++) {
+          const deg = -99 + i * 18;
+          const rad = (deg * Math.PI) / 180;
+          const x1 = 100 + Math.cos(rad) * 12;
+          const y1 = 100 + Math.sin(rad) * 12;
+          const x2 = 100 + Math.cos(rad) * 82;
+          const y2 = 100 + Math.sin(rad) * 82;
+          radialLines.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#CBD5E1" stroke-width="0.6"/>`);
+        }
+
+        const numberLabels = BOARD_CLOCKWISE.map((num, idx) => {
+          const deg = -90 + idx * 18;
+          const rad = (deg * Math.PI) / 180;
+          const x = 100 + Math.cos(rad) * 91;
+          const y = 100 + Math.sin(rad) * 91;
+          return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="6.5" font-weight="800" fill="#64748B">${num}</text>`;
+        }).join('');
+
+        const dots = (throwsArr || []).map(t => {
+          const cx = Number.isFinite(Number(t.x)) ? Number(t.x) : 100;
+          const cy = Number.isFinite(Number(t.y)) ? Number(t.y) : 100;
+          return `<circle cx="${cx}" cy="${cy}" r="2.7" fill="${dotColor}" fill-opacity="0.72" stroke="#FFFFFF" stroke-width="0.6"/>`;
+        }).join('');
+
+        host.innerHTML = `
+          <svg width="290" height="290" viewBox="0 0 200 200" style="max-width:100%; height:auto;">
+            <circle cx="100" cy="100" r="97" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+            <circle cx="100" cy="100" r="82" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+            <circle cx="100" cy="100" r="75" fill="none" stroke="#CBD5E1" stroke-width="0.8"/>
+            <circle cx="100" cy="100" r="53" fill="none" stroke="#CBD5E1" stroke-width="0.8"/>
+            <circle cx="100" cy="100" r="45" fill="none" stroke="#CBD5E1" stroke-width="0.8"/>
+            ${radialLines.join('')}
+            <circle cx="100" cy="100" r="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="0.9"/>
+            <circle cx="100" cy="100" r="4.5" fill="#FEE2E2" stroke="#EF4444" stroke-width="0.9"/>
+            ${numberLabels}
+            ${dots}
+          </svg>
+        `;
+      }
+
+      /* ======================================================================
+         13. MODE 3: CALENDAR & DAY DETAIL VIEW
+         ====================================================================== */
+      function computeDailyRatings(dateKey) {
+        const daySessions = state.sessions.filter(s => s.dateKey === dateKey);
+        const m1 = daySessions.filter(s => s.mode === 'mode1');
+        const m2 = daySessions.filter(s => s.mode === 'mode2');
+
+        const avg01 = m1.length > 0 ? m1.reduce((acc, s) => acc + s.rating, 0) / m1.length : null;
+        const avgCr = m2.length > 0 ? m2.reduce((acc, s) => acc + s.rating, 0) / m2.length : null;
+
+        let overall = null;
+        if (avg01 !== null && avgCr !== null) overall = (avg01 + avgCr) / 2;
+        else if (avg01 !== null) overall = avg01;
+        else if (avgCr !== null) overall = avgCr;
+
+        return { overall, avg01, avgCr, count: daySessions.length };
+      }
+
+      function renderCalendar() {
+        const y = state.calYear;
+        const m = state.calMonth;
+        document.getElementById('calMonthTitle').textContent = `${y}年${m + 1}月`;
+
+        document.querySelectorAll('#viewMode3Calendar .metric-tab-btn').forEach(btn => {
+          const metric = btn.getAttribute('data-cal-metric');
+          btn.className = 'metric-tab-btn';
+          if (metric === state.calMetric) {
+            if (metric === 'mode1') btn.classList.add('active-red');
+            else if (metric === 'mode2') btn.classList.add('active-blue');
+            else btn.classList.add('active');
+          }
+        });
+
+        const firstDay = new Date(y, m, 1);
+        const startWeekday = firstDay.getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const todayKey = toLocalDateKey(new Date());
+
+        const cells = [];
+        for (let i = 0; i < startWeekday; i++) {
+          const prevDate = new Date(y, m, 1 - (startWeekday - i));
+          cells.push(`<div class="cal-cell other-month"><span class="cal-day-num">${prevDate.getDate()}</span><span></span></div>`);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dk = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const info = computeDailyRatings(dk);
+          let displayVal = null;
+          let colorCls = '';
+
+          if (state.calMetric === 'overall') displayVal = info.overall;
+          else if (state.calMetric === 'mode1') {
+            displayVal = info.avg01;
+            colorCls = 'mode1-color';
+          } else if (state.calMetric === 'mode2') {
+            displayVal = info.avgCr;
+            colorCls = 'mode2-color';
+          }
+
+          const hasData = info.count > 0;
+          const isToday = dk === todayKey;
+          const valHtml = displayVal !== null
+            ? `<span class="cal-rt-val ${colorCls}">${displayVal.toFixed(2)}</span>`
+            : `<span class="cal-rt-val" style="visibility:hidden;">-</span>`;
+
+          cells.push(`
+            <div class="cal-cell ${hasData ? 'has-data' : ''}" ${hasData ? `data-date-key="${dk}"` : ''}>
+              <span class="cal-day-num ${isToday ? 'today' : ''}">${d}</span>
+              ${valHtml}
+            </div>
+          `);
+        }
+
+        const totalCells = cells.length;
+        const remainder = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+        for (let i = 1; i <= remainder; i++) {
+          cells.push(`<div class="cal-cell other-month"><span class="cal-day-num">${i}</span><span></span></div>`);
+        }
+
+        document.getElementById('calGridHost').innerHTML = cells.join('');
+      }
+
+      function openDayDetail(dateKey) {
+        state.detailDateKey = dateKey;
+        state.detailSelectedSessionId = null;
+        navigateTo('mode3Detail');
+      }
+
+      function renderDayDetail() {
+        const dk = state.detailDateKey;
+        if (!dk) return;
+
+        document.getElementById('detailDateBadge').textContent = dk;
+        const daySessions = state.sessions.filter(s => s.dateKey === dk);
+        const daily = computeDailyRatings(dk);
+        const totalDarts = daySessions.reduce((acc, s) => acc + s.totalDarts, 0);
+
+        document.getElementById('detailOverallRt').textContent = daily.count > 0 ? daily.overall.toFixed(2) : '-';
+        document.getElementById('detailOverallFlight').innerHTML = daily.count > 0 ? renderFlightBadgeHTML(daily.overall) : '';
+        document.getElementById('detail01Rt').textContent = daily.avg01 !== null ? daily.avg01.toFixed(2) : '-';
+        document.getElementById('detail01Flight').innerHTML = daily.avg01 !== null ? renderFlightBadgeHTML(daily.avg01) : '';
+        document.getElementById('detailCrRt').textContent = daily.avgCr !== null ? daily.avgCr.toFixed(2) : '-';
+        document.getElementById('detailCrFlight').innerHTML = daily.avgCr !== null ? renderFlightBadgeHTML(daily.avgCr) : '';
+        document.getElementById('detailDartsSets').textContent = `${totalDarts}投 / ${daySessions.length}セット`;
+
+        const aggBtn = document.getElementById('btnSelectDayAggregate');
+        aggBtn.classList.toggle('selected', state.detailSelectedSessionId === null);
+        document.getElementById('detailAggregateSub').textContent = `全 ${daySessions.length} セット（合計 ${totalDarts} 投）を合算`;
+
+        const listEl = document.getElementById('detailSessionList');
+        listEl.innerHTML = daySessions.map((sess, idx) => {
+          const isSel = state.detailSelectedSessionId === sess.id;
+          const timeStr = new Date(sess.timestamp).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+          const modeTag = sess.mode === 'mode1'
+            ? `<span style="color:var(--red); font-weight:900;">[01]</span>`
+            : `<span style="color:var(--blue); font-weight:900;">[CR]</span>`;
+          const subMetric = sess.mode === 'mode1'
+            ? `ブル率 ${sess.stats.bullPct}% / ${sess.stats.rounds}R`
+            : `MPR ${sess.stats.mpr.toFixed(2)} / ${sess.totalDarts}投`;
+          return `
+            <button type="button" class="session-item ${isSel ? 'selected' : ''}" data-select-sess="${sess.id}">
+              <div>
+                <div style="font-weight:800; font-size:0.9rem;">#${idx + 1} ${modeTag} ${sess.subLabel} <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">(${timeStr})</span></div>
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;" class="tabular">${subMetric}</div>
+              </div>
+              <div style="text-align:right;" class="tabular">
+                <div style="font-size:0.68rem; font-weight:800; color:var(--text-muted);">RT</div>
+                <div style="display:inline-flex; align-items:center; gap:6px;">
+                  <span style="font-size:1.15rem; font-weight:900;">${sess.rating.toFixed(2)}</span>
+                  ${renderFlightBadgeHTML(sess.rating)}
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        const statsHost = document.getElementById('detailStatsContent');
+        let throwsToPlot = [];
+        let dotColor = '#0F172A';
+
+        if (state.detailSelectedSessionId === null) {
+          daySessions.forEach(s => {
+            throwsToPlot = throwsToPlot.concat(s.throws || []);
+          });
+          const m1Sessions = daySessions.filter(s => s.mode === 'mode1');
+          const m2Sessions = daySessions.filter(s => s.mode === 'mode2');
+
+          const totalM1Darts = m1Sessions.reduce((a, s) => a + s.totalDarts, 0);
+          const totalM1Bulls = m1Sessions.reduce((a, s) => a + (s.stats.bullsScored || 0), 0);
+          const aggBullPct = totalM1Darts > 0 ? ((totalM1Bulls / totalM1Darts) * 100).toFixed(1) + '%' : '-';
+
+          const aggMpr = m2Sessions.length > 0
+            ? (m2Sessions.reduce((a, s) => a + (s.stats.mpr || 0), 0) / m2Sessions.length).toFixed(2)
+            : '-';
+
+          statsHost.innerHTML = `
+            <div style="font-weight:900; font-size:1rem; margin-bottom:12px;">📊 1日合算サマリー</div>
+            <div class="kpi-grid-4 tabular">
+              <div class="kpi-box dark">
+                <div class="kpi-k">総合 RT</div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                  <span class="kpi-v" style="margin-top:0;">${daily.count > 0 ? daily.overall.toFixed(2) : '-'}</span>
+                  ${daily.count > 0 ? renderFlightBadgeHTML(daily.overall) : ''}
+                </div>
+              </div>
+              <div class="kpi-box red">
+                <div class="kpi-k">01 平均ブル率</div>
+                <div class="kpi-v">${aggBullPct}</div>
+              </div>
+              <div class="kpi-box blue">
+                <div class="kpi-k">CR 平均MPR</div>
+                <div class="kpi-v">${aggMpr}</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-k">1日総投数</div>
+                <div class="kpi-v">${totalDarts}投</div>
+              </div>
+            </div>
+          `;
+        } else {
+          const sess = daySessions.find(s => s.id === state.detailSelectedSessionId) || daySessions[0];
+          if (sess) {
+            throwsToPlot = sess.throws || [];
+            if (sess.mode === 'mode1') {
+              dotColor = '#DC2626';
+              const st = sess.stats;
+              statsHost.innerHTML = `
+                <div style="font-weight:900; font-size:1rem; color:var(--red); margin-bottom:12px;">01練習 • ${sess.subLabel}</div>
+                <div class="kpi-grid-4 tabular">
+                  <div class="kpi-box dark">
+                    <div class="kpi-k">01 RT</div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                      <span class="kpi-v" style="margin-top:0;">${sess.rating.toFixed(2)}</span>
+                      ${renderFlightBadgeHTML(sess.rating)}
+                    </div>
+                  </div>
+                  <div class="kpi-box red">
+                    <div class="kpi-k">ブル率</div>
+                    <div class="kpi-v">${st.bullPct.toFixed(1)}%</div>
+                  </div>
+                  <div class="kpi-box">
+                    <div class="kpi-k">1投目ブル率</div>
+                    <div class="kpi-v">${st.firstPct.toFixed(1)}%</div>
+                  </div>
+                  <div class="kpi-box">
+                    <div class="kpi-k">3投目クラッチ</div>
+                    <div class="kpi-v">${st.clutchPct !== null ? st.clutchPct.toFixed(1) + '%' : '-'}</div>
+                  </div>
+                </div>
+              `;
+            } else {
+              dotColor = '#2563EB';
+              const st = sess.stats;
+              const reqM = st.targetMarks || 3;
+              const chips = (st.targets || []).map(t => {
+                return `<span style="padding:4px 8px; border-radius:6px; background:var(--bg-subtle); border:1px solid var(--border-light); font-size:0.78rem; font-weight:800;">${t.target}: ${t.dartsThrown}投</span>`;
+              }).join('');
+              statsHost.innerHTML = `
+                <div style="font-weight:900; font-size:1rem; color:var(--blue); margin-bottom:12px;">クリケット練習 • ${sess.subLabel}</div>
+                <div class="kpi-grid-4 tabular">
+                  <div class="kpi-box dark">
+                    <div class="kpi-k">CRICKET RT</div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                      <span class="kpi-v" style="margin-top:0;">${sess.rating.toFixed(2)}</span>
+                      ${renderFlightBadgeHTML(sess.rating)}
+                    </div>
+                  </div>
+                  <div class="kpi-box blue">
+                    <div class="kpi-k">平均 MPR</div>
+                    <div class="kpi-v">${st.mpr.toFixed(2)}</div>
+                  </div>
+                  <div class="kpi-box">
+                    <div class="kpi-k">総投数 / R数</div>
+                    <div class="kpi-v">${sess.totalDarts}投 / ${st.rounds}R</div>
+                  </div>
+                  <div class="kpi-box">
+                    <div class="kpi-k">切替直後1投目</div>
+                    <div class="kpi-v">${st.switchPct !== null ? st.switchPct.toFixed(1) + '%' : '-'}</div>
+                  </div>
+                </div>
+                <div style="margin-top:12px;">
+                  <div style="font-size:0.75rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;">ナンバー別投数（${reqM}マーク制）</div>
+                  <div class="tabular" style="display:flex; flex-wrap:wrap; gap:6px;">${chips}</div>
+                </div>
+              `;
+            }
+          }
+        }
+
+        renderGroupingSVG('detailGroupingHost', throwsToPlot, dotColor);
+      }
+
+      function addSampleHistory() {
+        const y = state.calYear;
+        const m = state.calMonth;
+        const sampleDays = [3, 8, 15, 22, 27];
+
+        sampleDays.forEach((day, idx) => {
+          const dk = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const samplePpr = Number((62.0 + idx * 5.2).toFixed(1));
+          const baseRt = calc01RatingFromPPR(samplePpr);
+
+          const sampleThrows = Array.from({ length: 18 }, (_, i) => {
+            const code = i % 3 === 0 ? 'IN-BULL' : (i % 3 === 1 ? 'OUT-BULL' : 'IS20');
+            const d = parseSegmentCode(code);
+            const pt = getCoordsForDart(d);
+            return {
+              code: d.code,
+              label: d.label,
+              ring: d.ring,
+              number: d.number,
+              multiplier: d.multiplier,
+              intendedTarget: 'BULL',
+              x: pt.x,
+              y: pt.y
+            };
+          });
+
+          const s1 = normalizeSession({
+            id: `sample_m1_${dk}_${Date.now()}_${idx}`,
+            dateKey: dk,
+            timestamp: new Date(y, m, day, 20, 15).toISOString(),
+            mode: 'mode1',
+            subLabel: 'スタンダード30',
+            rating: baseRt,
+            totalDarts: 54,
+            throws: sampleThrows,
+            stats: {
+              variant: 'standard30',
+              ppr: samplePpr,
+              bullsScored: 30,
+              inBullCount: 8,
+              bullPct: 55.6,
+              firstPct: 61.1,
+              clutchPct: 50.0,
+              clutchDetail: '3/6',
+              zeroBullPct: 11.1,
+              maxStreak: 6,
+              rounds: 18,
+              isCleared: true
+            }
+          });
+
+          const reqMarks = idx % 2 === 0 ? 3 : 6;
+          const mult = reqMarks / 3;
+          const sampleMpr = Number((2.20 + idx * 0.22).toFixed(2));
+          const crRt = calcCricketRatingFromMPR(sampleMpr);
+          const s2 = normalizeSession({
+            id: `sample_m2_${dk}_${Date.now()}_${idx}`,
+            dateKey: dk,
+            timestamp: new Date(y, m, day, 20, 45).toISOString(),
+            mode: 'mode2',
+            subLabel: `${reqMarks}マーク・ノーマル`,
+            rating: crRt,
+            totalDarts: 24 * mult,
+            throws: sampleThrows,
+            stats: {
+              targetMarks: reqMarks,
+              order: 'normal',
+              mpr: sampleMpr,
+              totalMarks: 21 * mult,
+              rounds: 8 * mult,
+              switchPct: 66.7,
+              switchDetail: '4/6',
+              isAllCleared: true,
+              targets: CRICKET_NUMBERS.map(t => ({
+                target: t,
+                marks: reqMarks,
+                dartsThrown: (t === 'BULL' ? 4 : 3) * mult,
+                roundsPlayed: mult,
+                cleared: true
+              }))
+            }
+          });
+
+          if (s1) state.sessions.push(s1);
+          if (s2) state.sessions.push(s2);
+        });
+
+        saveSessionsToStorage(state.sessions);
+        renderCalendar();
+        showToast('サンプル履歴データを5日分追加しました');
+      }
+
+      /* ======================================================================
+         14. WEB BLUETOOTH (DARTSLIVE HOME) + WIZARD & INDIVIDUAL MAPPING
+         ====================================================================== */
+      function buildWizardSteps(course) {
+        const steps = [
+          { code: 'OUT-BULL', label: 'OUT-BULL（アウターブル）', num: 25, ring: 'OUT-BULL' },
+          { code: 'IN-BULL', label: 'IN-BULL（インナーブル）', num: 25, ring: 'IN-BULL' }
+        ];
+
+        let nums = [];
+        if (course === 'essential') {
+          nums = [20, 19, 18, 17, 16, 15];
+        } else if (course === 'clockwise') {
+          nums = [...BOARD_CLOCKWISE];
+        } else {
+          nums = Array.from({ length: 20 }, (_, i) => 20 - i);
+        }
+
+        nums.forEach(n => {
+          steps.push({ code: `IS${n}`, label: `${n} シングル（内側・インナー）`, num: n, ring: 'IS' });
+          steps.push({ code: `OS${n}`, label: `${n} シングル（外側・アウター）`, num: n, ring: 'OS' });
+          steps.push({ code: `D${n}`, label: `${n} ダブル（外枠）`, num: n, ring: 'D' });
+          steps.push({ code: `T${n}`, label: `${n} トリプル（内枠）`, num: n, ring: 'T' });
+        });
+
+        return steps;
+      }
+
+      function renderMiniGuideBoardSVG(step) {
+        const isBull = step.num === 25;
+        const idx = BOARD_CLOCKWISE.indexOf(step.num);
+        const startDeg = -99 + (idx >= 0 ? idx : 0) * 18;
+        const endDeg = startDeg + 18;
+
+        function sectorPath(rIn, rOut) {
+          const a1 = (startDeg * Math.PI) / 180;
+          const a2 = (endDeg * Math.PI) / 180;
+          const x1 = 70 + Math.cos(a1) * rIn;
+          const y1 = 70 + Math.sin(a1) * rIn;
+          const x2 = 70 + Math.cos(a1) * rOut;
+          const y2 = 70 + Math.sin(a1) * rOut;
+          const x3 = 70 + Math.cos(a2) * rOut;
+          const y3 = 70 + Math.sin(a2) * rOut;
+          const x4 = 70 + Math.cos(a2) * rIn;
+          const y4 = 70 + Math.sin(a2) * rIn;
+          return `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)} A ${rOut} ${rOut} 0 0 1 ${x3.toFixed(1)} ${y3.toFixed(1)} L ${x4.toFixed(1)} ${y4.toFixed(1)} A ${rIn} ${rIn} 0 0 0 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`;
+        }
+
+        let highlightEl = '';
+        if (step.ring === 'IN-BULL') {
+          highlightEl = `<circle cx="70" cy="70" r="5" fill="#DC2626" class="guide-blink"/>`;
+        } else if (step.ring === 'OUT-BULL') {
+          highlightEl = `<circle cx="70" cy="70" r="10.5" fill="none" stroke="#DC2626" stroke-width="5" class="guide-blink"/>`;
+        } else if (!isBull) {
+          let rIn = 13, rOut = 34;
+          if (step.ring === 'T') { rIn = 34; rOut = 41; }
+          else if (step.ring === 'OS') { rIn = 41; rOut = 56; }
+          else if (step.ring === 'D') { rIn = 56; rOut = 63; }
+          highlightEl = `<path d="${sectorPath(rIn, rOut)}" fill="#2563EB" class="guide-blink"/>`;
+        }
+
+        return `
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle cx="70" cy="70" r="65" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+            <circle cx="70" cy="70" r="63" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+            <circle cx="70" cy="70" r="56" fill="none" stroke="#CBD5E1" stroke-width="0.8"/>
+            <circle cx="70" cy="70" r="41" fill="none" stroke="#CBD5E1" stroke-width="0.8"/>
+            <circle cx="70" cy="70" r="34" fill="none" stroke="#CBD5E1" stroke-width="0.8"/>
+            <circle cx="70" cy="70" r="12" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="0.8"/>
+            <circle cx="70" cy="70" r="4.5" fill="#FEE2E2" stroke="#EF4444" stroke-width="0.8"/>
+            ${highlightEl}
+          </svg>
+        `;
+      }
+
+      function renderBleModalUI() {
+        const isWiz = state.ble.activeTab === 'wizard';
+        document.getElementById('tabBtnWizard').classList.toggle('active', isWiz);
+        document.getElementById('tabBtnSingle').classList.toggle('active', !isWiz);
+        document.getElementById('bleTabWizard').classList.toggle('hidden', !isWiz);
+        document.getElementById('bleTabSingle').classList.toggle('hidden', isWiz);
+
+        // Wizard UI
+        document.querySelectorAll('#wizardCourseRow .seg-btn').forEach(btn => {
+          btn.classList.toggle('selected-blue', btn.getAttribute('data-wiz-course') === state.ble.wizardCourse);
+        });
+
+        const steps = buildWizardSteps(state.ble.wizardCourse);
+        const idx = Math.min(state.ble.wizardStepIndex, steps.length - 1);
+        const step = steps[idx];
+
+        document.getElementById('wizStepCounter').textContent = `STEP ${idx + 1} / ${steps.length}`;
+        document.getElementById('wizProgFill').style.width = `${((idx + 1) / steps.length) * 100}%`;
+        document.getElementById('wizTargetLabel').textContent = step.label;
+        document.getElementById('wizTargetSub').textContent = `割り当てコード: ${step.code}`;
+        document.getElementById('wizMiniBoardHost').innerHTML = renderMiniGuideBoardSVG(step);
+        document.getElementById('btnWizPrev').disabled = idx === 0;
+
+        // Individual Tab UI
+        document.getElementById('bleLastHexDisplay').textContent = state.ble.lastHex || '-- -- --';
+        document.getElementById('bleLastDecodedDisplay').textContent = state.ble.lastDecoded
+          ? `判定: ${state.ble.lastDecoded}`
+          : '判定: 未受信';
+
+        const entries = Object.entries(state.ble.customMap);
+        document.getElementById('bleCustomCount').textContent = entries.length;
+        const listHost = document.getElementById('bleMappingListHost');
+        if (entries.length === 0) {
+          listHost.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); padding:10px; text-align:center;">カスタム登録された信号はありません（標準デコードで動作中）</div>`;
+        } else {
+          listHost.innerHTML = entries.map(([hex, code]) => `
+            <div class="mapping-row">
+              <span>${hex} → <strong style="color:var(--blue);">${code}</strong></span>
+              <button type="button" class="btn-pill active-red" style="padding:3px 9px; font-size:0.74rem;" data-del-hex="${hex}">削除</button>
+            </div>
+          `).join('');
+        }
+      }
+
+      function handleWizardIncomingHex(hexStr) {
+        const nowTs = Date.now();
+        // 600ms chattering & duplicate guard
+        if (nowTs - state.ble.wizardLastRegisteredAt < 600) return;
+
+        const steps = buildWizardSteps(state.ble.wizardCourse);
+        const idx = state.ble.wizardStepIndex;
+        if (idx >= steps.length) return;
+
+        const step = steps[idx];
+        state.ble.customMap[hexStr] = step.code;
+        saveBleMapToStorage(state.ble.customMap);
+
+        state.ble.wizardLastRegisteredAt = nowTs;
+        state.ble.wizardLastHex = hexStr;
+        sound.playWizardStep();
+        document.getElementById('wizLastHexBadge').textContent = `登録済: ${hexStr} → ${step.code}`;
+
+        if (idx + 1 < steps.length) {
+          state.ble.wizardStepIndex = idx + 1;
+          renderBleModalUI();
+        } else {
+          showToast(`連続セットアップ完了！（全 ${steps.length} ヶ所を保存しました）`);
+          renderBleModalUI();
+        }
+      }
+
+      function decodeBlePacket(bytes) {
+        const hexStr = Array.from(bytes).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+        state.ble.lastHex = hexStr;
+
+        // 1. Check Custom User Map first
+        if (state.ble.customMap[hexStr]) {
+          const mapped = state.ble.customMap[hexStr];
+          state.ble.lastDecoded = `${mapped}（カスタム登録）`;
+          return mapped;
+        }
+
+        // 2. Standard DARTSLIVE Home heuristic packet decoder
+        // Typical 3-byte notification: [header, number/code, ring/multiplier]
+        if (bytes.length >= 3) {
+          const b1 = bytes[1];
+          const b2 = bytes[2];
+
+          if (b1 === 0x19 || b1 === 0x32 || b1 === 0x50) {
+            const bullCode = (b2 === 0x02 || b1 === 0x32) ? 'IN-BULL' : 'OUT-BULL';
+            state.ble.lastDecoded = `${bullCode}（標準判定）`;
+            return bullCode;
+          }
+          if (b1 >= 1 && b1 <= 20) {
+            let prefix = 'OS';
+            if (b2 === 0x02) prefix = 'D';
+            else if (b2 === 0x03) prefix = 'T';
+            else if (b2 === 0x04) prefix = 'IS';
+            const seg = `${prefix}${b1}`;
+            state.ble.lastDecoded = `${seg}（標準判定）`;
+            return seg;
+          }
+        }
+
+        state.ble.lastDecoded = '未割り当て信号（BLE設定で登録可能）';
+        return null;
+      }
+
+      async function connectDartsliveHome() {
+        if (!navigator.bluetooth) {
+          showToast('このブラウザはWeb Bluetooth非対応です（Chrome / Edge / Bluefyをご利用ください）');
+          return;
+        }
+
+        try {
+          const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: [
+              '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+              '0000ffe0-0000-1000-8000-00805f9b34fb',
+              '0000fff0-0000-1000-8000-00805f9b34fb'
+            ]
+          });
+
+          device.addEventListener('gattserverdisconnected', () => {
+            state.ble.connected = false;
+            updateBleHeaderUI();
+            showToast('DARTSLIVE Homeとの接続が切断されました');
+          });
+
+          const server = await device.gatt.connect();
+          const services = await server.getPrimaryServices();
+
+          let subscribedCount = 0;
+          for (const svc of services) {
+            const chars = await svc.getCharacteristics();
+            for (const ch of chars) {
+              if (ch.properties.notify) {
+                await ch.startNotifications();
+                ch.addEventListener('characteristicvaluechanged', ev => {
+                  const dv = ev.target.value;
+                  const bytes = new Uint8Array(dv.buffer);
+                  const hexStr = Array.from(bytes).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+                  const decoded = decodeBlePacket(bytes);
+
+                  const modalOpen = !document.getElementById('modalBleConfig').classList.contains('hidden');
+                  if (modalOpen) {
+                    if (state.ble.activeTab === 'wizard') {
+                      handleWizardIncomingHex(hexStr);
+                    } else {
+                      renderBleModalUI();
+                    }
+                    return;
+                  }
+
+                  if (decoded) {
+                    dispatchThrowCode(decoded);
+                  } else {
+                    showToast(`未登録信号受信: ${hexStr}（BLE設定で割り当て可能）`);
+                  }
+                });
+                subscribedCount += 1;
+              }
+            }
+          }
+
+          state.ble.device = device;
+          state.ble.connected = true;
+          updateBleHeaderUI();
+          showToast(`${device.name || 'DARTSLIVE Home'} に接続しました（通知ch: ${subscribedCount}）`);
+        } catch (err) {
+          if (err && err.name !== 'NotFoundError') {
+            console.error('BLE Connect error:', err);
+            showToast('Bluetooth接続に失敗しました。ボードの電源と他アプリの終了を確認してください');
+          }
+        }
+      }
+
+      function updateBleHeaderUI() {
+        const btn = document.getElementById('btnBleConnect');
+        const dot = document.getElementById('bleDot');
+        const txt = document.getElementById('bleStatusText');
+        if (state.ble.connected) {
+          btn.classList.add('connected');
+          dot.classList.add('online');
+          txt.textContent = '接続済み';
+        } else {
+          btn.classList.remove('connected');
+          dot.classList.remove('online');
+          txt.textContent = 'ボード接続';
+        }
+      }
+
+      /* ======================================================================
+         15. INITIALIZE SELECT OPTIONS & VIRTUAL BOARD
+         ====================================================================== */
+      function initStaticControls() {
+        // Populate BLE Single Assignment Select (IS / OS / D / T / BULL)
+        const sel = document.getElementById('bleMapTargetSelect');
+        const opts = [
+          `<option value="OUT-BULL">OUT-BULL</option>`,
+          `<option value="IN-BULL">IN-BULL</option>`
+        ];
+        for (let n = 20; n >= 1; n--) {
+          opts.push(`<option value="IS${n}">IS${n}（${n} インナーシングル）</option>`);
+          opts.push(`<option value="OS${n}">OS${n}（${n} アウターシングル）</option>`);
+          opts.push(`<option value="D${n}">D${n}（${n} ダブル）</option>`);
+          opts.push(`<option value="T${n}">T${n}（${n} トリプル）</option>`);
+        }
+        sel.innerHTML = opts.join('');
+
+        // Populate Virtual Board Rows
+        const vbHost = document.getElementById('vboardNumberRows');
+        const rowsHtml = [];
+        for (let n = 20; n >= 1; n--) {
+          rowsHtml.push(`
+            <div style="display:grid; grid-template-columns:46px 1fr 1fr 1fr 1fr; gap:6px; align-items:center;">
+              <strong class="tabular" style="text-align:center;">${n}</strong>
+              <button type="button" class="vb-btn" data-vb-code="IS${n}">IS${n}</button>
+              <button type="button" class="vb-btn" data-vb-code="OS${n}">OS${n}</button>
+              <button type="button" class="vb-btn" data-vb-code="D${n}">D${n}</button>
+              <button type="button" class="vb-btn" data-vb-code="T${n}">T${n}</button>
+            </div>
+          `);
+        }
+        vbHost.innerHTML = rowsHtml.join('');
+      }
+
+      /* ======================================================================
+         16. EVENT LISTENERS
+         ====================================================================== */
+      function bindEvents() {
+        // Header & Navigation
+        document.getElementById('btnHomeBrand').addEventListener('click', () => navigateTo('menu'));
+        document.getElementById('cardOpenMode1').addEventListener('click', () => navigateTo('mode1Setup'));
+        document.getElementById('cardOpenMode2').addEventListener('click', () => navigateTo('mode2Setup'));
+        document.getElementById('cardOpenMode3').addEventListener('click', () => navigateTo('mode3'));
+
+        document.querySelectorAll('[data-nav]').forEach(el => {
+          el.addEventListener('click', () => navigateTo(el.getAttribute('data-nav')));
+        });
+
+        document.getElementById('btnToggleMute').addEventListener('click', () => {
+          sound.muted = !sound.muted;
+          document.getElementById('muteIcon').textContent = sound.muted ? '🔇 消音中' : '🔊 効果音 ON';
+        });
+
+        document.getElementById('btnBleConnect').addEventListener('click', connectDartsliveHome);
+
+        // Mode 1 Setup
+        document.querySelectorAll('#m1PresetGrid .choice-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.m1Config.preset = btn.getAttribute('data-m1-preset');
+            document.querySelectorAll('#m1PresetGrid .choice-card').forEach(b => b.classList.remove('selected-red'));
+            btn.classList.add('selected-red');
+          });
+        });
+
+        document.querySelectorAll('#m1ShieldRow .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.m1Config.shield = btn.getAttribute('data-m1-shield') === 'on';
+            document.querySelectorAll('#m1ShieldRow .seg-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+          });
+        });
+
+        document.querySelectorAll('#m1IntervalRow .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.m1Config.intervalSec = Number(btn.getAttribute('data-m1-interval'));
+            document.querySelectorAll('#m1IntervalRow .seg-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+          });
+        });
+
+        document.getElementById('btnStartMode1').addEventListener('click', startMode1Game);
+
+        // Mode 1 Play Actions
+        document.getElementById('btnM1Out').addEventListener('click', () => dispatchThrowCode('OUT'));
+        document.getElementById('btnM1Undo').addEventListener('click', undoMode1Dart);
+        document.getElementById('btnM1Vboard').addEventListener('click', () => document.getElementById('modalVirtualBoard').classList.remove('hidden'));
+        document.getElementById('btnM1Quit').addEventListener('click', () => navigateTo('menu'));
+        document.getElementById('btnM1SkipLock').addEventListener('click', () => {
+          clearTimers();
+          hideLockBanner('m1');
+        });
+        document.getElementById('btnRetryMode1').addEventListener('click', startMode1Game);
+
+        // Mode 2 Setup
+        document.querySelectorAll('#m2MarksGrid .choice-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.m2Config.targetMarks = Number(btn.getAttribute('data-m2-marks'));
+            document.querySelectorAll('#m2MarksGrid .choice-card').forEach(b => b.classList.remove('selected-blue'));
+            btn.classList.add('selected-blue');
+          });
+        });
+
+        document.querySelectorAll('#m2OrderRow .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.m2Config.order = btn.getAttribute('data-m2-order');
+            document.querySelectorAll('#m2OrderRow .seg-btn').forEach(b => b.classList.remove('selected-blue'));
+            btn.classList.add('selected-blue');
+          });
+        });
+
+        document.querySelectorAll('#m2PenaltyRow .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.m2Config.penalty = btn.getAttribute('data-m2-penalty') === 'on';
+            document.querySelectorAll('#m2PenaltyRow .seg-btn').forEach(b => b.classList.remove('selected-blue'));
+            btn.classList.add('selected-blue');
+          });
+        });
+
+        document.querySelectorAll('#m2IntervalRow .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.m2Config.intervalSec = Number(btn.getAttribute('data-m2-interval'));
+            document.querySelectorAll('#m2IntervalRow .seg-btn').forEach(b => b.classList.remove('selected-blue'));
+            btn.classList.add('selected-blue');
+          });
+        });
+
+        document.getElementById('btnStartMode2').addEventListener('click', startMode2Game);
+
+        // Mode 2 Play Actions
+        document.getElementById('btnM2Out').addEventListener('click', () => dispatchThrowCode('OUT'));
+        document.getElementById('btnM2Undo').addEventListener('click', undoMode2Dart);
+        document.getElementById('btnM2Vboard').addEventListener('click', () => document.getElementById('modalVirtualBoard').classList.remove('hidden'));
+        document.getElementById('btnM2Quit').addEventListener('click', () => navigateTo('menu'));
+        document.getElementById('btnM2SkipLock').addEventListener('click', () => {
+          clearTimers();
+          hideLockBanner('m2');
+        });
+        document.getElementById('btnRetryMode2').addEventListener('click', startMode2Game);
+
+        // Mode 3 Calendar & Detail
+        document.getElementById('btnCalPrevMonth').addEventListener('click', () => {
+          state.calMonth -= 1;
+          if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+          renderCalendar();
+        });
+        document.getElementById('btnCalNextMonth').addEventListener('click', () => {
+          state.calMonth += 1;
+          if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+          renderCalendar();
+        });
+
+        document.querySelectorAll('#viewMode3Calendar .metric-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.calMetric = btn.getAttribute('data-cal-metric');
+            renderCalendar();
+          });
+        });
+
+        document.getElementById('calGridHost').addEventListener('click', ev => {
+          const cell = ev.target.closest('[data-date-key]');
+          if (cell) openDayDetail(cell.getAttribute('data-date-key'));
+        });
+
+        document.getElementById('btnSelectDayAggregate').addEventListener('click', () => {
+          state.detailSelectedSessionId = null;
+          renderDayDetail();
+        });
+
+        document.getElementById('detailSessionList').addEventListener('click', ev => {
+          const item = ev.target.closest('[data-select-sess]');
+          if (item) {
+            state.detailSelectedSessionId = item.getAttribute('data-select-sess');
+            renderDayDetail();
+          }
+        });
+
+        document.getElementById('btnAddSampleData').addEventListener('click', addSampleHistory);
+        document.getElementById('btnClearHistory').addEventListener('click', () => {
+          state.sessions = [];
+          saveSessionsToStorage([]);
+          renderCalendar();
+          showToast('練習履歴をすべて消去しました');
+        });
+
+        // BLE Config Modal
+        document.getElementById('btnOpenBleConfig').addEventListener('click', () => {
+          document.getElementById('modalBleConfig').classList.remove('hidden');
+          renderBleModalUI();
+        });
+        document.getElementById('btnCloseBleModal').addEventListener('click', () => {
+          document.getElementById('modalBleConfig').classList.add('hidden');
+        });
+
+        document.getElementById('tabBtnWizard').addEventListener('click', () => {
+          state.ble.activeTab = 'wizard';
+          renderBleModalUI();
+        });
+        document.getElementById('tabBtnSingle').addEventListener('click', () => {
+          state.ble.activeTab = 'single';
+          renderBleModalUI();
+        });
+
+        document.querySelectorAll('#wizardCourseRow .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.ble.wizardCourse = btn.getAttribute('data-wiz-course');
+            state.ble.wizardStepIndex = 0;
+            renderBleModalUI();
+          });
+        });
+
+        document.getElementById('btnWizPrev').addEventListener('click', () => {
+          if (state.ble.wizardStepIndex > 0) {
+            state.ble.wizardStepIndex -= 1;
+            renderBleModalUI();
+          }
+        });
+
+        document.getElementById('btnWizRestart').addEventListener('click', () => {
+          state.ble.wizardStepIndex = 0;
+          document.getElementById('wizLastHexBadge').textContent = '受信待機中...';
+          renderBleModalUI();
+        });
+
+        document.getElementById('btnBleBindHex').addEventListener('click', () => {
+          const manual = document.getElementById('bleManualHexInput').value.trim().toUpperCase();
+          const targetHex = manual || state.ble.lastHex;
+          if (!targetHex) {
+            showToast('割り当てるHEXデータがありません');
+            return;
+          }
+          const code = document.getElementById('bleMapTargetSelect').value;
+          state.ble.customMap[targetHex] = code;
+          saveBleMapToStorage(state.ble.customMap);
+          document.getElementById('bleManualHexInput').value = '';
+          renderBleModalUI();
+          showToast(`${targetHex} を ${code} に割り当てました`);
+        });
+
+        document.getElementById('bleMappingListHost').addEventListener('click', ev => {
+          const delBtn = ev.target.closest('[data-del-hex]');
+          if (delBtn) {
+            const hex = delBtn.getAttribute('data-del-hex');
+            delete state.ble.customMap[hex];
+            saveBleMapToStorage(state.ble.customMap);
+            renderBleModalUI();
+            showToast(`${hex} の割り当てを削除しました`);
+          }
+        });
+
+        document.getElementById('btnResetBleMap').addEventListener('click', () => {
+          state.ble.customMap = {};
+          saveBleMapToStorage({});
+          renderBleModalUI();
+          showToast('BLEカスタム信号マッピングを初期化しました');
+        });
+
+        // Virtual Board Modal
+        document.getElementById('btnCloseVboard').addEventListener('click', () => {
+          document.getElementById('modalVirtualBoard').classList.add('hidden');
+        });
+
+        document.getElementById('modalVirtualBoard').addEventListener('click', ev => {
+          const vb = ev.target.closest('[data-vb-code]');
+          if (vb) {
+            dispatchThrowCode(vb.getAttribute('data-vb-code'));
+          }
+        });
+
+        // Keyboard Shortcuts (Space = OUT, Backspace = Undo, Enter = Retry)
+        window.addEventListener('keydown', ev => {
+          if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT')) return;
+
+          if (ev.code === 'Space' && (state.view === 'mode1Play' || state.view === 'mode2Play')) {
+            ev.preventDefault();
+            dispatchThrowCode('OUT');
+          } else if (ev.code === 'Backspace') {
+            if (state.view === 'mode1Play') {
+              ev.preventDefault();
+              undoMode1Dart();
+            } else if (state.view === 'mode2Play') {
+              ev.preventDefault();
+              undoMode2Dart();
+            }
+          } else if (ev.code === 'Enter') {
+            if (state.view === 'mode1Result') {
+              ev.preventDefault();
+              startMode1Game();
+            } else if (state.view === 'mode2Result') {
+              ev.preventDefault();
+              startMode2Game();
+            }
+          }
+        });
+      }
+
+      /* ======================================================================
+         17. BOOTSTRAP ON WINDOW LOAD
+         ====================================================================== */
+      window.onload = function () {
+        initStaticControls();
+        bindEvents();
+        renderMenuStats();
+      };
+    })();
+  </script>
+</body>
+</html>
