@@ -975,7 +975,7 @@
       const STORAGE_KEYS = {
         USER: 'dp_user_v3',
         SESSIONS: 'dp_sessions_v3',
-        CUSTOM_BLE: 'dp_custom_ble_v3',
+        CUSTOM_BLE: 'dp_custom_ble_v4',
         CUSTOM_GAS_URL: 'dp_custom_gas_url_v3'
       };
 
@@ -1110,8 +1110,8 @@
         };
         const toHex2 = (val) => val.toString(16).toUpperCase().padStart(2, '0');
         for (let n = 1; n <= 20; n++) {
-          map[`A1 03 ${toHex2(0x00 + n)} 00 00`] = `OS${n}`;
-          map[`A1 03 ${toHex2(0x14 + n)} 00 00`] = `IS${n}`;
+          map[`A1 03 ${toHex2(0x00 + n)} 00 00`] = `IS${n}`;
+          map[`A1 03 ${toHex2(0x14 + n)} 00 00`] = `OS${n}`;
           map[`A1 03 ${toHex2(0x28 + n)} 00 00`] = `D${n}`;
           map[`A1 03 ${toHex2(0x3C + n)} 00 00`] = `T${n}`;
         }
