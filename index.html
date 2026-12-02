@@ -26,7 +26,6 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
     }
 
     body {
@@ -48,6 +47,7 @@
       box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
     }
 
+    /* Header */
     header.top-bar {
       background-color: var(--bg-topbar);
       border-bottom: 2px solid #9ca3af;
@@ -73,7 +73,9 @@
       cursor: pointer;
     }
 
-    .account-box:hover { background: #f3f4f6; }
+    .account-box:hover {
+      background: #f3f4f6;
+    }
 
     .flight-badge {
       background: #111827;
@@ -83,7 +85,12 @@
       font-weight: 900;
     }
 
-    .top-right-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
     .ble-pill {
       display: inline-flex;
@@ -96,8 +103,17 @@
       font-weight: 800;
     }
 
-    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #9ca3af; }
-    .status-dot.connected { background: var(--accent-green); box-shadow: 0 0 8px rgba(22, 163, 74, 0.7); }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+
+    .status-dot.connected {
+      background: var(--accent-green);
+      box-shadow: 0 0 8px rgba(22, 163, 74, 0.7);
+    }
 
     .icon-btn {
       width: 40px;
@@ -113,6 +129,10 @@
       color: var(--text-main);
     }
 
+    .icon-btn:hover {
+      background: #f9fafb;
+    }
+
     button {
       cursor: pointer;
       border: 2px solid var(--border-dark);
@@ -123,11 +143,30 @@
       font-size: 0.86rem;
     }
 
-    button:hover:not(:disabled) { background: #f3f4f6; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.btn-primary { background: #111827; color: #ffffff; border-color: #111827; }
-    button.btn-primary:hover:not(:disabled) { background: #374151; }
-    button.btn-danger { background: #fff5f5; color: var(--accent-red); border-color: var(--accent-red); }
+    button:hover:not(:disabled) {
+      background: #f3f4f6;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background: #374151;
+    }
+
+    button.btn-danger {
+      background: #fff5f5;
+      color: var(--accent-red);
+      border-color: var(--accent-red);
+    }
 
     main {
       flex: 1;
@@ -136,6 +175,10 @@
       flex-direction: column;
       justify-content: center;
       gap: 20px;
+    }
+
+    .hidden {
+      display: none !important;
     }
 
     /* Auth */
@@ -152,15 +195,53 @@
       gap: 16px;
     }
 
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .auth-tab.active { background: #111827; color: #ffffff; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 800; }
-    .form-group input, .form-group select { padding: 9px 12px; border: 2px solid var(--border-dark); font-size: 0.94rem; font-weight: 700; }
-    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .preview-rating-box { background: #f3f4f6; border: 2px solid #9ca3af; padding: 12px; font-size: 0.88rem; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .auth-tab.active {
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 9px 12px;
+      border: 2px solid var(--border-dark);
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .preview-rating-box {
+      background: #f3f4f6;
+      border: 2px solid #9ca3af;
+      padding: 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
     /* Online Waiting Lobby */
-    .waiting-card {
+    .waiting-card,
+    .option-modal-card {
       max-width: 680px;
       width: 100%;
       margin: 0 auto;
@@ -171,6 +252,9 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
+    }
+
+    .waiting-card {
       text-align: center;
     }
 
@@ -205,7 +289,7 @@
     }
 
     .countdown-banner {
-      font-size: 2.4rem;
+      font-size: 2.2rem;
       font-weight: 900;
       color: #dc2626;
       min-height: 48px;
@@ -245,7 +329,9 @@
       overflow: hidden;
     }
 
-    .featured-card:hover { transform: translateY(-4px); }
+    .featured-card:hover {
+      transform: translateY(-4px);
+    }
 
     .featured-visual {
       height: 190px;
@@ -258,8 +344,20 @@
       text-align: center;
     }
 
-    .featured-visual .big-num { font-size: 2.9rem; font-weight: 900; text-shadow: 0 3px 12px rgba(0, 0, 0, 0.6); }
-    .featured-visual .sub-tag { font-size: 0.76rem; font-weight: 800; background: rgba(0, 0, 0, 0.5); padding: 3px 10px; border-radius: 3px; margin-top: 6px; }
+    .featured-visual .big-num {
+      font-size: 2.9rem;
+      font-weight: 900;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .featured-visual .sub-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 3px 10px;
+      border-radius: 3px;
+      margin-top: 6px;
+    }
 
     .theme-dark { background: radial-gradient(circle at 50% 45%, #374151 0%, #090d16 75%); }
     .theme-dartboard {
@@ -278,7 +376,16 @@
     .theme-indigo { background: radial-gradient(circle at 50% 40%, #1d4ed8 0%, #172554 80%); }
     .theme-amber { background: radial-gradient(circle at 50% 40%, #b45309 0%, #451a03 80%); }
 
-    .featured-footer { background: #ffffff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #e5e7eb; }
+    .featured-footer {
+      background: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid #e5e7eb;
+    }
+
     .featured-label { font-weight: 900; font-size: 0.92rem; }
     .featured-best { font-size: 0.74rem; font-weight: 800; color: var(--text-sub); white-space: nowrap; }
 
@@ -318,7 +425,8 @@
     .c-gray   { --tile-color: #4b5563; }
     .c-amber  { --tile-color: #ca8a04; }
 
-    .sub-panel, .sim-panel {
+    .sub-panel,
+    .sim-panel {
       background: #ffffff;
       border: 2px solid var(--border-dark);
       box-shadow: var(--shadow-tile);
@@ -328,18 +436,48 @@
       margin: 0 auto;
     }
 
-    .all-modes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 12px; }
-    .mode-mini-card { border: 2px solid #374151; padding: 14px; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .all-modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
 
-    .option-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
-    .opt-pill { padding: 5px 10px; font-size: 0.8rem; border: 2px solid #6b7280; background: #f3f4f6; font-weight: 800; }
-    .opt-pill.active { background: #111827; color: #ffffff; border-color: #111827; }
+    .mode-mini-card {
+      border: 2px solid #374151;
+      padding: 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-    .hidden { display: none !important; }
+    .option-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 6px;
+    }
 
-    /* In-Game Stage UI */
+    .opt-pill {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border: 2px solid #6b7280;
+      background: #f3f4f6;
+      font-weight: 800;
+    }
+
+    .opt-pill.active {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+
+    /* Standard 01 / Practice Stage UI */
     .stage-panel {
-      background: linear-gradient(180deg, #f3f4f6 0%, #e5e7eb 100%);
+      background: linear-gradient(180deg, #f9fafb 0%, #eef2f6 100%);
       border: 3px solid #9ca3af;
       box-shadow: var(--shadow-tile);
       max-width: 1160px;
@@ -359,21 +497,37 @@
       min-height: 330px;
     }
 
-    .stage-left { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-
-    .mode-header-tag {
-      background: #0891b2;
-      color: #ffffff;
-      padding: 10px 14px;
-      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+    .stage-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .mode-header-tag .mh-title { font-size: 1.05rem; font-weight: 900; letter-spacing: 0.03em; }
-    .mode-header-tag .mh-round { font-size: 0.82rem; font-weight: 800; opacity: 0.92; margin-top: 2px; }
+    .mode-header-tag {
+      background: #2563eb;
+      color: #ffffff;
+      padding: 10px 14px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .mode-header-tag .mh-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    .mode-header-tag .mh-round {
+      font-size: 0.82rem;
+      font-weight: 800;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
 
     .nice-out-banner {
-      background: linear-gradient(90deg, #4b5563 0%, #6b7280 100%);
-      color: #ffffff;
+      background: #ffffff;
+      color: #111827;
+      border: 2px solid #9ca3af;
       border-right: 5px solid #eab308;
       padding: 8px 12px;
       font-size: 0.85rem;
@@ -381,22 +535,33 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.14);
     }
 
     .player-hud-card {
       background: #ffffff;
+      border: 2px solid #cbd5e1;
       border-left: 6px solid #2563eb;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .player-hud-card.active-p { border-left-color: #0891b2; background: #f0f9ff; }
-    .dart-pins { display: flex; gap: 6px; font-size: 1.05rem; }
-    .dart-pin.used { opacity: 0.22; }
+    .player-hud-card.active-p {
+      border-color: #2563eb;
+      border-left-color: #2563eb;
+      background: #f8fafc;
+    }
+
+    .dart-pins {
+      display: flex;
+      gap: 6px;
+      font-size: 1.05rem;
+    }
+
+    .dart-pin.used {
+      opacity: 0.22;
+    }
 
     .throw-count-row {
       display: flex;
@@ -409,83 +574,427 @@
       padding-top: 6px;
     }
 
-    .throw-count-num { font-size: 1.25rem; color: #111827; }
-
-    .stage-center { display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: 6px 12px; }
-    .top-route-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; min-height: 46px; }
-
-    .route-chip {
-      background: #ffffff;
-      border: 2px solid #9ca3af;
-      padding: 6px 14px;
-      font-size: 1.15rem;
-      font-weight: 900;
+    .throw-count-num {
+      font-size: 1.25rem;
       color: #111827;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
     }
 
-    .route-chip.done-chip { background: #dcfce7; border-color: #16a34a; color: #166534; }
-    .center-hero-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; margin: auto 0; }
+    .stage-center {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      padding: 6px 12px;
+      background: #ffffff;
+      border: 2px solid #d1d5db;
+    }
+
+    .top-route-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-height: 44px;
+    }
+
+    .route-chip {
+      background: #f8fafc;
+      border: 2px solid #9ca3af;
+      padding: 6px 14px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #111827;
+    }
+
+    .center-hero-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: auto 0;
+    }
 
     .center-main-score {
       font-size: clamp(4.2rem, 11vw, 8.2rem);
       font-weight: 900;
       line-height: 0.98;
-      color: #374151;
+      color: #111827;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 3px 0 rgba(255,255,255,0.8);
     }
 
-    .center-sub-metrics { display: flex; gap: 18px; margin-top: 10px; font-size: 0.92rem; font-weight: 800; color: #374151; flex-wrap: wrap; justify-content: center; }
-    .center-mode-footer { font-size: 0.85rem; font-weight: 900; letter-spacing: 0.28em; color: #4b5563; margin-top: 8px; }
+    .center-sub-metrics {
+      display: flex;
+      gap: 18px;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #374151;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
 
-    .stage-right { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+    .center-mode-footer {
+      font-size: 0.85rem;
+      font-weight: 900;
+      letter-spacing: 0.28em;
+      color: #4b5563;
+      margin-top: 8px;
+    }
+
+    .stage-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
 
     .right-dart-pill {
-      background: #6b7280;
-      color: #ffffff;
+      background: #ffffff;
+      color: #374151;
+      border: 2px solid #9ca3af;
       padding: 11px 14px;
       font-size: 1.05rem;
       font-weight: 900;
       font-style: italic;
       text-align: center;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
       min-height: 46px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .right-dart-pill.hit { background: #374151; color: #ffffff; }
-    .right-dart-pill.bull { background: #b91c1c; color: #ffffff; }
+    .right-dart-pill.hit {
+      background: #1e293b;
+      border-color: #1e293b;
+      color: #ffffff;
+    }
 
-    .cr-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    .cr-cell { border: 2px solid #9ca3af; padding: 6px 4px; text-align: center; background: #ffffff; font-size: 0.85rem; }
+    .right-dart-pill.bull {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
 
-    .life-track { width: 100%; height: 18px; background: #d1d5db; border: 2px solid var(--border-dark); overflow: hidden; margin-top: 4px; }
-    .life-fill { height: 100%; background: var(--accent-green); transition: width 0.25s ease, background-color 0.25s ease; }
+    /* White-Base Cricket Layout (Reference 3f2ca9) */
+    .cr-top-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-    .behind-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
-    .cr-board-table, .rank-table { width: 100%; border-collapse: collapse; font-weight: 800; font-size: 0.88rem; background: #ffffff; }
-    .cr-board-table th, .cr-board-table td, .rank-table th, .rank-table td { border: 1px solid #9ca3af; padding: 7px; text-align: center; }
-    .cr-board-table th, .rank-table th { background: #e5e7eb; }
-    .cpu-log-box { border: 2px solid #374151; background: #ffffff; padding: 10px; max-height: 210px; overflow-y: auto; font-size: 0.82rem; display: flex; flex-direction: column; gap: 4px; }
+    .cr-layout-grid {
+      display: grid;
+      grid-template-columns: 165px 1fr 180px;
+      gap: 14px;
+      align-items: stretch;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      padding: 12px;
+    }
 
-    .game-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 10px; border-top: 2px solid #cbd5e1; }
-    .sim-mults { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
-    .mult-btn.active { background: #111827; color: #ffffff; }
-    .sim-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+    .cr-round-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
 
-    .toast { position: fixed; bottom: 20px; right: 20px; background: #111827; color: #ffffff; padding: 12px 18px; border: 2px solid #ffffff; font-weight: 800; font-size: 0.9rem; z-index: 200; }
+    .cr-round-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #374151;
+    }
+
+    .cr-round-row.active-r {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+
+    .cr-matrix-col {
+      display: flex;
+      flex-direction: column;
+      border: 2px solid #9ca3af;
+      background: #ffffff;
+    }
+
+    .cr-num-row {
+      display: grid;
+      grid-template-columns: 1fr 110px 1fr;
+      align-items: center;
+      border-bottom: 1px solid #d1d5db;
+      min-height: 44px;
+    }
+
+    .cr-num-row:last-child {
+      border-bottom: none;
+    }
+
+    .cr-mark-cell {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+      padding: 4px 8px;
+    }
+
+    .cr-mark-cell.p1 {
+      color: #dc2626;
+      border-right: 2px solid #dc2626;
+      background: #fef2f2;
+    }
+
+    .cr-mark-cell.p2 {
+      color: #2563eb;
+      border-left: 2px solid #2563eb;
+      background: #eff6ff;
+    }
+
+    .cr-center-num {
+      position: relative;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #111827;
+      padding: 4px;
+    }
+
+    .cr-close-bar {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      background: #e5e7eb;
+      color: #111827;
+      border: 1px solid #9ca3af;
+      padding: 1px 4px;
+      margin: 1px auto 0;
+      width: fit-content;
+    }
+
+    .cr-right-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cr-change-tile {
+      border: 2px solid #374151;
+      background: #ffffff;
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .cr-change-tile:hover {
+      background: #f3f4f6;
+    }
+
+    .cr-bottom-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .cr-player-score-card {
+      background: #ffffff;
+      border: 2px solid #9ca3af;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cr-player-score-card.p1-bar {
+      border-top: 5px solid #dc2626;
+    }
+
+    .cr-player-score-card.p2-bar {
+      border-top: 5px solid #2563eb;
+    }
+
+    .cr-big-pts {
+      font-size: 2.3rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cr-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cr-cell {
+      border: 2px solid #9ca3af;
+      padding: 6px 4px;
+      text-align: center;
+      background: #ffffff;
+      font-size: 0.85rem;
+    }
+
+    .life-track {
+      width: 100%;
+      height: 18px;
+      background: #d1d5db;
+      border: 2px solid var(--border-dark);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .life-fill {
+      height: 100%;
+      background: var(--accent-green);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-weight: 800;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+
+    .rank-table th,
+    .rank-table td {
+      border: 1px solid #9ca3af;
+      padding: 7px;
+      text-align: center;
+    }
+
+    .rank-table th {
+      background: #e5e7eb;
+    }
+
+    .cpu-log-box {
+      border: 2px solid #9ca3af;
+      background: #ffffff;
+      padding: 10px;
+      max-height: 170px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .game-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 2px solid #cbd5e1;
+    }
+
+    .sim-mults {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .mult-btn.active {
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .sim-nums {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+      gap: 6px;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-box.primary-stat {
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 900;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-top: 6px;
+      color: var(--text-sub);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #ffffff;
+      padding: 12px 18px;
+      border: 2px solid #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      z-index: 200;
+    }
 
     @media (max-width: 960px) {
-      .stage-3col { grid-template-columns: 1fr; min-height: auto; }
-      .stage-right { flex-direction: row; }
-      .right-dart-pill { flex: 1; }
-      .featured-row { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
-      .bottom-tiles { grid-template-columns: repeat(3, 1fr); }
-      .behind-layout, .form-row-2, .vs-slots { grid-template-columns: 1fr; }
+      .stage-3col,
+      .cr-layout-grid,
+      .cr-bottom-bar {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .stage-right {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .right-dart-pill {
+        flex: 1;
+      }
+      .featured-row {
+        grid-template-columns: 1fr;
+        max-width: 420px;
+        margin: 0 auto;
+      }
+      .bottom-tiles {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .form-row-2,
+      .vs-slots {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -506,7 +1015,7 @@
       <button class="btn-primary" id="btnConnectBle">BLE 接続</button>
       <button id="btnBackToMenu" class="hidden" onclick="showMenu()">◀ メニュー</button>
       <button id="btnLogout" class="hidden" onclick="logoutUser()">ログアウト</button>
-      <button class="icon-btn" title="設定" onclick="toggleSubPanel('settings')">⚙</button>
+      <button class="icon-btn" title="設定・BLE割当" onclick="toggleSubPanel('settings')">⚙</button>
       <button class="icon-btn" title="全モード一覧" onclick="toggleSubPanel('allmodes')">☰</button>
     </div>
   </header>
@@ -583,6 +1092,19 @@
       </div>
     </section>
 
+    <!-- 0.8 PER-MODE OPTION SETUP (SHOWN AFTER CLICKING PLAY) -->
+    <section id="viewModeSetup" class="option-modal-card hidden">
+      <div>
+        <div style="font-size:0.78rem; font-weight:900; color:#0891b2;">MODE OPTION SETUP</div>
+        <h2 id="setupModeTitle" style="font-size:1.4rem; font-weight:900; margin-top:2px;">モード設定</h2>
+      </div>
+      <div id="setupModeBody" style="display:flex; flex-direction:column; gap:14px; font-size:0.9rem; font-weight:800;"></div>
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-top:8px; border-top:1px solid #e5e7eb;">
+        <button onclick="cancelModeSetup()">◀ 戻る</button>
+        <button class="btn-primary" id="btnConfirmStartMode" style="padding:10px 22px;">この設定で開始 ▶</button>
+      </div>
+    </section>
+
     <!-- 1. MENU VIEW -->
     <section id="viewMenu" class="hidden" style="display:flex; flex-direction:column; gap:24px;">
       <div class="hero-toolbar">
@@ -634,7 +1156,8 @@
     <!-- 2. ACTIVE GAME VIEW -->
     <section id="viewGame" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
       <div class="stage-panel">
-        <div class="stage-3col">
+        <!-- Standard 01 / Practice 3-Column Layout -->
+        <div id="standard3ColStage" class="stage-3col">
           <div class="stage-left">
             <div class="mode-header-tag">
               <div class="mh-title" id="gameTitle">インスタント01</div>
@@ -665,6 +1188,33 @@
           </div>
         </div>
 
+        <!-- White-Base Cricket Layout -->
+        <div id="cricketStageWrap" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="cr-top-strip">
+            <div class="mode-header-tag">
+              <div class="mh-title" id="crModeTitle">CRICKET</div>
+              <div class="mh-round" id="crRoundLabel">1 / 5 ROUND</div>
+            </div>
+            <div id="crStatusBanner" class="route-chip" style="font-size:0.9rem;">全陣地クローズ＆リードで早期勝利</div>
+          </div>
+
+          <div class="cr-layout-grid">
+            <div class="cr-round-col" id="crRoundHistoryList"></div>
+            <div class="cr-matrix-col" id="crCenterMatrix"></div>
+            <div class="cr-right-col">
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <div class="right-dart-pill" id="crDartPill0">-</div>
+                <div class="right-dart-pill" id="crDartPill1">-</div>
+                <div class="right-dart-pill" id="crDartPill2">-</div>
+              </div>
+              <div class="cr-change-tile" onclick="manualNextRound()">↻ CHANGE</div>
+            </div>
+          </div>
+
+          <div id="crBottomScoresWrap" class="cr-bottom-bar"></div>
+          <div id="behindLogWrap" class="cpu-log-box hidden"></div>
+        </div>
+
         <div id="crBreakdownContainer" class="cr-grid hidden"></div>
 
         <div id="lifeBarContainer" class="hidden">
@@ -675,16 +1225,6 @@
           <div class="life-track">
             <div id="lifeFill" class="life-fill" style="width:50%;"></div>
           </div>
-        </div>
-
-        <div id="behindContainer" class="behind-layout hidden">
-          <div>
-            <table class="cr-board-table">
-              <thead><tr><th>YOU (0 pts)</th><th>TARGET</th><th>CPU (80 pts)</th></tr></thead>
-              <tbody id="behindBoardBody"></tbody>
-            </table>
-          </div>
-          <div class="cpu-log-box" id="cpuLogBox"></div>
         </div>
 
         <div class="game-actions">
@@ -741,7 +1281,6 @@
   // ==========================================
   // 0. FIXED GAS WEB APP URL
   // ==========================================
-  // デプロイしたGoogle Apps Script Webアプリの /exec URL をここに固定設定します
   const FIXED_GAS_URL = 'https://script.google.com/macros/s/REPLACE_WITH_YOUR_GAS_WEBAPP_URL/exec';
 
   function getGasUrl() {
@@ -783,21 +1322,58 @@
   }
 
   // ==========================================
-  // 2. AUTH, STORAGE & GAS SYNC
+  // 2. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v7_fixed_gas_lobby';
+  const STORAGE_KEY = 'darts_dojo_v10_full_complete';
   let authMode = 'login';
   let currentUser = null;
 
+  const DEFAULT_BLE_HEX_MAP = {
+    0x01: 'S20', 0x02: 'S20', 0x03: 'D20', 0x04: 'T20',
+    0x05: 'S1',  0x06: 'S1',  0x07: 'D1',  0x08: 'T1',
+    0x09: 'S18', 0x0a: 'S18', 0x0b: 'D18', 0x0c: 'T18',
+    0x0d: 'S4',  0x0e: 'S4',  0x0f: 'D4',  0x10: 'T4',
+    0x11: 'S13', 0x12: 'S13', 0x13: 'D13', 0x14: 'T13',
+    0x15: 'S6',  0x16: 'S6',  0x17: 'D6',  0x18: 'T6',
+    0x19: 'S10', 0x1a: 'S10', 0x1b: 'D10', 0x1c: 'T10',
+    0x1d: 'S15', 0x1e: 'S15', 0x1f: 'D15', 0x20: 'T15',
+    0x21: 'S2',  0x22: 'S2',  0x23: 'D2',  0x24: 'T2',
+    0x25: 'S17', 0x26: 'S17', 0x27: 'D17', 0x28: 'T17',
+    0x29: 'S3',  0x2a: 'S3',  0x2b: 'D3',  0x2c: 'T3',
+    0x2d: 'S19', 0x2e: 'S19', 0x2f: 'D19', 0x30: 'T19',
+    0x31: 'S7',  0x32: 'S7',  0x33: 'D7',  0x34: 'T7',
+    0x35: 'S16', 0x36: 'S16', 0x37: 'D16', 0x38: 'T16',
+    0x39: 'S8',  0x3a: 'S8',  0x3b: 'D8',  0x3c: 'T8',
+    0x3d: 'S11', 0x3e: 'S11', 0x3f: 'D11', 0x40: 'T11',
+    0x41: 'S14', 0x42: 'S14', 0x43: 'D14', 0x44: 'T14',
+    0x45: 'S9',  0x46: 'S9',  0x47: 'D9',  0x48: 'T9',
+    0x49: 'S12', 0x4a: 'S12', 0x4b: 'D12', 0x4c: 'T12',
+    0x4d: 'S5',  0x4e: 'S5',  0x4f: 'D5',  0x50: 'T5',
+    0x51: 'S-BULL', 0x52: 'D-BULL', 0x54: 'CHANGE'
+  };
+
   function loadStore() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { users: [], sessionUserId: null, recordsByUser: {} };
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+        users: [],
+        sessionUserId: null,
+        recordsByUser: {},
+        activeBleMap: { ...DEFAULT_BLE_HEX_MAP },
+        localPresets: []
+      };
     } catch {
-      return { users: [], sessionUserId: null, recordsByUser: {} };
+      return { users: [], sessionUserId: null, recordsByUser: {}, activeBleMap: { ...DEFAULT_BLE_HEX_MAP }, localPresets: [] };
     }
   }
 
-  function saveStore(store) { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
+  function saveStore(store) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  }
+
+  function getActiveBleMap() {
+    const s = loadStore();
+    return s.activeBleMap && Object.keys(s.activeBleMap).length ? s.activeBleMap : { ...DEFAULT_BLE_HEX_MAP };
+  }
 
   async function hashPassword(pw) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
@@ -888,8 +1464,9 @@
   function enterMainApp(user) {
     currentUser = user;
     updateHeaderAccount();
-    document.getElementById('viewAuth').classList.add('hidden');
-    document.getElementById('viewWaiting').classList.add('hidden');
+    ['viewAuth', 'viewWaiting', 'viewModeSetup'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
     document.getElementById('viewMenu').classList.remove('hidden');
     document.getElementById('btnLogout').classList.remove('hidden');
     randomizeFeaturedCards();
@@ -903,12 +1480,9 @@
     saveStore(store);
     currentUser = null;
     updateHeaderAccount();
-    document.getElementById('viewGame').classList.add('hidden');
-    document.getElementById('viewResult').classList.add('hidden');
-    document.getElementById('viewWaiting').classList.add('hidden');
-    document.getElementById('viewMenu').classList.add('hidden');
-    document.getElementById('btnBackToMenu').classList.add('hidden');
-    document.getElementById('btnLogout').classList.add('hidden');
+    ['viewGame', 'viewResult', 'viewWaiting', 'viewModeSetup', 'viewMenu', 'btnBackToMenu', 'btnLogout'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
     document.getElementById('viewAuth').classList.remove('hidden');
   }
 
@@ -978,7 +1552,162 @@
   }
 
   // ==========================================
-  // 3. AUDIO & TOAST
+  // 3. BLE BATCH MAPPER & SHARED PRESETS
+  // ==========================================
+  const SEQUENCE_TARGETS = (() => {
+    const list = [];
+    for (let n = 20; n >= 1; n--) {
+      list.push(`S${n}`, `D${n}`, `T${n}`);
+    }
+    list.push('S-BULL', 'D-BULL', 'CHANGE');
+    return list;
+  })();
+
+  let bleMapperActive = false;
+  let bleSeqIndex = 0;
+  let draftBleMap = {};
+  let lastRawHexValue = null;
+
+  async function openBleMapper() {
+    bleMapperActive = true;
+    bleSeqIndex = 0;
+    draftBleMap = { ...getActiveBleMap() };
+
+    const panel = document.getElementById('subPanel');
+    const title = document.getElementById('subPanelTitle');
+    const body = document.getElementById('subPanelBody');
+    panel.classList.remove('hidden');
+    title.textContent = '📡 BLE セグメント一括割り当て ＆ プリセット共有';
+
+    await renderBleMapperBody(body);
+  }
+
+  async function renderBleMapperBody(bodyEl) {
+    const targetCode = SEQUENCE_TARGETS[bleSeqIndex] || '完了';
+    const store = loadStore();
+    let sharedPresets = [...(store.localPresets || [])];
+
+    const gasPresets = await callGasApi({ action: 'getBlePresets' });
+    if (gasPresets && gasPresets.ok && Array.isArray(gasPresets.presets)) {
+      sharedPresets = gasPresets.presets;
+    }
+
+    const mappedCount = Object.keys(draftBleMap).length;
+
+    bodyEl.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:14px; font-size:0.88rem; font-weight:800;">
+        <div style="background:#f8fafc; border:2px solid #374151; padding:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div style="font-size:0.78rem; color:#0891b2;">順次登録ステップ (${bleSeqIndex + 1} / ${SEQUENCE_TARGETS.length}) / 割当済 ${mappedCount}件</div>
+            <div style="font-size:1.8rem; font-weight:900; margin-top:2px;">次に登録: <span style="color:#dc2626;">${targetCode}</span></div>
+            <div style="font-size:0.78rem; color:var(--text-sub); margin-top:2px;">ボードに矢を刺すと自動登録して次へ進みます（手動確定・スキップ可）</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span id="mapperLastHex" style="font-family:monospace; background:#111827; color:#fff; padding:6px 10px;">受信HEX: ${lastRawHexValue !== null ? '0x' + lastRawHexValue.toString(16).padStart(2, '0') : '--'}</span>
+            <button class="btn-primary" onclick="confirmCurrentSeqHex()">このHEXを割当</button>
+            <button onclick="skipSeqTarget()">スキップ ➔</button>
+            <button onclick="prevSeqTarget()">◀ 戻る</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input id="inpPresetName" type="text" placeholder="プリセット名（例: 自宅DLH標準）" style="padding:7px 10px; border:2px solid #374151; font-weight:800; min-width:220px;" />
+          <button class="btn-primary" onclick="saveBlePresetShared()">スプレッドシートへ共有保存</button>
+          <button onclick="applyDraftMapNow()">現在の割当を即時適用</button>
+          <button class="btn-danger" onclick="resetBleMapDefault()">初期値に戻す</button>
+        </div>
+
+        <div>
+          <div style="margin-bottom:6px;">共有プリセット一覧（クリックで適用）:</div>
+          <div class="option-row">
+            ${sharedPresets.length ? sharedPresets.map((p, idx) => `
+              <button class="opt-pill" onclick="applyPresetByIndex(${idx})">${p.presetName} (by ${p.author})</button>
+            `).join('') : '<span style="color:var(--text-sub); font-size:0.82rem;">共有プリセットはまだありません</span>'}
+          </div>
+        </div>
+      </div>
+    `;
+    window._loadedBlePresets = sharedPresets;
+  }
+
+  function assignHexToTarget(hexVal, targetCode) {
+    for (const k of Object.keys(draftBleMap)) {
+      if (draftBleMap[k] === targetCode) delete draftBleMap[k];
+    }
+    draftBleMap[hexVal] = targetCode;
+  }
+
+  function confirmCurrentSeqHex() {
+    if (lastRawHexValue === null) { showToast('まだBLE信号を受信していません'); return; }
+    const targetCode = SEQUENCE_TARGETS[bleSeqIndex];
+    if (!targetCode) return;
+    assignHexToTarget(lastRawHexValue, targetCode);
+    showToast(`0x${lastRawHexValue.toString(16).padStart(2, '0')} ➔ ${targetCode} 登録`);
+    if (bleSeqIndex < SEQUENCE_TARGETS.length - 1) bleSeqIndex += 1;
+    renderBleMapperBody(document.getElementById('subPanelBody'));
+  }
+
+  function skipSeqTarget() {
+    if (bleSeqIndex < SEQUENCE_TARGETS.length - 1) bleSeqIndex += 1;
+    renderBleMapperBody(document.getElementById('subPanelBody'));
+  }
+
+  function prevSeqTarget() {
+    if (bleSeqIndex > 0) bleSeqIndex -= 1;
+    renderBleMapperBody(document.getElementById('subPanelBody'));
+  }
+
+  function applyDraftMapNow() {
+    const store = loadStore();
+    store.activeBleMap = { ...draftBleMap };
+    saveStore(store);
+    showToast('BLEセグメント割当を適用しました');
+  }
+
+  function resetBleMapDefault() {
+    draftBleMap = { ...DEFAULT_BLE_HEX_MAP };
+    const store = loadStore();
+    store.activeBleMap = { ...DEFAULT_BLE_HEX_MAP };
+    saveStore(store);
+    bleSeqIndex = 0;
+    showToast('初期マッピングに戻しました');
+    renderBleMapperBody(document.getElementById('subPanelBody'));
+  }
+
+  async function saveBlePresetShared() {
+    const name = (document.getElementById('inpPresetName').value || '').trim();
+    if (!name) { showToast('プリセット名を入力してください'); return; }
+    const author = currentUser ? currentUser.username : 'GUEST';
+    const store = loadStore();
+    store.activeBleMap = { ...draftBleMap };
+    const localIdx = (store.localPresets || []).findIndex(p => p.presetName === name);
+    const entry = { presetName: name, author, map: { ...draftBleMap }, updatedAt: new Date().toISOString() };
+    if (localIdx >= 0) store.localPresets[localIdx] = entry;
+    else store.localPresets.push(entry);
+    saveStore(store);
+
+    const gasRes = await callGasApi({ action: 'saveBlePreset', presetName: name, author, map: draftBleMap });
+    if (gasRes && gasRes.ok) {
+      showToast(`プリセット「${name}」をスプレッドシートに共有保存しました`);
+    } else {
+      showToast(`プリセット「${name}」を保存しました（GAS未接続時はローカル保存）`);
+    }
+    renderBleMapperBody(document.getElementById('subPanelBody'));
+  }
+
+  function applyPresetByIndex(idx) {
+    const p = (window._loadedBlePresets || [])[idx];
+    if (!p || !p.map) return;
+    draftBleMap = { ...p.map };
+    const store = loadStore();
+    store.activeBleMap = { ...draftBleMap };
+    saveStore(store);
+    showToast(`プリセット「${p.presetName}」を適用しました`);
+    renderBleMapperBody(document.getElementById('subPanelBody'));
+  }
+
+  // ==========================================
+  // 4. AUDIO & TOAST
   // ==========================================
   let soundEnabled = true;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1026,7 +1755,7 @@
   }
 
   // ==========================================
-  // 4. CATALOG & OPTIONS
+  // 5. CATALOG & PER-MODE OPTION SETUP
   // ==========================================
   const ALL_MODES = [
     { id: 'cu50', bigText: '50R CU', subTag: 'STAMINA DOJO', label: '1. カウントアップ道場 (50R)', desc: '50ラウンド（150投）の持久鍛錬。完走時のみ記録・ゴースト比較。', categories: ['practice'], theme: 'theme-dark' },
@@ -1035,7 +1764,7 @@
     { id: 'recovery2', bigText: '2 DARTS', subTag: 'RECOVERY 41-100', label: '4. 2ダーツ・リカバリー', desc: '1R 2投限定アレンジ（Lv.1〜3・ファットブル50点・推奨ルート表示）。', categories: ['01'], theme: 'theme-indigo' },
     { id: 'inbull15', bigText: 'IN-BULL', subTag: '15R / ENDLESS', label: '5. インブル・ハント', desc: '初期LIFE10。D-BULL+2 / S-BULL±0 / 外れ-2。15Rまたはエンドレス。', categories: ['challenge'], theme: 'theme-crimson' },
     { id: 'crSwitch', bigText: 'SWITCH', subTag: '3→9 MARKS / 10R', label: '6. クリケット・スイッチ', desc: '1Rごとに複合ターゲット移動（3〜9マーク）。全10R達成数を競う。', categories: ['cricket'], theme: 'theme-dartboard' },
-    { id: 'behindScn', bigText: 'BEHIND', subTag: '-80 PTS / 5R', label: '7. ビハインド・シナリオ', desc: 'CPUが20・19オープン＆80点リードから5R逆転。CPU強度選択可。', categories: ['cricket'], theme: 'theme-amber' },
+    { id: 'behindScn', bigText: 'BEHIND', subTag: '-80 PTS / 5R', label: '7. ビハインド・シナリオ', desc: 'CPUが20・19オープン＆80点リードから逆転。全クローズ＆リードで早期決着。', categories: ['cricket'], theme: 'theme-amber' },
     { id: 'streakChg', bigText: 'STREAK', subTag: 'SUDDEN DEATH', label: '8. ストリーク・チャレンジ', desc: '選択ノルマの連続達成＆シールド有無選択サドンデス。', categories: ['challenge'], theme: 'theme-grid' }
   ];
 
@@ -1046,7 +1775,8 @@
     streakQuota: '80',
     streakShield: true,
     instBo: 3,
-    instOut: 'MASTER'
+    instOut: 'MASTER',
+    instPlayType: 'solo'
   };
 
   function getModeBestText(id) {
@@ -1070,7 +1800,7 @@
     }
     const picked = pool.slice(0, 3);
     document.getElementById('featuredRow').innerHTML = picked.map(m => `
-      <div class="featured-card" onclick="handleModeSelect('${m.id}')">
+      <div class="featured-card" onclick="openModeOptionSetup('${m.id}')">
         <div class="featured-visual ${m.theme}">
           <div class="big-num">${m.bigText}</div>
           <div class="sub-tag">${m.subTag}</div>
@@ -1083,53 +1813,124 @@
     `).join('');
   }
 
-  function handleModeSelect(modeId) {
-    if (modeId === 'instant01') { openInstant01Lobby(); return; }
-    startMode(modeId);
+  function openModeOptionSetup(modeId) {
+    if (!currentUser) { showToast('先にログインしてください'); logoutUser(); return; }
+    const m = ALL_MODES.find(x => x.id === modeId);
+    if (!m) return;
+
+    document.getElementById('viewMenu').classList.add('hidden');
+    document.getElementById('viewModeSetup').classList.remove('hidden');
+    document.getElementById('setupModeTitle').textContent = `${m.label} — オプション設定`;
+
+    const body = document.getElementById('setupModeBody');
+    const confirmBtn = document.getElementById('btnConfirmStartMode');
+
+    if (modeId === 'instant01') {
+      body.innerHTML = `
+        <div>
+          <div>対戦形式:</div>
+          <div class="option-row">
+            <button class="opt-pill ${modeOptions.instPlayType === 'solo' ? 'active' : ''}" onclick="modeOptions.instPlayType='solo'; openModeOptionSetup('instant01')">ソロ最小投数</button>
+            <button class="opt-pill ${modeOptions.instPlayType === 'local2p' ? 'active' : ''}" onclick="modeOptions.instPlayType='local2p'; openModeOptionSetup('instant01')">ローカル2人対戦</button>
+            <button class="opt-pill ${modeOptions.instPlayType === 'online' ? 'active' : ''}" onclick="modeOptions.instPlayType='online'; openModeOptionSetup('instant01')">オンライン対戦</button>
+          </div>
+        </div>
+        <div>
+          <div>レグ数:</div>
+          <div class="option-row">
+            <button class="opt-pill ${modeOptions.instBo === 3 ? 'active' : ''}" onclick="modeOptions.instBo=3; openModeOptionSetup('instant01')">BO3 (2本先取)</button>
+            <button class="opt-pill ${modeOptions.instBo === 5 ? 'active' : ''}" onclick="modeOptions.instBo=5; openModeOptionSetup('instant01')">BO5 (3本先取)</button>
+            <button class="opt-pill ${modeOptions.instBo === 7 ? 'active' : ''}" onclick="modeOptions.instBo=7; openModeOptionSetup('instant01')">BO7 (4本先取)</button>
+          </div>
+        </div>
+        <div>
+          <div>アウトオプション:</div>
+          <div class="option-row">
+            <button class="opt-pill ${modeOptions.instOut === 'OPEN' ? 'active' : ''}" onclick="modeOptions.instOut='OPEN'; openModeOptionSetup('instant01')">OPEN OUT</button>
+            <button class="opt-pill ${modeOptions.instOut === 'MASTER' ? 'active' : ''}" onclick="modeOptions.instOut='MASTER'; openModeOptionSetup('instant01')">MASTER OUT</button>
+            <button class="opt-pill ${modeOptions.instOut === 'DOUBLE' ? 'active' : ''}" onclick="modeOptions.instOut='DOUBLE'; openModeOptionSetup('instant01')">DOUBLE OUT</button>
+          </div>
+        </div>
+        <div id="onlineRoomActionBox" class="${modeOptions.instPlayType === 'online' ? '' : 'hidden'}" style="background:#f8fafc; border:2px solid #cbd5e1; padding:12px;">
+          <div style="margin-bottom:8px;">オンラインルーム操作:</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button class="btn-primary" onclick="createOnlineRoom()">ホストとしてルーム作成（待機画面へ）</button>
+            <input id="inpJoinRoomId" type="text" placeholder="4桁ルームID" style="width:110px; padding:6px 8px; border:2px solid #374151; font-weight:800;" />
+            <button onclick="joinOnlineRoom()">IDで参加</button>
+          </div>
+        </div>
+      `;
+      confirmBtn.classList.toggle('hidden', modeOptions.instPlayType === 'online');
+      confirmBtn.onclick = () => startInstant01(modeOptions.instPlayType);
+    } else if (modeId === 'recovery2') {
+      confirmBtn.classList.remove('hidden');
+      body.innerHTML = `
+        <div>
+          <div>難易度選択:</div>
+          <div class="option-row">
+            <button class="opt-pill ${modeOptions.recoveryLv === 1 ? 'active' : ''}" onclick="modeOptions.recoveryLv=1; openModeOptionSetup('recovery2')">Lv.1 (41〜60点)</button>
+            <button class="opt-pill ${modeOptions.recoveryLv === 2 ? 'active' : ''}" onclick="modeOptions.recoveryLv=2; openModeOptionSetup('recovery2')">Lv.2 (61〜80点)</button>
+            <button class="opt-pill ${modeOptions.recoveryLv === 3 ? 'active' : ''}" onclick="modeOptions.recoveryLv=3; openModeOptionSetup('recovery2')">Lv.3 (81〜100点)</button>
+          </div>
+        </div>
+      `;
+      confirmBtn.onclick = () => startMode('recovery2');
+    } else if (modeId === 'inbull15') {
+      confirmBtn.classList.remove('hidden');
+      body.innerHTML = `
+        <div>
+          <div>サバイバル形式:</div>
+          <div class="option-row">
+            <button class="opt-pill ${modeOptions.inbullStyle === '15' ? 'active' : ''}" onclick="modeOptions.inbullStyle='15'; openModeOptionSetup('inbull15')">規定15ラウンド (45投)</button>
+            <button class="opt-pill ${modeOptions.inbullStyle === 'inf' ? 'active' : ''}" onclick="modeOptions.inbullStyle='inf'; openModeOptionSetup('inbull15')">エンドレス (LIFE0まで)</button>
+          </div>
+        </div>
+      `;
+      confirmBtn.onclick = () => startMode('inbull15');
+    } else if (modeId === 'behindScn') {
+      confirmBtn.classList.remove('hidden');
+      body.innerHTML = `
+        <div>
+          <div>CPU強度選択:</div>
+          <div class="option-row">
+            <button class="opt-pill ${modeOptions.behindCpu === 'easy' ? 'active' : ''}" onclick="modeOptions.behindCpu='easy'; openModeOptionSetup('behindScn')">初級 (~1.9 MPR)</button>
+            <button class="opt-pill ${modeOptions.behindCpu === 'mid' ? 'active' : ''}" onclick="modeOptions.behindCpu='mid'; openModeOptionSetup('behindScn')">中級 (~2.6 MPR)</button>
+            <button class="opt-pill ${modeOptions.behindCpu === 'hard' ? 'active' : ''}" onclick="modeOptions.behindCpu='hard'; openModeOptionSetup('behindScn')">上級 (~3.4 MPR)</button>
+          </div>
+        </div>
+      `;
+      confirmBtn.onclick = () => startMode('behindScn');
+    } else if (modeId === 'streakChg') {
+      confirmBtn.classList.remove('hidden');
+      body.innerHTML = `
+        <div>
+          <div>1ラウンドのノルマ基準:</div>
+          <div class="option-row">
+            <button class="opt-pill ${modeOptions.streakQuota === '80' ? 'active' : ''}" onclick="modeOptions.streakQuota='80'; openModeOptionSetup('streakChg')">80点以上</button>
+            <button class="opt-pill ${modeOptions.streakQuota === 'bull2' ? 'active' : ''}" onclick="modeOptions.streakQuota='bull2'; openModeOptionSetup('streakChg')">BULL 2本以上</button>
+            <button class="opt-pill ${modeOptions.streakQuota === 'm3' ? 'active' : ''}" onclick="modeOptions.streakQuota='m3'; openModeOptionSetup('streakChg')">3マーク以上</button>
+            <button class="opt-pill ${modeOptions.streakQuota === 'm4' ? 'active' : ''}" onclick="modeOptions.streakQuota='m4'; openModeOptionSetup('streakChg')">4マーク以上</button>
+          </div>
+        </div>
+        <div>
+          <div>シールド（3連続成功ごとに1ストック）:</div>
+          <div class="option-row">
+            <button class="opt-pill ${modeOptions.streakShield ? 'active' : ''}" onclick="modeOptions.streakShield=true; openModeOptionSetup('streakChg')">シールドあり</button>
+            <button class="opt-pill ${!modeOptions.streakShield ? 'active' : ''}" onclick="modeOptions.streakShield=false; openModeOptionSetup('streakChg')">シールドなし</button>
+          </div>
+        </div>
+      `;
+      confirmBtn.onclick = () => startMode('streakChg');
+    } else {
+      confirmBtn.classList.remove('hidden');
+      body.innerHTML = `<div>${m.desc}</div><div style="color:var(--text-sub); font-size:0.84rem;">追加オプションはありません。そのまま開始できます。</div>`;
+      confirmBtn.onclick = () => startMode(modeId);
+    }
   }
 
-  function openInstant01Lobby() {
-    const panel = document.getElementById('subPanel');
-    const title = document.getElementById('subPanelTitle');
-    const body = document.getElementById('subPanelBody');
-    panel.classList.remove('hidden');
-    title.textContent = '3. インスタント 01 (101点・ファットブル50点・同本数やり直し制) ロビー';
-
-    body.innerHTML = `
-      <div style="display:flex; flex-direction:column; gap:14px; font-size:0.88rem; font-weight:800;">
-        <div class="option-row">
-          <span>レグ数:</span>
-          <button class="opt-pill ${modeOptions.instBo === 3 ? 'active' : ''}" onclick="modeOptions.instBo=3; openInstant01Lobby()">BO3 (2本先取)</button>
-          <button class="opt-pill ${modeOptions.instBo === 5 ? 'active' : ''}" onclick="modeOptions.instBo=5; openInstant01Lobby()">BO5 (3本先取)</button>
-          <button class="opt-pill ${modeOptions.instBo === 7 ? 'active' : ''}" onclick="modeOptions.instBo=7; openInstant01Lobby()">BO7 (4本先取)</button>
-        </div>
-        <div class="option-row">
-          <span>アウトオプション:</span>
-          <button class="opt-pill ${modeOptions.instOut === 'OPEN' ? 'active' : ''}" onclick="modeOptions.instOut='OPEN'; openInstant01Lobby()">OPEN OUT</button>
-          <button class="opt-pill ${modeOptions.instOut === 'MASTER' ? 'active' : ''}" onclick="modeOptions.instOut='MASTER'; openInstant01Lobby()">MASTER OUT</button>
-          <button class="opt-pill ${modeOptions.instOut === 'DOUBLE' ? 'active' : ''}" onclick="modeOptions.instOut='DOUBLE'; openInstant01Lobby()">DOUBLE OUT</button>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px; margin-top:4px;">
-          <div class="mode-mini-card">
-            <div><strong>① ソロ最小投数アタック</strong><div style="font-size:0.78rem; color:var(--text-sub); margin-top:4px;">指定レグ数をクリアするまでの合計最小投数に挑戦</div></div>
-            <button class="btn-primary" onclick="startInstant01('solo')">ソロ開始</button>
-          </div>
-          <div class="mode-mini-card">
-            <div><strong>② ローカル2人対戦</strong><div style="font-size:0.78rem; color:var(--text-sub); margin-top:4px;">1台の端末で交代対戦（同本数やり直しルール適用）</div></div>
-            <button class="btn-primary" onclick="startInstant01('local2p')">ローカル2人開始</button>
-          </div>
-          <div class="mode-mini-card">
-            <div><strong>③ 身内オンライン対戦 (待機→カウントダウン)</strong><div style="font-size:0.78rem; color:var(--text-sub); margin-top:4px;">ルーム作成で待機画面へ。2人揃ったらカウントダウン開始</div></div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn-primary" onclick="createOnlineRoom()">ルーム作成</button>
-              <input id="inpJoinRoomId" type="text" placeholder="4桁ID" style="width:76px; padding:5px 8px; border:2px solid #374151; font-weight:800;" />
-              <button onclick="joinOnlineRoom()">参加</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
+  function cancelModeSetup() {
+    document.getElementById('viewModeSetup').classList.add('hidden');
+    document.getElementById('viewMenu').classList.remove('hidden');
   }
 
   function openCategoryFilter(cat) {
@@ -1146,49 +1947,19 @@
   }
 
   async function toggleSubPanel(type) {
+    bleMapperActive = false;
     const panel = document.getElementById('subPanel');
     const title = document.getElementById('subPanelTitle');
     const body = document.getElementById('subPanelBody');
     panel.classList.remove('hidden');
 
     if (type === 'settings') {
-      title.textContent = '⚙ システム・モード開始オプション設定';
+      title.textContent = '⚙ システム・サウンド・BLE割当設定';
       body.innerHTML = `
-        <div style="display:flex; flex-direction:column; gap:14px; font-size:0.88rem; font-weight:800;">
-          <div><button onclick="soundEnabled = !soundEnabled; this.textContent = '効果音: ' + (soundEnabled ? 'ON' : 'OFF');">効果音: ${soundEnabled ? 'ON' : 'OFF'}</button></div>
-          <div>
-            <div>5. インブル・ハント形式:</div>
-            <div class="option-row">
-              <button class="opt-pill ${modeOptions.inbullStyle === '15' ? 'active' : ''}" onclick="modeOptions.inbullStyle='15'; toggleSubPanel('settings')">規定15R (45投)</button>
-              <button class="opt-pill ${modeOptions.inbullStyle === 'inf' ? 'active' : ''}" onclick="modeOptions.inbullStyle='inf'; toggleSubPanel('settings')">エンドレス</button>
-            </div>
-          </div>
-          <div>
-            <div>4. 2ダーツ・リカバリー難易度:</div>
-            <div class="option-row">
-              <button class="opt-pill ${modeOptions.recoveryLv === 1 ? 'active' : ''}" onclick="modeOptions.recoveryLv=1; toggleSubPanel('settings')">Lv.1 (41-60)</button>
-              <button class="opt-pill ${modeOptions.recoveryLv === 2 ? 'active' : ''}" onclick="modeOptions.recoveryLv=2; toggleSubPanel('settings')">Lv.2 (61-80)</button>
-              <button class="opt-pill ${modeOptions.recoveryLv === 3 ? 'active' : ''}" onclick="modeOptions.recoveryLv=3; toggleSubPanel('settings')">Lv.3 (81-100)</button>
-            </div>
-          </div>
-          <div>
-            <div>7. ビハインド・シナリオ CPU強度:</div>
-            <div class="option-row">
-              <button class="opt-pill ${modeOptions.behindCpu === 'easy' ? 'active' : ''}" onclick="modeOptions.behindCpu='easy'; toggleSubPanel('settings')">初級 (~1.9 MPR)</button>
-              <button class="opt-pill ${modeOptions.behindCpu === 'mid' ? 'active' : ''}" onclick="modeOptions.behindCpu='mid'; toggleSubPanel('settings')">中級 (~2.6 MPR)</button>
-              <button class="opt-pill ${modeOptions.behindCpu === 'hard' ? 'active' : ''}" onclick="modeOptions.behindCpu='hard'; toggleSubPanel('settings')">上級 (~3.4 MPR)</button>
-            </div>
-          </div>
-          <div>
-            <div>8. ストリーク・チャレンジ ノルマ＆シールド:</div>
-            <div class="option-row">
-              <button class="opt-pill ${modeOptions.streakQuota === '80' ? 'active' : ''}" onclick="modeOptions.streakQuota='80'; toggleSubPanel('settings')">80点以上</button>
-              <button class="opt-pill ${modeOptions.streakQuota === 'bull2' ? 'active' : ''}" onclick="modeOptions.streakQuota='bull2'; toggleSubPanel('settings')">BULL 2本+</button>
-              <button class="opt-pill ${modeOptions.streakQuota === 'm3' ? 'active' : ''}" onclick="modeOptions.streakQuota='m3'; toggleSubPanel('settings')">3マーク+</button>
-              <button class="opt-pill ${modeOptions.streakQuota === 'm4' ? 'active' : ''}" onclick="modeOptions.streakQuota='m4'; toggleSubPanel('settings')">4マーク+</button>
-              <button class="opt-pill ${modeOptions.streakShield ? 'active' : ''}" onclick="modeOptions.streakShield=!modeOptions.streakShield; toggleSubPanel('settings')">シールド: ${modeOptions.streakShield ? 'あり' : 'なし'}</button>
-            </div>
-          </div>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-size:0.88rem; font-weight:800;">
+          <button onclick="soundEnabled = !soundEnabled; this.textContent = '効果音: ' + (soundEnabled ? 'ON' : 'OFF');">効果音: ${soundEnabled ? 'ON' : 'OFF'}</button>
+          <button class="btn-primary" onclick="openBleMapper()">📡 BLE 一括割当・共有プリセット</button>
+          <span style="color:var(--text-sub);">※各モードのオプションは「プレイ開始」を押した後に設定できます。</span>
         </div>
       `;
     } else if (type === 'player') {
@@ -1227,8 +1998,8 @@
         `;
       }
     } else if (type === 'info') {
-      title.textContent = 'ℹ 接続・操作・レート基準ガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">01モードはファットブル（S-BULL / D-BULL ともに50点）を採用しています。オンライン対戦はルーム作成後、2人揃うとカウントダウン後に試合開始します。</p>`;
+      title.textContent = 'ℹ 接続・操作・クリケット終了ルールガイド';
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">01系はファットブル（50点）を採用しています。クリケット系はスコアが相手を上回り、かつ全陣地（20〜15・BULL）をクローズ/占有して相手に加点手段がない時点で勝利・終了となります。</p>`;
     } else {
       title.textContent = '☰ 全8モード一覧';
       renderModeCardsInSubPanel(ALL_MODES);
@@ -1245,43 +2016,23 @@
               <div style="font-size:0.78rem; color:var(--text-sub); margin-top:4px;">${m.desc}</div>
               <div style="font-size:0.75rem; font-weight:800; margin-top:6px;">${getModeBestText(m.id)}</div>
             </div>
-            <button class="btn-primary" onclick="handleModeSelect('${m.id}')">プレイ開始</button>
+            <button class="btn-primary" onclick="openModeOptionSetup('${m.id}')">プレイ開始</button>
           </div>
         `).join('')}
       </div>
     `;
   }
 
-  function closeSubPanel() { document.getElementById('subPanel').classList.add('hidden'); }
+  function closeSubPanel() {
+    bleMapperActive = false;
+    document.getElementById('subPanel').classList.add('hidden');
+  }
 
   // ==========================================
-  // 5. WEB BLUETOOTH
+  // 6. WEB BLUETOOTH
   // ==========================================
   const DLH_SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
   const DLH_CHAR_UUID    = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
-  const DLH_HEX_MAP = {
-    0x01: 'S20', 0x02: 'S20', 0x03: 'D20', 0x04: 'T20',
-    0x05: 'S1',  0x06: 'S1',  0x07: 'D1',  0x08: 'T1',
-    0x09: 'S18', 0x0a: 'S18', 0x0b: 'D18', 0x0c: 'T18',
-    0x0d: 'S4',  0x0e: 'S4',  0x0f: 'D4',  0x10: 'T4',
-    0x11: 'S13', 0x12: 'S13', 0x13: 'D13', 0x14: 'T13',
-    0x15: 'S6',  0x16: 'S6',  0x17: 'D6',  0x18: 'T6',
-    0x19: 'S10', 0x1a: 'S10', 0x1b: 'D10', 0x1c: 'T10',
-    0x1d: 'S15', 0x1e: 'S15', 0x1f: 'D15', 0x20: 'T15',
-    0x21: 'S2',  0x22: 'S2',  0x23: 'D2',  0x24: 'T2',
-    0x25: 'S17', 0x26: 'S17', 0x27: 'D17', 0x28: 'T17',
-    0x29: 'S3',  0x2a: 'S3',  0x2b: 'D3',  0x2c: 'T3',
-    0x2d: 'S19', 0x2e: 'S19', 0x2f: 'D19', 0x30: 'T19',
-    0x31: 'S7',  0x32: 'S7',  0x33: 'D7',  0x34: 'T7',
-    0x35: 'S16', 0x36: 'S16', 0x37: 'D16', 0x38: 'T16',
-    0x39: 'S8',  0x3a: 'S8',  0x3b: 'D8',  0x3c: 'T8',
-    0x3d: 'S11', 0x3e: 'S11', 0x3f: 'D11', 0x40: 'T11',
-    0x41: 'S14', 0x42: 'S14', 0x43: 'D14', 0x44: 'T14',
-    0x45: 'S9',  0x46: 'S9',  0x47: 'D9',  0x48: 'T9',
-    0x49: 'S12', 0x4a: 'S12', 0x4b: 'D12', 0x4c: 'T12',
-    0x4d: 'S5',  0x4e: 'S5',  0x4f: 'D5',  0x50: 'T5',
-    0x51: 'S-BULL', 0x52: 'D-BULL', 0x54: 'CHANGE'
-  };
 
   document.getElementById('btnConnectBle').addEventListener('click', async () => {
     if (!navigator.bluetooth) { showToast('Web Bluetooth非対応ブラウザです'); return; }
@@ -1301,7 +2052,23 @@
       char.addEventListener('characteristicvaluechanged', (ev) => {
         const val = new Uint8Array(ev.target.value.buffer);
         document.getElementById('lastBleRaw').textContent = 'RAW: ' + Array.from(val).map(b => b.toString(16).padStart(2, '0')).join(' ');
-        const code = DLH_HEX_MAP[val.length >= 3 ? val[2] : val[0]];
+        const segByte = val.length >= 3 ? val[2] : val[0];
+        lastRawHexValue = segByte;
+
+        if (bleMapperActive) {
+          const mapperHexEl = document.getElementById('mapperLastHex');
+          if (mapperHexEl) mapperHexEl.textContent = `受信HEX: 0x${segByte.toString(16).padStart(2, '0')}`;
+          const targetCode = SEQUENCE_TARGETS[bleSeqIndex];
+          if (targetCode) {
+            assignHexToTarget(segByte, targetCode);
+            if (bleSeqIndex < SEQUENCE_TARGETS.length - 1) bleSeqIndex += 1;
+            renderBleMapperBody(document.getElementById('subPanelBody'));
+          }
+          return;
+        }
+
+        const activeMap = getActiveBleMap();
+        const code = activeMap[segByte];
         if (code === 'CHANGE') manualNextRound();
         else if (code) registerDart(code);
       });
@@ -1314,7 +2081,7 @@
   });
 
   // ==========================================
-  // 6. SCORING (FAT BULL 50PTS IN 01)
+  // 7. SCORING (FAT BULL 50PTS IN 01)
   // ==========================================
   function parseDartCode(code, isZeroOneMode = false) {
     if (code === 'D-BULL') {
@@ -1383,8 +2150,16 @@
     }
   }
 
+  function checkCricketEarlyWin() {
+    if (!game || game.mode !== 'behindScn') return false;
+    const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
+    const allPlayerClosedOrOwned = nums.every(n => game.playerMarks[n] >= 3);
+    const opponentHasNoScoringPath = nums.every(n => game.playerMarks[n] >= 3);
+    return allPlayerClosedOrOwned && opponentHasNoScoringPath && game.playerScore > game.cpuScore;
+  }
+
   // ==========================================
-  // 7. GAME ENGINE & WAITING LOBBY
+  // 8. GAME ENGINE & WAITING LOBBY
   // ==========================================
   let game = null;
   let autoTimer = null;
@@ -1476,11 +2251,10 @@
   }
 
   function showWaitingLobby(roomId, hostName, guestName, bo, outOption) {
-    document.getElementById('viewMenu').classList.add('hidden');
-    document.getElementById('viewGame').classList.add('hidden');
-    document.getElementById('viewResult').classList.add('hidden');
+    ['viewMenu', 'viewGame', 'viewResult', 'viewModeSetup', 'btnBackToMenu'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
     document.getElementById('viewWaiting').classList.remove('hidden');
-    document.getElementById('btnBackToMenu').classList.add('hidden');
 
     updateWaitingUI(roomId, hostName, guestName, bo, outOption);
 
@@ -1548,9 +2322,9 @@
   function openGameViewForInstant01() {
     document.getElementById('gameTitle').textContent = 'インスタント01';
     hideAllOptionalContainers();
-    document.getElementById('viewMenu').classList.add('hidden');
-    document.getElementById('viewResult').classList.add('hidden');
-    document.getElementById('viewWaiting').classList.add('hidden');
+    ['viewMenu', 'viewResult', 'viewWaiting', 'viewModeSetup'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
     document.getElementById('viewGame').classList.remove('hidden');
     document.getElementById('btnBackToMenu').classList.remove('hidden');
     renderGame();
@@ -1599,7 +2373,7 @@
   function hideAllOptionalContainers() {
     document.getElementById('crBreakdownContainer').classList.add('hidden');
     document.getElementById('lifeBarContainer').classList.add('hidden');
-    document.getElementById('behindContainer').classList.add('hidden');
+    document.getElementById('behindLogWrap').classList.add('hidden');
   }
 
   function startMode(modeId) {
@@ -1619,6 +2393,7 @@
         : (modeId === 'cu50' || modeId === 'crcu50' ? 50 : (modeId === 'crSwitch' ? 10 : (modeId === 'behindScn' ? 5 : Infinity))),
       history: [],
       currentDarts: [],
+      roundDartHistory: [],
       totalScore: 0,
       totalMarks: 0,
       roundScores: [],
@@ -1657,8 +2432,8 @@
       crcu50: 'クリケットCU道場 (50R)',
       recovery2: `2ダーツ・リカバリー Lv.${game.recLv}`,
       inbull15: actualInbullStyle === 'inf' ? 'インブル・ハント (無限)' : 'インブル・ハント (15R)',
-      crSwitch: 'クリケット・スイッチ (10R)',
-      behindScn: `ビハインド・シナリオ (${game.cpuLevel.toUpperCase()})`,
+      crSwitch: 'CRICKET SWITCH',
+      behindScn: 'BEHIND SCENARIO',
       streakChg: 'ストリーク・チャレンジ'
     };
 
@@ -1666,11 +2441,11 @@
     hideAllOptionalContainers();
     document.getElementById('crBreakdownContainer').classList.toggle('hidden', modeId !== 'crcu50');
     document.getElementById('lifeBarContainer').classList.toggle('hidden', modeId !== 'inbull15');
-    document.getElementById('behindContainer').classList.toggle('hidden', modeId !== 'behindScn');
+    document.getElementById('behindLogWrap').classList.toggle('hidden', modeId !== 'behindScn');
 
-    document.getElementById('viewMenu').classList.add('hidden');
-    document.getElementById('viewResult').classList.add('hidden');
-    document.getElementById('viewWaiting').classList.add('hidden');
+    ['viewMenu', 'viewResult', 'viewWaiting', 'viewModeSetup'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
     document.getElementById('viewGame').classList.remove('hidden');
     document.getElementById('btnBackToMenu').classList.remove('hidden');
     renderGame();
@@ -1697,11 +2472,10 @@
     clearWaitingTimers();
     game = null;
     randomizeFeaturedCards();
-    document.getElementById('viewGame').classList.add('hidden');
-    document.getElementById('viewResult').classList.add('hidden');
-    document.getElementById('viewWaiting').classList.add('hidden');
+    ['viewGame', 'viewResult', 'viewWaiting', 'viewModeSetup', 'btnBackToMenu'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
     document.getElementById('viewMenu').classList.remove('hidden');
-    document.getElementById('btnBackToMenu').classList.add('hidden');
   }
 
   function retireGame() {
@@ -1755,6 +2529,7 @@
       playerMarks: { ...game.playerMarks },
       cpuMarks: { ...game.cpuMarks },
       cpuLogs: [...game.cpuLogs],
+      roundDartHistory: JSON.parse(JSON.stringify(game.roundDartHistory)),
       streakCount: game.streakCount,
       bestStreakInRun: game.bestStreakInRun,
       hasShield: game.hasShield,
@@ -1820,6 +2595,14 @@
           const scMarks = prev === 3 ? addMarks : Math.max(0, prev + addMarks - 3);
           game.playerScore += scMarks * u;
         }
+      }
+      if (checkCricketEarlyWin()) {
+        game.roundDartHistory.push({ round: game.round, darts: [...game.currentDarts] });
+        game.isGameOver = true;
+        renderGame();
+        showToast('全陣地クローズ＆スコアリードで早期逆転勝利！');
+        setTimeout(() => finishGame(true), 600);
+        return;
       }
     } else if (game.mode === 'streakChg') {
       game.totalScore += parsed.points;
@@ -2041,6 +2824,7 @@
     }
 
     if (game.mode === 'crSwitch') {
+      game.roundDartHistory.push({ round: game.round, darts: [...game.currentDarts] });
       if (game.switchTargets.every(t => t.cur >= t.req)) {
         game.switchClearedRounds += 1;
         showToast(`ROUND ${game.round} ノルマ達成！`);
@@ -2055,8 +2839,18 @@
     }
 
     if (game.mode === 'behindScn') {
+      game.roundDartHistory.push({ round: game.round, darts: [...game.currentDarts] });
+      if (checkCricketEarlyWin()) {
+        game.isGameOver = true;
+        finishGame(true);
+        return;
+      }
       runCpuTurn();
-      if (game.round >= 5) { finishGame(true); return; }
+      if (checkCricketEarlyWin() || game.round >= 5) {
+        game.isGameOver = true;
+        finishGame(true);
+        return;
+      }
       game.round += 1;
       game.currentDarts = [];
       playChangeSound();
@@ -2112,7 +2906,7 @@
       if (game.switchTargets.every(t => t.cur >= t.req)) game.switchClearedRounds += 1;
       finishGame(true);
     } else if (game.mode === 'behindScn') {
-      runCpuTurn();
+      if (!checkCricketEarlyWin()) runCpuTurn();
       finishGame(true);
     } else {
       finishGame(isCompleted);
@@ -2184,6 +2978,7 @@
     game.playerMarks = { ...snap.playerMarks };
     game.cpuMarks = { ...snap.cpuMarks };
     game.cpuLogs = [...snap.cpuLogs];
+    game.roundDartHistory = JSON.parse(JSON.stringify(snap.roundDartHistory || []));
     game.streakCount = snap.streakCount;
     game.bestStreakInRun = snap.bestStreakInRun;
     game.hasShield = snap.hasShield;
@@ -2193,14 +2988,31 @@
   }
 
   // ==========================================
-  // 8. RENDER GAME STAGE & RESULT
+  // 9. RENDER GAME STAGE (01/PRACTICE & WHITE CRICKET)
   // ==========================================
+  function formatMarkSymbols(m) {
+    if (m >= 3) return '◎';
+    if (m === 2) return '✕';
+    if (m === 1) return '／';
+    return '';
+  }
+
   function renderGame() {
     if (!game) return;
+
+    const isCricketMode = game.mode === 'behindScn' || game.mode === 'crSwitch';
+    document.getElementById('standard3ColStage').classList.toggle('hidden', isCricketMode);
+    document.getElementById('cricketStageWrap').classList.toggle('hidden', !isCricketMode);
 
     const maxD = getMaxDartsInRound();
     const thrownInTurn = game.currentDarts.length;
     const remDartsInTurn = Math.max(0, maxD - thrownInTurn);
+
+    if (isCricketMode) {
+      renderCricketStage();
+      document.getElementById('btnUndo').disabled = game.history.length === 0;
+      return;
+    }
 
     const maxRText = game.maxRounds === Infinity ? '∞' : game.maxRounds;
     document.getElementById('roundDisplay').textContent = `${game.round} / ${maxRText} ROUND`;
@@ -2363,51 +3175,6 @@
       fill.style.width = `${pct}%`;
       fill.style.backgroundColor = game.life <= 4 ? 'var(--accent-red)' : (game.life <= 8 ? 'var(--accent-amber)' : 'var(--accent-green)');
       document.getElementById('lifeNumeric').textContent = `${game.life} / ${game.maxLifeCap}`;
-    } else if (game.mode === 'crSwitch') {
-      mainScoreEl.textContent = `${game.switchClearedRounds}`;
-      footerEl.textContent = 'C R I C K E T   S W I T C H';
-      topRouteEl.innerHTML = game.switchTargets.map(t => {
-        const done = t.cur >= t.req;
-        return `<div class="route-chip ${done ? 'done-chip' : ''}">${t.num}: ${t.cur}/${t.req}M</div>`;
-      }).join('');
-      niceOutLabel.textContent = `達成R数`;
-      niceOutBadge.textContent = `${game.switchClearedRounds}勝`;
-
-      const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
-      leftCardsEl.innerHTML = `
-        <div class="player-hud-card active-p">
-          <div style="font-weight:900;">${currentUser.username}</div>
-          <div class="dart-pins">${pins}</div>
-          <div class="throw-count-row"><span>MARKS</span><span class="throw-count-num">${game.totalMarks}</span></div>
-        </div>
-      `;
-      subMetricsEl.innerHTML = `<span>ROUND ${game.round}/10</span><span>TOTAL MARKS: ${game.totalMarks}</span>`;
-    } else if (game.mode === 'behindScn') {
-      const diff = game.playerScore - game.cpuScore;
-      mainScoreEl.textContent = `${diff >= 0 ? '+' : ''}${diff}`;
-      footerEl.textContent = 'B E H I N D   S C E N A R I O';
-      topRouteEl.innerHTML = `<div class="route-chip">YOU: ${game.playerScore} pts</div><div class="route-chip">CPU: ${game.cpuScore} pts</div>`;
-      niceOutLabel.textContent = `残り ${Math.max(0, 5 - game.round + 1)}R`;
-      niceOutBadge.textContent = game.cpuLevel.toUpperCase();
-
-      const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
-      leftCardsEl.innerHTML = `
-        <div class="player-hud-card active-p">
-          <div style="font-weight:900;">${currentUser.username}</div>
-          <div class="dart-pins">${pins}</div>
-          <div class="throw-count-row"><span>SCORE</span><span class="throw-count-num">${game.playerScore}</span></div>
-        </div>
-      `;
-      subMetricsEl.innerHTML = `<span>YOU: ${game.playerScore}</span><span>CPU: ${game.cpuScore}</span>`;
-      const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
-      document.getElementById('behindBoardBody').innerHTML = nums.map(n => `
-        <tr>
-          <td>${'●'.repeat(game.playerMarks[n])}${'○'.repeat(3 - game.playerMarks[n])}</td>
-          <td>${n}</td>
-          <td>${'●'.repeat(game.cpuMarks[n])}${'○'.repeat(3 - game.cpuMarks[n])}</td>
-        </tr>
-      `).join('');
-      document.getElementById('cpuLogBox').innerHTML = game.cpuLogs.map(l => `<div>・${l}</div>`).join('');
     } else if (game.mode === 'streakChg') {
       mainScoreEl.textContent = `${game.streakCount}`;
       footerEl.textContent = 'S T R E A K   C H A L L E N G E';
@@ -2427,6 +3194,99 @@
     }
 
     document.getElementById('btnUndo').disabled = game.history.length === 0;
+  }
+
+  function renderCricketStage() {
+    document.getElementById('crModeTitle').textContent = game.mode === 'behindScn'
+      ? `BEHIND SCENARIO (${game.cpuLevel.toUpperCase()})`
+      : 'CRICKET SWITCH';
+    document.getElementById('crRoundLabel').textContent = `${game.round} / ${game.maxRounds} ROUND`;
+
+    const histEl = document.getElementById('crRoundHistoryList');
+    let rowsHtml = '';
+    for (let r = 1; r <= game.maxRounds; r++) {
+      const rec = game.roundDartHistory.find(h => h.round === r);
+      const dartsArr = r === game.round ? game.currentDarts : (rec ? rec.darts : []);
+      const marksText = dartsArr.map(d => d.crMarks >= 3 ? '◎' : (d.crMarks === 2 ? '✕' : (d.crMarks === 1 ? '／' : '×'))).join(' ');
+      rowsHtml += `
+        <div class="cr-round-row ${r === game.round ? 'active-r' : ''}">
+          <span>R ${r}</span>
+          <span>${marksText || '-'}</span>
+        </div>
+      `;
+    }
+    histEl.innerHTML = rowsHtml;
+
+    for (let i = 0; i < 3; i++) {
+      const pill = document.getElementById(`crDartPill${i}`);
+      const d = game.currentDarts[i];
+      if (d) {
+        pill.textContent = d.code;
+        pill.className = 'right-dart-pill ' + (d.isBull ? 'bull' : 'hit');
+      } else {
+        pill.textContent = String(i + 1);
+        pill.className = 'right-dart-pill';
+      }
+    }
+
+    const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
+    const matrixEl = document.getElementById('crCenterMatrix');
+    const bottomEl = document.getElementById('crBottomScoresWrap');
+    const statusEl = document.getElementById('crStatusBanner');
+
+    if (game.mode === 'behindScn') {
+      const closedCount = nums.filter(n => game.playerMarks[n] >= 3).length;
+      statusEl.textContent = `クローズ: ${closedCount}/7 ／ 逆転条件: 全クローズ＆リードで即勝利`;
+
+      matrixEl.innerHTML = nums.map(n => {
+        const pM = game.playerMarks[n];
+        const cM = game.cpuMarks[n];
+        const isClosed = pM >= 3 && cM >= 3;
+        return `
+          <div class="cr-num-row">
+            <div class="cr-mark-cell p1">${formatMarkSymbols(pM)}</div>
+            <div class="cr-center-num">${n}${isClosed ? '<span class="cr-close-bar">CLOSE</span>' : ''}</div>
+            <div class="cr-mark-cell p2">${formatMarkSymbols(cM)}</div>
+          </div>
+        `;
+      }).join('');
+
+      bottomEl.innerHTML = `
+        <div class="cr-player-score-card p1-bar">
+          <span style="font-weight:900;">👤 ${currentUser.username}</span>
+          <span class="cr-big-pts">${game.playerScore}</span>
+        </div>
+        <div class="cr-player-score-card p2-bar">
+          <span class="cr-big-pts">${game.cpuScore}</span>
+          <span style="font-weight:900;">CPU (${game.cpuLevel.toUpperCase()}) 👤</span>
+        </div>
+      `;
+      document.getElementById('behindLogWrap').innerHTML = game.cpuLogs.map(l => `<div>・${l}</div>`).join('');
+    } else if (game.mode === 'crSwitch') {
+      statusEl.textContent = `達成ラウンド: ${game.switchClearedRounds} / ${game.round}R（総マーク: ${game.totalMarks}）`;
+      matrixEl.innerHTML = nums.map(n => {
+        const tgt = game.switchTargets.find(t => t.num === n);
+        const done = tgt && tgt.cur >= tgt.req;
+        return `
+          <div class="cr-num-row">
+            <div class="cr-mark-cell p1">${tgt ? `${tgt.cur}/${tgt.req}M` : ''}</div>
+            <div class="cr-center-num">${n}${done ? '<span class="cr-close-bar">OK</span>' : ''}</div>
+            <div class="cr-mark-cell p2">${tgt ? 'TARGET' : ''}</div>
+          </div>
+        `;
+      }).join('');
+
+      bottomEl.innerHTML = `
+        <div class="cr-player-score-card p1-bar">
+          <span style="font-weight:900;">👤 ${currentUser.username} (MARKS)</span>
+          <span class="cr-big-pts">${game.totalMarks}</span>
+        </div>
+        <div class="cr-player-score-card p2-bar">
+          <span class="cr-big-pts">${game.switchClearedRounds} / 10</span>
+          <span style="font-weight:900;">CLEARED ROUNDS</span>
+        </div>
+      `;
+    }
   }
 
   async function finishGame(isCompleted) {
@@ -2508,8 +3368,7 @@
       `;
       await applySessionPerformanceToRating('crSwitch', { bonus: game.switchClearedRounds - 5, label: `${game.switchClearedRounds}/10R` });
     } else if (game.mode === 'behindScn') {
-      const closedAll = Object.values(game.playerMarks).every(m => m >= 3);
-      const won = game.playerScore > game.cpuScore && closedAll;
+      const won = checkCricketEarlyWin() || (game.playerScore > game.cpuScore && Object.values(game.playerMarks).every(m => m >= 3));
       if (won) rec.behindScn = { clears: (rec.behindScn?.clears || 0) + 1 };
       summaryEl.innerHTML = `
         <div class="stat-box primary-stat"><div class="stat-label">SCENARIO RESULT</div><div class="stat-value" style="font-size:2rem;">${won ? '逆転勝利!' : '未達成'}</div><div class="stat-sub">${game.playerScore} vs ${game.cpuScore}</div></div>
@@ -2528,7 +3387,7 @@
     saveUserRecords(rec);
     document.getElementById('resultTitle').textContent = document.getElementById('gameTitle').textContent;
     document.getElementById('resultBadge').textContent = isCompleted ? 'COMPLETED' : 'FINISHED';
-    document.getElementById('btnRetryMode').onclick = () => game.mode === 'instant01' ? openInstant01Lobby() : startMode(game.mode);
+    document.getElementById('btnRetryMode').onclick = () => openModeOptionSetup(game.mode);
     document.getElementById('viewGame').classList.add('hidden');
     document.getElementById('viewResult').classList.remove('hidden');
   }
@@ -2552,6 +3411,10 @@
   // Boot
   (function boot() {
     const store = loadStore();
+    if (!store.activeBleMap) {
+      store.activeBleMap = { ...DEFAULT_BLE_HEX_MAP };
+      saveStore(store);
+    }
     updateRegPreview();
     if (store.sessionUserId) {
       const u = store.users.find(x => x.userId === store.sessionUserId);
