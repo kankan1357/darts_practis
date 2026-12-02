@@ -462,7 +462,6 @@
       border-color: #111827;
     }
 
-    /* Standard 01 / Practice Stage UI */
     .stage-panel {
       background: linear-gradient(180deg, #f9fafb 0%, #eef2f6 100%);
       border: 3px solid #9ca3af;
@@ -665,7 +664,6 @@
       color: #ffffff;
     }
 
-    /* White-Base Behind Scenario Cricket Layout */
     .cr-top-strip {
       display: flex;
       justify-content: space-between;
@@ -821,7 +819,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Dedicated Cricket Switch Target UI */
     .switch-board-panel {
       background: #ffffff;
       border: 2px solid #cbd5e1;
@@ -1131,7 +1128,7 @@
       </div>
     </section>
 
-    <!-- 0.8 PER-MODE OPTION SETUP (SHOWN AFTER CLICKING PLAY) -->
+    <!-- 0.8 PER-MODE OPTION SETUP -->
     <section id="viewModeSetup" class="option-modal-card hidden">
       <div>
         <div style="font-size:0.78rem; font-weight:900; color:#0891b2;">MODE OPTION SETUP</div>
@@ -1195,7 +1192,6 @@
     <!-- 2. ACTIVE GAME VIEW -->
     <section id="viewGame" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
       <div class="stage-panel">
-        <!-- Standard 01 / Practice 3-Column Layout -->
         <div id="standard3ColStage" class="stage-3col">
           <div class="stage-left">
             <div class="mode-header-tag">
@@ -1227,7 +1223,6 @@
           </div>
         </div>
 
-        <!-- White-Base Behind Scenario Cricket Layout -->
         <div id="behindStageWrap" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
           <div class="cr-top-strip">
             <div class="mode-header-tag">
@@ -1254,7 +1249,6 @@
           <div id="behindLogWrap" class="cpu-log-box"></div>
         </div>
 
-        <!-- Dedicated Cricket Switch Target UI -->
         <div id="switchStageWrap" class="switch-board-panel hidden">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div class="mode-header-tag">
@@ -1340,9 +1334,10 @@
   // 0. FIXED GAS WEB APP URL
   // ==========================================
   const FIXED_GAS_URL = 'https://script.google.com/macros/s/AKfycbz9cZONrO-hMq3i1EAOp3Jv8TCaVj_6V6ZVIw4yRAHnRDU6H4ayS5v7jbC4G0lxvFV7/exec';
+  const RECOVERY_GOAL_CLEARS = 10;
 
   function getGasUrl() {
-    return FIXED_GAS_URL.includes('REPLACE_WITH_YOUR_GAS_WEBAPP_URL') ? '' : FIXED_GAS_URL.trim();
+    return FIXED_GAS_URL.trim();
   }
 
   // ==========================================
@@ -1382,7 +1377,7 @@
   // ==========================================
   // 2. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v11_behind_open_switch_skip';
+  const STORAGE_KEY = 'darts_dojo_v12_recovery10_online_sync';
   let authMode = 'login';
   let currentUser = null;
 
@@ -1819,7 +1814,7 @@
     { id: 'cu50', bigText: '50R CU', subTag: 'STAMINA DOJO', label: '1. カウントアップ道場 (50R)', desc: '50ラウンド（150投）の持久鍛錬。完走時のみ記録・ゴースト比較。', categories: ['practice'], theme: 'theme-dark' },
     { id: 'crcu50', bigText: 'CR CU', subTag: '50R MARKS DOJO', label: '2. クリケットCU道場 (50R)', desc: '20〜15・BULLのマーク数と得点を50R集計。完走時のみ記録。', categories: ['practice'], theme: 'theme-dartboard' },
     { id: 'instant01', bigText: '101', subTag: 'BO3 / BO5 / BO7', label: '3. インスタント 01', desc: '101点・ファットブル50点・同本数やり直し制。ソロ／2P／オンライン対応。', categories: ['01', 'challenge'], theme: 'theme-dark' },
-    { id: 'recovery2', bigText: '2 DARTS', subTag: 'RECOVERY 41-100', label: '4. 2ダーツ・リカバリー', desc: '1R 2投限定アレンジ（Lv.1〜3・ファットブル50点・推奨ルート表示）。', categories: ['01'], theme: 'theme-indigo' },
+    { id: 'recovery2', bigText: '2 DARTS', subTag: '10 CLEAR GOAL', label: '4. 2ダーツ・リカバリー', desc: '1R 2投限定アレンジ（Lv.1〜3・10回成功でクリア・推奨ルート表示）。', categories: ['01'], theme: 'theme-indigo' },
     { id: 'inbull15', bigText: 'IN-BULL', subTag: '15R / ENDLESS', label: '5. インブル・ハント', desc: '初期LIFE10。D-BULL+2 / S-BULL±0 / 外れ-2。15Rまたはエンドレス。', categories: ['challenge'], theme: 'theme-crimson' },
     { id: 'crSwitch', bigText: 'SWITCH', subTag: '3→9 MARKS / 10R', label: '6. クリケット・スイッチ', desc: '1Rごとに複合ターゲット移動（3〜9マーク）。全10R達成数を競う。', categories: ['cricket'], theme: 'theme-dartboard' },
     { id: 'behindScn', bigText: 'BEHIND', subTag: '-80 PTS / 5R', label: '7. ビハインド・シナリオ', desc: 'CPUが20・19オープン＆80点リードから逆転。全クローズ＆リードで早期決着。', categories: ['cricket'], theme: 'theme-amber' },
@@ -1924,7 +1919,7 @@
       confirmBtn.classList.remove('hidden');
       body.innerHTML = `
         <div>
-          <div>難易度選択:</div>
+          <div>難易度選択（10回成功でクリア）:</div>
           <div class="option-row">
             <button class="opt-pill ${modeOptions.recoveryLv === 1 ? 'active' : ''}" onclick="modeOptions.recoveryLv=1; openModeOptionSetup('recovery2')">Lv.1 (41〜60点)</button>
             <button class="opt-pill ${modeOptions.recoveryLv === 2 ? 'active' : ''}" onclick="modeOptions.recoveryLv=2; openModeOptionSetup('recovery2')">Lv.2 (61〜80点)</button>
@@ -2057,7 +2052,7 @@
       }
     } else if (type === 'info') {
       title.textContent = 'ℹ 接続・操作・クリケット終了ルールガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">01系はファットブル（50点）を採用しています。ビハインド・シナリオでは全陣地クローズ＆リードで早期勝利となります。クリケット・スイッチでは目標達成時点で残投をスキップして次へ進みます。</p>`;
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">2ダーツ・リカバリーは10回成功でクリアとなります。ビハインド・シナリオでは全陣地クローズ＆リードで早期勝利となります。クリケット・スイッチでは目標達成時点で残投をスキップして次へ進みます。</p>`;
     } else {
       title.textContent = '☰ 全8モード一覧';
       renderModeCardsInSubPanel(ALL_MODES);
@@ -2217,7 +2212,7 @@
   }
 
   // ==========================================
-  // 8. GAME ENGINE & WAITING LOBBY
+  // 8. GAME ENGINE & SYNCHRONIZED ONLINE LOBBY
   // ==========================================
   let game = null;
   let autoTimer = null;
@@ -2225,11 +2220,14 @@
   let waitPollTimer = null;
   let countdownInterval = null;
   let countdownTriggered = false;
+  let syncedCountdownStartAt = null;
+  let lastAppliedStateSeq = -1;
 
   function clearWaitingTimers() {
     clearInterval(waitPollTimer);
     clearInterval(countdownInterval);
     countdownTriggered = false;
+    syncedCountdownStartAt = null;
   }
 
   function buildInstant01State(subType, roomId = null, role = 'host', hostName = null, guestName = null) {
@@ -2247,6 +2245,7 @@
       legStarter: 0,
       turn: 0,
       round: 1,
+      stateSeq: 1,
       maxRounds: Infinity,
       players: [
         { name: hostName || currentUser.username, score: 101, startOfRoundScore: 101, dartsThrownInLeg: 0, finishedDarts: null, legsWon: 0, totalDartsAllLegs: 0 },
@@ -2263,6 +2262,7 @@
     clearTimeout(autoTimer);
     clearInterval(onlinePollTimer);
     clearWaitingTimers();
+    lastAppliedStateSeq = -1;
     game = buildInstant01State(subType, null, 'host', currentUser.username, subType === 'local2p' ? 'PLAYER 2' : 'SOLO');
     openGameViewForInstant01();
   }
@@ -2271,6 +2271,8 @@
     if (!currentUser) return;
     if (!getGasUrl()) { showToast('固定GAS URL（FIXED_GAS_URL）を設定してください'); return; }
     clearWaitingTimers();
+    clearInterval(onlinePollTimer);
+    lastAppliedStateSeq = -1;
 
     const initState = buildInstant01State('online', null, 'host', currentUser.username, '待機中...');
     const res = await callGasApi({
@@ -2284,7 +2286,7 @@
 
     initState.roomId = res.roomId;
     game = initState;
-    showWaitingLobby(res.roomId, currentUser.username, '待機中...', modeOptions.instBo, modeOptions.instOut);
+    showWaitingLobby(res.roomId, currentUser.username, '待機中...', modeOptions.instBo, modeOptions.instOut, null);
   }
 
   async function joinOnlineRoom() {
@@ -2293,6 +2295,8 @@
     const roomId = document.getElementById('inpJoinRoomId').value.trim();
     if (!roomId) { showToast('4桁のルームIDを入力してください'); return; }
     clearWaitingTimers();
+    clearInterval(onlinePollTimer);
+    lastAppliedStateSeq = -1;
 
     const res = await callGasApi({ action: 'joinRoom', roomId, guestName: currentUser.username });
     if (!res || !res.ok) { showToast(res?.message || '参加できませんでした'); return; }
@@ -2303,21 +2307,27 @@
     st.roomId = roomId;
     st.role = 'guest';
     st.players[1].name = currentUser.username;
+    const countdownStartAt = st.countdownStartAt || (Date.now() + 3200);
+    st.countdownStartAt = countdownStartAt;
+    st.stateSeq = (st.stateSeq || 1) + 1;
     game = st;
     await pushOnlineState();
-    showWaitingLobby(roomId, res.hostName, currentUser.username, res.bo, res.outOption);
+    showWaitingLobby(roomId, res.hostName, currentUser.username, res.bo, res.outOption, countdownStartAt);
   }
 
-  function showWaitingLobby(roomId, hostName, guestName, bo, outOption) {
+  function showWaitingLobby(roomId, hostName, guestName, bo, outOption, countdownStartAt) {
     ['viewMenu', 'viewGame', 'viewResult', 'viewModeSetup', 'btnBackToMenu'].forEach(id => {
       document.getElementById(id).classList.add('hidden');
     });
     document.getElementById('viewWaiting').classList.remove('hidden');
 
     updateWaitingUI(roomId, hostName, guestName, bo, outOption);
+    if (countdownStartAt) {
+      beginSyncedCountdown(countdownStartAt);
+    }
 
     waitPollTimer = setInterval(async () => {
-      if (!game || countdownTriggered) return;
+      if (!game) return;
       const sync = await callGasApi({ action: 'syncRoom', roomId });
       if (sync && sync.ok) {
         const hName = sync.hostName || hostName;
@@ -2325,11 +2335,19 @@
         game.players[0].name = hName;
         if (gName) game.players[1].name = gName;
         updateWaitingUI(roomId, hName, gName || '待機中...', sync.bo || bo, sync.outOption || outOption);
-        if (hName && gName && gName !== '待機中...') {
-          beginCountdownToMatch();
+
+        const remoteStart = sync.state && sync.state.countdownStartAt;
+        if (remoteStart && !countdownTriggered) {
+          beginSyncedCountdown(remoteStart);
+        } else if (game.role === 'host' && hName && gName && gName !== '待機中...' && !countdownTriggered) {
+          const startAt = Date.now() + 3200;
+          game.countdownStartAt = startAt;
+          game.stateSeq = (game.stateSeq || 1) + 1;
+          await pushOnlineState();
+          beginSyncedCountdown(startAt);
         }
       }
-    }, 1800);
+    }, 1200);
   }
 
   function updateWaitingUI(roomId, hostName, guestName, bo, outOption) {
@@ -2341,20 +2359,17 @@
     document.getElementById('waitSlotGuest').classList.toggle('ready', Boolean(guestJoined));
   }
 
-  function beginCountdownToMatch() {
+  function beginSyncedCountdown(startAtTimestamp) {
     if (countdownTriggered) return;
     countdownTriggered = true;
+    syncedCountdownStartAt = Number(startAtTimestamp);
     clearInterval(waitPollTimer);
 
-    let sec = 3;
-    document.getElementById('waitCountdownText').textContent = `試合開始まで ${sec}...`;
-    playTone(587.33, 'sine', 0.12, 0.14);
-
-    countdownInterval = setInterval(() => {
-      sec -= 1;
+    const tick = () => {
+      const remMs = syncedCountdownStartAt - Date.now();
+      const sec = Math.ceil(remMs / 1000);
       if (sec > 0) {
         document.getElementById('waitCountdownText').textContent = `試合開始まで ${sec}...`;
-        playTone(587.33, 'sine', 0.12, 0.14);
       } else {
         clearInterval(countdownInterval);
         document.getElementById('waitCountdownText').textContent = 'START!';
@@ -2363,9 +2378,12 @@
           document.getElementById('viewWaiting').classList.add('hidden');
           openGameViewForInstant01();
           startOnlinePolling();
-        }, 400);
+        }, 350);
       }
-    }, 1000);
+    };
+
+    tick();
+    countdownInterval = setInterval(tick, 200);
   }
 
   function cancelWaitingLobby() {
@@ -2390,6 +2408,8 @@
 
   async function pushOnlineState() {
     if (!game || game.mode !== 'instant01' || game.instSubType !== 'online' || !game.roomId) return;
+    game.stateSeq = (game.stateSeq || 1) + 1;
+    lastAppliedStateSeq = game.stateSeq;
     const snapshot = {
       bo: game.bo,
       targetLegs: game.targetLegs,
@@ -2397,6 +2417,8 @@
       legStarter: game.legStarter,
       turn: game.turn,
       round: game.round,
+      stateSeq: game.stateSeq,
+      countdownStartAt: game.countdownStartAt || null,
       players: game.players,
       currentDarts: game.currentDarts,
       isGameOver: game.isGameOver
@@ -2410,8 +2432,9 @@
       if (!game || game.mode !== 'instant01' || game.instSubType !== 'online' || game.isGameOver) return;
       const res = await callGasApi({ action: 'syncRoom', roomId: game.roomId });
       if (res && res.ok && res.state && res.state.players) {
-        const myIdx = game.role === 'host' ? 0 : 1;
-        if (res.state.turn !== myIdx || game.players[1].name === '待機中...') {
+        const remoteSeq = Number(res.state.stateSeq || 0);
+        if (remoteSeq > lastAppliedStateSeq) {
+          lastAppliedStateSeq = remoteSeq;
           game.legStarter = res.state.legStarter;
           game.turn = res.state.turn;
           game.round = res.state.round;
@@ -2425,7 +2448,7 @@
           }
         }
       }
-    }, 2200);
+    }, 1500);
   }
 
   function hideAllOptionalContainers() {
@@ -2474,7 +2497,6 @@
       playerScore: 0,
       cpuScore: 80,
       playerMarks: { '20': 0, '19': 0, '18': 0, '17': 0, '16': 0, '15': 0, 'BULL': 0 },
-      // CPU starts with 20 and 19 OPEN (3 marks each) and 80 pts lead
       cpuMarks: { '20': 3, '19': 3, '18': 0, '17': 0, '16': 0, '15': 0, 'BULL': 0 },
       cpuLogs: ['初期盤面: CPUが20・19オープン(3マーク)＆80点リードでスタート'],
       streakQuota: modeOptions.streakQuota,
@@ -2490,7 +2512,7 @@
     const titles = {
       cu50: 'カウントアップ道場 (50R)',
       crcu50: 'クリケットCU道場 (50R)',
-      recovery2: `2ダーツ・リカバリー Lv.${game.recLv}`,
+      recovery2: `2ダーツ・リカバリー Lv.${game.recLv} (10勝クリア)`,
       inbull15: actualInbullStyle === 'inf' ? 'インブル・ハント (無限)' : 'インブル・ハント (15R)',
       crSwitch: 'CRICKET SWITCH',
       behindScn: 'BEHIND SCENARIO',
@@ -2562,7 +2584,7 @@
 
     const maxD = getMaxDartsInRound();
     if (game.currentDarts.length >= maxD) {
-      advanceRound();
+      advanceRound(false);
       if (!game || game.isGameOver) return;
     }
 
@@ -2623,15 +2645,21 @@
       if (nextScore === 0) {
         game.recCleared += 1;
         game.recTotalRoundsUsed += game.round;
-        showToast(`CLEAR! (${game.recStartScore}点フィニッシュ)`);
         renderGame();
+        if (game.recCleared >= RECOVERY_GOAL_CLEARS) {
+          game.isGameOver = true;
+          showToast(`10回達成クリア！`);
+          setTimeout(() => finishGame(true), 600);
+          return;
+        }
+        showToast(`CLEAR! (${game.recCleared} / ${RECOVERY_GOAL_CLEARS}回)`);
         setTimeout(() => {
           if (!game || game.isGameOver) return;
           game.round = 1;
           game.currentDarts = [];
           pickNextRecoveryTarget();
           renderGame();
-        }, 750);
+        }, 700);
         return;
       } else if (nextScore < 0) {
         game.recTarget = game.recStartScore;
@@ -2649,7 +2677,6 @@
         });
       }
       renderGame();
-      // Skip remaining darts immediately once all round targets are met
       if (game.switchTargets.every(t => t.cur >= t.req)) {
         showToast(`ROUND ${game.round} 目標達成！（残投スキップ）`);
         if (document.getElementById('chkAutoChange').checked) {
@@ -2721,6 +2748,7 @@
       showToast('BUST!');
       p.score = p.startOfRoundScore;
       renderGame();
+      pushOnlineState();
       setTimeout(() => evaluateInstant01LegOrTurn(), 650);
       return;
     }
@@ -2730,6 +2758,7 @@
       p.finishedDarts = p.dartsThrownInLeg;
       showToast(`${p.name} 0点フィニッシュ！（${p.finishedDarts}本）`);
       renderGame();
+      pushOnlineState();
       setTimeout(() => evaluateInstant01LegOrTurn(), 650);
       return;
     }
@@ -3169,7 +3198,7 @@
       footerEl.textContent = '2 - D A R T S   R E C O V E R Y';
       const routes = getRecoveryRoutes(game.recTarget);
       topRouteEl.innerHTML = routes.map(r => `<div class="route-chip">${r}</div>`).join('');
-      niceOutLabel.textContent = `出題 ${game.recStartScore}pt`;
+      niceOutLabel.textContent = `成功 ${game.recCleared}/${RECOVERY_GOAL_CLEARS}`;
       niceOutBadge.textContent = `失敗 ${game.recFailStreak}/3`;
 
       const pins = [0, 1].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
@@ -3177,11 +3206,11 @@
         <div class="player-hud-card active-p">
           <div style="font-weight:900;">${currentUser.username} (Lv.${game.recLv})</div>
           <div class="dart-pins">${pins}</div>
-          <div class="throw-count-row"><span>CLEARED</span><span class="throw-count-num">${game.recCleared}/${game.recQuestions}</span></div>
+          <div class="throw-count-row"><span>GOAL</span><span class="throw-count-num">${game.recCleared}/${RECOVERY_GOAL_CLEARS}</span></div>
         </div>
       `;
       const rate = game.recQuestions > 0 ? Math.round((game.recCleared / game.recQuestions) * 100) : 0;
-      subMetricsEl.innerHTML = `<span>CLEAR RATE: ${rate}%</span><span>REMAIN DARTS: ${remDartsInTurn}</span>`;
+      subMetricsEl.innerHTML = `<span>GOAL: ${game.recCleared} / ${RECOVERY_GOAL_CLEARS} CLEAR</span><span>CLEAR RATE: ${rate}%</span>`;
     } else if (game.mode === 'cu50') {
       mainScoreEl.textContent = game.totalScore;
       footerEl.textContent = 'C O U N T - U P   D O J O';
@@ -3423,10 +3452,10 @@
       const rate = game.recQuestions > 0 ? Math.round((game.recCleared / game.recQuestions) * 100) : 0;
       if (!rec.recovery2 || rate > rec.recovery2.bestRate) rec.recovery2 = { bestRate: rate };
       summaryEl.innerHTML = `
-        <div class="stat-box primary-stat"><div class="stat-label">CLEAR RATE</div><div class="stat-value">${rate}%</div><div class="stat-sub">${game.recCleared} / ${game.recQuestions} 問</div></div>
+        <div class="stat-box primary-stat"><div class="stat-label">GOAL ACHIEVED</div><div class="stat-value">${game.recCleared} / ${RECOVERY_GOAL_CLEARS}</div><div class="stat-sub">CLEAR RATE: ${rate}%</div></div>
         <div class="stat-box"><div class="stat-label">ACCOUNT RATING</div><div class="stat-value">Rt.${currentUser.rating}</div><div class="stat-sub">${currentUser.flight} FLIGHT</div></div>
       `;
-      await applySessionPerformanceToRating('recovery2', { rate, label: `${rate}%` });
+      await applySessionPerformanceToRating('recovery2', { rate, label: `${game.recCleared}/${RECOVERY_GOAL_CLEARS} (${rate}%)` });
     } else if (game.mode === 'inbull15') {
       const throws = game.history.length;
       const inBulls = game.history.filter(h => h.dart.isInBull).length;
