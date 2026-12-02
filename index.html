@@ -47,7 +47,6 @@
       box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
     }
 
-    /* Header */
     header.top-bar {
       background-color: var(--bg-topbar);
       border-bottom: 2px solid #9ca3af;
@@ -181,9 +180,10 @@
       display: none !important;
     }
 
-    /* Auth */
-    .auth-wrapper {
-      max-width: 520px;
+    .auth-wrapper,
+    .waiting-card,
+    .option-modal-card {
+      max-width: 680px;
       width: 100%;
       margin: 0 auto;
       background: #ffffff;
@@ -193,6 +193,14 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    .auth-wrapper {
+      max-width: 520px;
+    }
+
+    .waiting-card {
+      text-align: center;
     }
 
     .auth-tabs {
@@ -239,25 +247,6 @@
       align-items: center;
     }
 
-    /* Online Waiting Lobby */
-    .waiting-card,
-    .option-modal-card {
-      max-width: 680px;
-      width: 100%;
-      margin: 0 auto;
-      background: #ffffff;
-      border: 3px solid var(--border-dark);
-      box-shadow: var(--shadow-tile);
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .waiting-card {
-      text-align: center;
-    }
-
     .room-code-box {
       background: #111827;
       color: #ffffff;
@@ -295,7 +284,6 @@
       min-height: 48px;
     }
 
-    /* Hero 3-Card Row */
     .hero-toolbar {
       display: flex;
       justify-content: space-between;
@@ -389,7 +377,6 @@
     .featured-label { font-weight: 900; font-size: 0.92rem; }
     .featured-best { font-size: 0.74rem; font-weight: 800; color: var(--text-sub); white-space: nowrap; }
 
-    /* Bottom 6 Tiles */
     .bottom-tiles {
       display: grid;
       grid-template-columns: repeat(6, minmax(120px, 1fr));
@@ -678,7 +665,7 @@
       color: #ffffff;
     }
 
-    /* White-Base Cricket Layout (Reference 3f2ca9) */
+    /* White-Base Behind Scenario Cricket Layout */
     .cr-top-strip {
       display: flex;
       justify-content: space-between;
@@ -832,6 +819,58 @@
       font-size: 2.3rem;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
+    }
+
+    /* Dedicated Cricket Switch Target UI */
+    .switch-board-panel {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .switch-target-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .switch-target-box {
+      border: 3px solid #374151;
+      background: #f9fafb;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .switch-target-box.complete {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+
+    .switch-target-num {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #111827;
+    }
+
+    .switch-need-pill {
+      display: inline-block;
+      margin: 0 auto;
+      padding: 4px 12px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .switch-target-box.complete .switch-need-pill {
+      background: #16a34a;
+      color: #ffffff;
     }
 
     .cr-grid {
@@ -1188,31 +1227,50 @@
           </div>
         </div>
 
-        <!-- White-Base Cricket Layout -->
-        <div id="cricketStageWrap" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <!-- White-Base Behind Scenario Cricket Layout -->
+        <div id="behindStageWrap" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
           <div class="cr-top-strip">
             <div class="mode-header-tag">
-              <div class="mh-title" id="crModeTitle">CRICKET</div>
-              <div class="mh-round" id="crRoundLabel">1 / 5 ROUND</div>
+              <div class="mh-title" id="behindModeTitle">BEHIND SCENARIO</div>
+              <div class="mh-round" id="behindRoundLabel">1 / 5 ROUND</div>
             </div>
-            <div id="crStatusBanner" class="route-chip" style="font-size:0.9rem;">全陣地クローズ＆リードで早期勝利</div>
+            <div id="behindStatusBanner" class="route-chip" style="font-size:0.9rem;">全陣地クローズ＆リードで早期勝利</div>
           </div>
 
           <div class="cr-layout-grid">
-            <div class="cr-round-col" id="crRoundHistoryList"></div>
-            <div class="cr-matrix-col" id="crCenterMatrix"></div>
+            <div class="cr-round-col" id="behindRoundHistoryList"></div>
+            <div class="cr-matrix-col" id="behindCenterMatrix"></div>
             <div class="cr-right-col">
               <div style="display:flex; flex-direction:column; gap:6px;">
-                <div class="right-dart-pill" id="crDartPill0">-</div>
-                <div class="right-dart-pill" id="crDartPill1">-</div>
-                <div class="right-dart-pill" id="crDartPill2">-</div>
+                <div class="right-dart-pill" id="behindDartPill0">-</div>
+                <div class="right-dart-pill" id="behindDartPill1">-</div>
+                <div class="right-dart-pill" id="behindDartPill2">-</div>
               </div>
               <div class="cr-change-tile" onclick="manualNextRound()">↻ CHANGE</div>
             </div>
           </div>
 
-          <div id="crBottomScoresWrap" class="cr-bottom-bar"></div>
-          <div id="behindLogWrap" class="cpu-log-box hidden"></div>
+          <div id="behindBottomScoresWrap" class="cr-bottom-bar"></div>
+          <div id="behindLogWrap" class="cpu-log-box"></div>
+        </div>
+
+        <!-- Dedicated Cricket Switch Target UI -->
+        <div id="switchStageWrap" class="switch-board-panel hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div class="mode-header-tag">
+              <div class="mh-title">CRICKET SWITCH</div>
+              <div class="mh-round" id="switchRoundLabel">1 / 10 ROUND</div>
+            </div>
+            <div id="switchSummaryPill" class="route-chip" style="font-size:0.95rem;">達成ラウンド: 0 / 10R</div>
+          </div>
+
+          <div id="switchTargetCards" class="switch-target-cards"></div>
+
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+            <div class="right-dart-pill" id="swDartPill0">-</div>
+            <div class="right-dart-pill" id="swDartPill1">-</div>
+            <div class="right-dart-pill" id="swDartPill2">-</div>
+          </div>
         </div>
 
         <div id="crBreakdownContainer" class="cr-grid hidden"></div>
@@ -1281,7 +1339,7 @@
   // ==========================================
   // 0. FIXED GAS WEB APP URL
   // ==========================================
-  const FIXED_GAS_URL = 'https://script.google.com/macros/s/AKfycbz9cZONrO-hMq3i1EAOp3Jv8TCaVj_6V6ZVIw4yRAHnRDU6H4ayS5v7jbC4G0lxvFV7/exec';
+  const FIXED_GAS_URL = 'https://script.google.com/macros/s/REPLACE_WITH_YOUR_GAS_WEBAPP_URL/exec';
 
   function getGasUrl() {
     return FIXED_GAS_URL.includes('REPLACE_WITH_YOUR_GAS_WEBAPP_URL') ? '' : FIXED_GAS_URL.trim();
@@ -1324,7 +1382,7 @@
   // ==========================================
   // 2. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v10_full_complete';
+  const STORAGE_KEY = 'darts_dojo_v11_behind_open_switch_skip';
   let authMode = 'login';
   let currentUser = null;
 
@@ -1999,7 +2057,7 @@
       }
     } else if (type === 'info') {
       title.textContent = 'ℹ 接続・操作・クリケット終了ルールガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">01系はファットブル（50点）を採用しています。クリケット系はスコアが相手を上回り、かつ全陣地（20〜15・BULL）をクローズ/占有して相手に加点手段がない時点で勝利・終了となります。</p>`;
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">01系はファットブル（50点）を採用しています。ビハインド・シナリオでは全陣地クローズ＆リードで早期勝利となります。クリケット・スイッチでは目標達成時点で残投をスキップして次へ進みます。</p>`;
     } else {
       title.textContent = '☰ 全8モード一覧';
       renderModeCardsInSubPanel(ALL_MODES);
@@ -2373,7 +2431,8 @@
   function hideAllOptionalContainers() {
     document.getElementById('crBreakdownContainer').classList.add('hidden');
     document.getElementById('lifeBarContainer').classList.add('hidden');
-    document.getElementById('behindLogWrap').classList.add('hidden');
+    document.getElementById('behindStageWrap').classList.add('hidden');
+    document.getElementById('switchStageWrap').classList.add('hidden');
   }
 
   function startMode(modeId) {
@@ -2415,8 +2474,9 @@
       playerScore: 0,
       cpuScore: 80,
       playerMarks: { '20': 0, '19': 0, '18': 0, '17': 0, '16': 0, '15': 0, 'BULL': 0 },
-      cpuMarks: { '20': 1, '19': 1, '18': 0, '17': 0, '16': 0, '15': 0, 'BULL': 0 },
-      cpuLogs: ['初期盤面: CPUが20・19オープン＆80点リードでスタート'],
+      // CPU starts with 20 and 19 OPEN (3 marks each) and 80 pts lead
+      cpuMarks: { '20': 3, '19': 3, '18': 0, '17': 0, '16': 0, '15': 0, 'BULL': 0 },
+      cpuLogs: ['初期盤面: CPUが20・19オープン(3マーク)＆80点リードでスタート'],
       streakQuota: modeOptions.streakQuota,
       streakShieldEnabled: modeOptions.streakShield,
       streakCount: 0,
@@ -2441,7 +2501,9 @@
     hideAllOptionalContainers();
     document.getElementById('crBreakdownContainer').classList.toggle('hidden', modeId !== 'crcu50');
     document.getElementById('lifeBarContainer').classList.toggle('hidden', modeId !== 'inbull15');
-    document.getElementById('behindLogWrap').classList.toggle('hidden', modeId !== 'behindScn');
+    document.getElementById('behindStageWrap').classList.toggle('hidden', modeId !== 'behindScn');
+    document.getElementById('switchStageWrap').classList.toggle('hidden', modeId !== 'crSwitch');
+    document.getElementById('standard3ColStage').classList.toggle('hidden', modeId === 'behindScn' || modeId === 'crSwitch');
 
     ['viewMenu', 'viewResult', 'viewWaiting', 'viewModeSetup'].forEach(id => {
       document.getElementById(id).classList.add('hidden');
@@ -2581,8 +2643,20 @@
       if (parsed.crMarks > 0) {
         game.totalMarks += parsed.crMarks;
         game.switchTargets.forEach(t => {
-          if (t.num === parsed.crNum && t.cur < t.req) t.cur = Math.min(t.req, t.cur + parsed.crMarks);
+          if (t.num === parsed.crNum && t.cur < t.req) {
+            t.cur = Math.min(t.req, t.cur + parsed.crMarks);
+          }
         });
+      }
+      renderGame();
+      // Skip remaining darts immediately once all round targets are met
+      if (game.switchTargets.every(t => t.cur >= t.req)) {
+        showToast(`ROUND ${game.round} 目標達成！（残投スキップ）`);
+        if (document.getElementById('chkAutoChange').checked) {
+          clearTimeout(autoTimer);
+          autoTimer = setTimeout(() => advanceRound(true), 800);
+        }
+        return;
       }
     } else if (game.mode === 'behindScn') {
       if (parsed.crMarks > 0) {
@@ -2616,7 +2690,7 @@
         finishRoundEndLogic(true);
       } else if (document.getElementById('chkAutoChange').checked) {
         clearTimeout(autoTimer);
-        autoTimer = setTimeout(advanceRound, 1100);
+        autoTimer = setTimeout(() => advanceRound(false), 1100);
       }
     }
   }
@@ -2787,16 +2861,21 @@
       evaluateInstant01LegOrTurn();
       return;
     }
+    if (game.mode === 'crSwitch') {
+      advanceRound(true);
+      return;
+    }
     const maxD = getMaxDartsInRound();
     while (game.currentDarts.length < maxD) {
       registerDart('OUT');
       if (game.isGameOver) return;
     }
-    advanceRound();
+    advanceRound(false);
   }
 
-  function advanceRound() {
-    if (!game || game.isGameOver || game.currentDarts.length === 0) return;
+  function advanceRound(skipRemainingAllowed = false) {
+    if (!game || game.isGameOver) return;
+    if (game.currentDarts.length === 0 && !skipRemainingAllowed) return;
     clearTimeout(autoTimer);
 
     if (game.mode === 'instant01') {
@@ -2827,7 +2906,6 @@
       game.roundDartHistory.push({ round: game.round, darts: [...game.currentDarts] });
       if (game.switchTargets.every(t => t.cur >= t.req)) {
         game.switchClearedRounds += 1;
-        showToast(`ROUND ${game.round} ノルマ達成！`);
       }
       if (game.round >= 10) { finishGame(true); return; }
       game.round += 1;
@@ -2988,7 +3066,7 @@
   }
 
   // ==========================================
-  // 9. RENDER GAME STAGE (01/PRACTICE & WHITE CRICKET)
+  // 9. RENDER GAME STAGE
   // ==========================================
   function formatMarkSymbols(m) {
     if (m >= 3) return '◎';
@@ -3000,19 +3078,21 @@
   function renderGame() {
     if (!game) return;
 
-    const isCricketMode = game.mode === 'behindScn' || game.mode === 'crSwitch';
-    document.getElementById('standard3ColStage').classList.toggle('hidden', isCricketMode);
-    document.getElementById('cricketStageWrap').classList.toggle('hidden', !isCricketMode);
+    if (game.mode === 'behindScn') {
+      renderBehindStage();
+      document.getElementById('btnUndo').disabled = game.history.length === 0;
+      return;
+    }
+
+    if (game.mode === 'crSwitch') {
+      renderSwitchStage();
+      document.getElementById('btnUndo').disabled = game.history.length === 0;
+      return;
+    }
 
     const maxD = getMaxDartsInRound();
     const thrownInTurn = game.currentDarts.length;
     const remDartsInTurn = Math.max(0, maxD - thrownInTurn);
-
-    if (isCricketMode) {
-      renderCricketStage();
-      document.getElementById('btnUndo').disabled = game.history.length === 0;
-      return;
-    }
 
     const maxRText = game.maxRounds === Infinity ? '∞' : game.maxRounds;
     document.getElementById('roundDisplay').textContent = `${game.round} / ${maxRText} ROUND`;
@@ -3196,13 +3276,11 @@
     document.getElementById('btnUndo').disabled = game.history.length === 0;
   }
 
-  function renderCricketStage() {
-    document.getElementById('crModeTitle').textContent = game.mode === 'behindScn'
-      ? `BEHIND SCENARIO (${game.cpuLevel.toUpperCase()})`
-      : 'CRICKET SWITCH';
-    document.getElementById('crRoundLabel').textContent = `${game.round} / ${game.maxRounds} ROUND`;
+  function renderBehindStage() {
+    document.getElementById('behindModeTitle').textContent = `BEHIND SCENARIO (${game.cpuLevel.toUpperCase()})`;
+    document.getElementById('behindRoundLabel').textContent = `${game.round} / ${game.maxRounds} ROUND`;
 
-    const histEl = document.getElementById('crRoundHistoryList');
+    const histEl = document.getElementById('behindRoundHistoryList');
     let rowsHtml = '';
     for (let r = 1; r <= game.maxRounds; r++) {
       const rec = game.roundDartHistory.find(h => h.round === r);
@@ -3218,7 +3296,7 @@
     histEl.innerHTML = rowsHtml;
 
     for (let i = 0; i < 3; i++) {
-      const pill = document.getElementById(`crDartPill${i}`);
+      const pill = document.getElementById(`behindDartPill${i}`);
       const d = game.currentDarts[i];
       if (d) {
         pill.textContent = d.code;
@@ -3230,62 +3308,63 @@
     }
 
     const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
-    const matrixEl = document.getElementById('crCenterMatrix');
-    const bottomEl = document.getElementById('crBottomScoresWrap');
-    const statusEl = document.getElementById('crStatusBanner');
+    const closedCount = nums.filter(n => game.playerMarks[n] >= 3).length;
+    document.getElementById('behindStatusBanner').textContent = `クローズ: ${closedCount}/7 ／ 全クローズ＆リードで早期勝利`;
 
-    if (game.mode === 'behindScn') {
-      const closedCount = nums.filter(n => game.playerMarks[n] >= 3).length;
-      statusEl.textContent = `クローズ: ${closedCount}/7 ／ 逆転条件: 全クローズ＆リードで即勝利`;
-
-      matrixEl.innerHTML = nums.map(n => {
-        const pM = game.playerMarks[n];
-        const cM = game.cpuMarks[n];
-        const isClosed = pM >= 3 && cM >= 3;
-        return `
-          <div class="cr-num-row">
-            <div class="cr-mark-cell p1">${formatMarkSymbols(pM)}</div>
-            <div class="cr-center-num">${n}${isClosed ? '<span class="cr-close-bar">CLOSE</span>' : ''}</div>
-            <div class="cr-mark-cell p2">${formatMarkSymbols(cM)}</div>
-          </div>
-        `;
-      }).join('');
-
-      bottomEl.innerHTML = `
-        <div class="cr-player-score-card p1-bar">
-          <span style="font-weight:900;">👤 ${currentUser.username}</span>
-          <span class="cr-big-pts">${game.playerScore}</span>
-        </div>
-        <div class="cr-player-score-card p2-bar">
-          <span class="cr-big-pts">${game.cpuScore}</span>
-          <span style="font-weight:900;">CPU (${game.cpuLevel.toUpperCase()}) 👤</span>
+    document.getElementById('behindCenterMatrix').innerHTML = nums.map(n => {
+      const pM = game.playerMarks[n];
+      const cM = game.cpuMarks[n];
+      const isClosed = pM >= 3 && cM >= 3;
+      return `
+        <div class="cr-num-row">
+          <div class="cr-mark-cell p1">${formatMarkSymbols(pM)}</div>
+          <div class="cr-center-num">${n}${isClosed ? '<span class="cr-close-bar">CLOSE</span>' : ''}</div>
+          <div class="cr-mark-cell p2">${formatMarkSymbols(cM)}</div>
         </div>
       `;
-      document.getElementById('behindLogWrap').innerHTML = game.cpuLogs.map(l => `<div>・${l}</div>`).join('');
-    } else if (game.mode === 'crSwitch') {
-      statusEl.textContent = `達成ラウンド: ${game.switchClearedRounds} / ${game.round}R（総マーク: ${game.totalMarks}）`;
-      matrixEl.innerHTML = nums.map(n => {
-        const tgt = game.switchTargets.find(t => t.num === n);
-        const done = tgt && tgt.cur >= tgt.req;
-        return `
-          <div class="cr-num-row">
-            <div class="cr-mark-cell p1">${tgt ? `${tgt.cur}/${tgt.req}M` : ''}</div>
-            <div class="cr-center-num">${n}${done ? '<span class="cr-close-bar">OK</span>' : ''}</div>
-            <div class="cr-mark-cell p2">${tgt ? 'TARGET' : ''}</div>
-          </div>
-        `;
-      }).join('');
+    }).join('');
 
-      bottomEl.innerHTML = `
-        <div class="cr-player-score-card p1-bar">
-          <span style="font-weight:900;">👤 ${currentUser.username} (MARKS)</span>
-          <span class="cr-big-pts">${game.totalMarks}</span>
-        </div>
-        <div class="cr-player-score-card p2-bar">
-          <span class="cr-big-pts">${game.switchClearedRounds} / 10</span>
-          <span style="font-weight:900;">CLEARED ROUNDS</span>
+    document.getElementById('behindBottomScoresWrap').innerHTML = `
+      <div class="cr-player-score-card p1-bar">
+        <span style="font-weight:900;">👤 ${currentUser.username}</span>
+        <span class="cr-big-pts">${game.playerScore}</span>
+      </div>
+      <div class="cr-player-score-card p2-bar">
+        <span class="cr-big-pts">${game.cpuScore}</span>
+        <span style="font-weight:900;">CPU (${game.cpuLevel.toUpperCase()}) 👤</span>
+      </div>
+    `;
+    document.getElementById('behindLogWrap').innerHTML = game.cpuLogs.map(l => `<div>・${l}</div>`).join('');
+  }
+
+  function renderSwitchStage() {
+    document.getElementById('switchRoundLabel').textContent = `${game.round} / 10 ROUND`;
+    document.getElementById('switchSummaryPill').textContent = `達成ラウンド: ${game.switchClearedRounds} / 10R`;
+
+    const cardsEl = document.getElementById('switchTargetCards');
+    cardsEl.innerHTML = game.switchTargets.map(t => {
+      const remain = Math.max(0, t.req - t.cur);
+      const isDone = remain === 0;
+      return `
+        <div class="switch-target-box ${isDone ? 'complete' : ''}">
+          <div style="font-size:0.78rem; font-weight:900; color:var(--text-sub);">目標ナンバー</div>
+          <div class="switch-target-num">${t.num}</div>
+          <div class="switch-need-pill">${isDone ? '達成！' : `あと ${remain} マーク必要`}</div>
+          <div style="font-size:0.82rem; font-weight:800; color:var(--text-sub);">現在 ${t.cur} / 必要 ${t.req} マーク</div>
         </div>
       `;
+    }).join('');
+
+    for (let i = 0; i < 3; i++) {
+      const pill = document.getElementById(`swDartPill${i}`);
+      const d = game.currentDarts[i];
+      if (d) {
+        pill.textContent = d.code;
+        pill.className = 'right-dart-pill ' + (d.isBull ? 'bull' : 'hit');
+      } else {
+        pill.textContent = String(i + 1);
+        pill.className = 'right-dart-pill';
+      }
     }
   }
 
