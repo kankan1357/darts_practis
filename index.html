@@ -1417,7 +1417,7 @@
   // ==========================================
   // 2. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v14_first_second_blink';
+  const STORAGE_KEY = 'darts_dojo_v15_fewer_darts_win_fix';
   let authMode = 'login';
   let currentUser = null;
 
@@ -2091,7 +2091,7 @@
       }
     } else if (type === 'info') {
       title.textContent = 'ℹ 接続・操作・オンライン対戦ガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">対戦では先攻が青枠・後攻が赤枠で表示され、現在出番のプレイヤー枠が点滅します。レートや戦績はスプレッドシートへ保存されます。</p>`;
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">インスタント01では、先攻・後攻のうち「より少ない投数で0点にした側」が勝利となり、全く同じ投数で0点にした場合はドローでそのレグをやり直します。</p>`;
     } else {
       title.textContent = '☰ 全8モード一覧';
       renderModeCardsInSubPanel(ALL_MODES);
@@ -2779,7 +2779,9 @@
     }
   }
 
+  // Fixed Instant 01 Throw & Fewer-Darts Win Evaluation
   function handleInstant01Throw(parsed) {
+    clearTimeout(autoTimer);
     const pIdx = game.turn;
     const p = game.players[pIdx];
 
@@ -2806,7 +2808,7 @@
       p.score = p.startOfRoundScore;
       renderGame();
       broadcastOnlineState('BUST!');
-      setTimeout(() => evaluateInstant01LegOrTurn(), 650);
+      autoTimer = setTimeout(() => evaluateInstant01LegOrTurn(), 650);
       return;
     }
 
@@ -2817,8 +2819,20 @@
       showToast(msg);
       renderGame();
       broadcastOnlineState(msg);
-      setTimeout(() => evaluateInstant01LegOrTurn(), 650);
+      autoTimer = setTimeout(() => evaluateInstant01LegOrTurn(), 650);
       return;
+    }
+
+    // If second player already threw as many darts as first player's finish without reaching 0, second player can no longer tie or win
+    const firstIdx = game.legStarter;
+    const firstP = game.players[firstIdx];
+    if (game.instSubType !== 'solo' && pIdx !== firstIdx && firstP.finishedDarts !== null) {
+      if (p.dartsThrownInLeg >= firstP.finishedDarts) {
+        renderGame();
+        broadcastOnlineState();
+        autoTimer = setTimeout(() => evaluateInstant01LegOrTurn(), 650);
+        return;
+      }
     }
 
     renderGame();
@@ -2826,7 +2840,6 @@
 
     if (game.currentDarts.length >= 3) {
       if (document.getElementById('chkAutoChange').checked) {
-        clearTimeout(autoTimer);
         autoTimer = setTimeout(() => evaluateInstant01LegOrTurn(), 950);
       }
     }
@@ -2834,7 +2847,7 @@
 
   function evaluateInstant01LegOrTurn() {
     clearTimeout(autoTimer);
-    if (!game || game.mode !== 'instant01') return;
+    if (!game || game.mode !== 'instant01' || game.isGameOver) return;
 
     if (game.instSubType === 'solo') {
       const p0 = game.players[0];
@@ -2869,6 +2882,7 @@
     const secondP = game.players[secondIdx];
 
     if (game.turn === firstIdx) {
+      // First player finished their turn -> hand over to second player
       firstP.startOfRoundScore = firstP.score;
       game.turn = secondIdx;
       game.currentDarts = [];
@@ -2878,24 +2892,31 @@
       return;
     }
 
+    // Second player finished their turn in this round
     secondP.startOfRoundScore = secondP.score;
 
-    if (firstP.finishedDarts !== null || secondP.finishedDarts !== null) {
-      if (firstP.finishedDarts !== null && secondP.finishedDarts === null) {
+    const fDarts = firstP.finishedDarts;
+    const sDarts = secondP.finishedDarts;
+
+    if (fDarts !== null || sDarts !== null) {
+      if (fDarts !== null && sDarts === null) {
+        // First player finished (e.g., 2 darts) and second player failed to finish (even after 3 darts)
         awardInstant01Leg(firstIdx);
         return;
-      } else if (firstP.finishedDarts === null && secondP.finishedDarts !== null) {
+      } else if (fDarts === null && sDarts !== null) {
+        // First player did not finish, second player finished
         awardInstant01Leg(secondIdx);
         return;
       } else {
-        if (firstP.finishedDarts < secondP.finishedDarts) {
+        // Both finished in the same round -> fewer darts wins!
+        if (Number(fDarts) < Number(sDarts)) {
           awardInstant01Leg(firstIdx);
           return;
-        } else if (secondP.finishedDarts < firstP.finishedDarts) {
+        } else if (Number(sDarts) < Number(fDarts)) {
           awardInstant01Leg(secondIdx);
           return;
         } else {
-          const drawMsg = `同本数ドロー（${firstP.finishedDarts}本）！先攻・後攻そのままでやり直し`;
+          const drawMsg = `同本数ドロー（${fDarts}本 vs ${sDarts}本）！先攻・後攻そのままでやり直し`;
           showToast(drawMsg);
           resetInstant01Leg(game.legStarter, drawMsg);
           return;
@@ -2903,6 +2924,7 @@
       }
     }
 
+    // Neither player reached 0 -> advance to next round, back to firstIdx
     game.turn = firstIdx;
     game.round += 1;
     game.currentDarts = [];
@@ -2913,8 +2935,11 @@
 
   function awardInstant01Leg(winnerIdx) {
     const winner = game.players[winnerIdx];
+    const fInfo = game.players[game.legStarter].finishedDarts;
+    const sInfo = game.players[1 - game.legStarter].finishedDarts;
     winner.legsWon += 1;
-    const legMsg = `LEG獲得: ${winner.name} (${game.players[0].legsWon} - ${game.players[1].legsWon})`;
+    const detail = (fInfo !== null && sInfo !== null) ? ` [${fInfo}本 vs ${sInfo}本]` : '';
+    const legMsg = `LEG獲得: ${winner.name}${detail} (${game.players[0].legsWon} - ${game.players[1].legsWon})`;
     showToast(legMsg);
 
     if (winner.legsWon >= game.targetLegs) {
@@ -3248,13 +3273,13 @@
           </div>
         `;
       } else {
-        // Order cards so First (Blue) is top, Second (Red) is bottom; blink active turn card
         const orderIndices = [game.legStarter, 1 - game.legStarter];
         leftCardsEl.innerHTML = orderIndices.map((pIdx, pos) => {
           const p = game.players[pIdx];
           const isFirst = pos === 0;
           const isTurn = game.turn === pIdx;
           const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn && isTurn ? 'used' : ''}">🎯</span>`).join('');
+          const statusLabel = p.finishedDarts !== null ? `上がり(${p.finishedDarts}本)` : (isTurn ? '★ 出番中' : '待機中');
           return `
             <div class="player-hud-card ${isFirst ? 'role-first' : 'role-second'} ${isTurn ? 'turn-blink' : ''}">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-weight:900; font-size:0.9rem;">
@@ -3263,7 +3288,7 @@
               </div>
               <div class="dart-pins">${pins}</div>
               <div class="throw-count-row">
-                <span>${isTurn ? '★ 出番中' : '待機中'} / THROW</span>
+                <span>${statusLabel}</span>
                 <span class="throw-count-num">${p.dartsThrownInLeg}</span>
               </div>
             </div>
