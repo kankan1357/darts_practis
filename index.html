@@ -1416,7 +1416,7 @@
   // ==========================================
   // 2. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v16_cu_fatbull_cricket_tactics_choukyou';
+  const STORAGE_KEY = 'darts_dojo_v17_behind_lockout_super_3_9';
   let authMode = 'login';
   let currentUser = null;
 
@@ -1875,7 +1875,7 @@
       easy: '初級 (~1.9 MPR)',
       mid: '中級 (~2.6 MPR)',
       hard: '上級 (~3.4 MPR)',
-      super: '超級 (5〜9 RPM帯)'
+      super: '超級 (3〜9 RPM)'
     }[lv] || lv;
   }
 
@@ -1996,7 +1996,7 @@
             <button class="opt-pill ${modeOptions.behindCpu === 'easy' ? 'active' : ''}" onclick="modeOptions.behindCpu='easy'; openModeOptionSetup('behindScn')">初級 (~1.9 MPR)</button>
             <button class="opt-pill ${modeOptions.behindCpu === 'mid' ? 'active' : ''}" onclick="modeOptions.behindCpu='mid'; openModeOptionSetup('behindScn')">中級 (~2.6 MPR)</button>
             <button class="opt-pill ${modeOptions.behindCpu === 'hard' ? 'active' : ''}" onclick="modeOptions.behindCpu='hard'; openModeOptionSetup('behindScn')">上級 (~3.4 MPR)</button>
-            <button class="opt-pill ${modeOptions.behindCpu === 'super' ? 'active' : ''}" onclick="modeOptions.behindCpu='super'; openModeOptionSetup('behindScn')">超級 (5〜9 RPM帯)</button>
+            <button class="opt-pill ${modeOptions.behindCpu === 'super' ? 'active' : ''}" onclick="modeOptions.behindCpu='super'; openModeOptionSetup('behindScn')">超級 (3〜9 RPM)</button>
           </div>
         </div>
       `;
@@ -2100,7 +2100,7 @@
       }
     } else if (type === 'info') {
       title.textContent = 'ℹ 接続・操作・クリケット戦術ガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">カウントアップ道場・01系はファットブル（S-BULL/D-BULLともに50点）を採用しています。クリケットCPUは「リード時はカット優先・ビハインド時は加点優先・上位ナンバー（20→BULL）順」の定石に基づいて思考します。</p>`;
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">カウントアップ道場・01系はファットブル（S-BULL/D-BULLともに50点）を採用しています。ビハインド・シナリオではCPUがリードし、プレイヤーが加点できない状態になった場合も即座に終了します。</p>`;
     } else {
       title.textContent = '☰ 全8モード一覧';
       renderModeCardsInSubPanel(ALL_MODES);
@@ -2251,12 +2251,21 @@
     }
   }
 
+  // Player wins early when player leads score AND owns/closes all numbers
   function checkCricketEarlyWin() {
     if (!game || game.mode !== 'behindScn') return false;
     const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
     const allPlayerClosedOrOwned = nums.every(n => game.playerMarks[n] >= 3);
     const opponentHasNoScoringPath = nums.every(n => game.playerMarks[n] >= 3);
     return allPlayerClosedOrOwned && opponentHasNoScoringPath && game.playerScore > game.cpuScore;
+  }
+
+  // Game ends early when CPU leads score AND player has no scoring path (all numbers closed/owned by CPU)
+  function checkBehindCpuLockoutEnd() {
+    if (!game || game.mode !== 'behindScn') return false;
+    const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
+    const playerHasNoScoringPath = nums.every(n => game.cpuMarks[n] >= 3);
+    return game.cpuScore > game.playerScore && playerHasNoScoringPath;
   }
 
   // ==========================================
@@ -2654,7 +2663,6 @@
       if (!game || game.isGameOver) return;
     }
 
-    // Fat bull (50 pts) applies to CU dojo, 01 modes, and 80pt streak quota
     const isFatBull = game.mode === 'cu50' || game.mode === 'instant01' || game.mode === 'recovery2' || (game.mode === 'streakChg' && game.streakQuota === '80');
     const parsed = parseDartCode(code, isFatBull);
     playHitSound(code);
@@ -2769,6 +2777,14 @@
         game.isGameOver = true;
         renderGame();
         showToast('全陣地クローズ＆スコアリードで早期逆転勝利！');
+        setTimeout(() => finishGame(true), 600);
+        return;
+      }
+      if (checkBehindCpuLockoutEnd()) {
+        game.roundDartHistory.push({ round: game.round, darts: [...game.currentDarts] });
+        game.isGameOver = true;
+        renderGame();
+        showToast('CPUリード＆プレイヤー加点不可のためゲーム終了');
         setTimeout(() => finishGame(true), 600);
         return;
       }
@@ -3034,13 +3050,13 @@
 
     if (game.mode === 'behindScn') {
       game.roundDartHistory.push({ round: game.round, darts: [...game.currentDarts] });
-      if (checkCricketEarlyWin()) {
+      if (checkCricketEarlyWin() || checkBehindCpuLockoutEnd()) {
         game.isGameOver = true;
         finishGame(true);
         return;
       }
       runCpuTurn();
-      if (checkCricketEarlyWin() || game.round >= 5) {
+      if (checkCricketEarlyWin() || checkBehindCpuLockoutEnd() || game.round >= 5) {
         game.isGameOver = true;
         finishGame(true);
         return;
@@ -3100,21 +3116,21 @@
       if (game.switchTargets.every(t => t.cur >= t.req)) game.switchClearedRounds += 1;
       finishGame(true);
     } else if (game.mode === 'behindScn') {
-      if (!checkCricketEarlyWin()) runCpuTurn();
+      if (!checkCricketEarlyWin() && !checkBehindCpuLockoutEnd()) runCpuTurn();
       finishGame(true);
     } else {
       finishGame(isCompleted);
     }
   }
 
-  // Cricket Strategy Guide & Super (5-9 RPM) CPU AI
+  // Cricket Strategy Guide & Super (3-9 RPM) CPU AI
   function runCpuTurn() {
     const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
     const cfg = {
       easy:  { marks: 2, cutChance: 0.35, pushChance: 0.55 },
       mid:   { marks: 3, cutChance: 0.65, pushChance: 0.70 },
       hard:  { marks: 4, cutChance: 0.80, pushChance: 0.82 },
-      super: { marks: Math.floor(Math.random() * 5) + 5, cutChance: 0.90, pushChance: 0.92 } // 5 to 9 marks per turn
+      super: { marks: Math.floor(Math.random() * 7) + 3, cutChance: 0.85, pushChance: 0.88 } // 3 to 9 marks per turn
     }[game.cpuLevel] || { marks: 3, cutChance: 0.65, pushChance: 0.70 };
 
     let remMarks = cfg.marks;
@@ -3128,21 +3144,17 @@
       let chosenNum = null;
 
       if (allCpuClosed && cpuLeading) {
-        // All CPU targets closed and ahead in score -> game ends
         break;
       }
 
       if (cpuLeading) {
-        // Leading: prioritize cutting opponent's open numbers from highest down
         const openByPlayer = nums.find(n => game.playerMarks[n] > 0 && game.cpuMarks[n] < 3);
         if (openByPlayer && Math.random() < cfg.cutChance) {
           chosenNum = openByPlayer;
         } else if (remainingTargetsForCpu.length > 0) {
-          // Close remaining targets top-down (20 -> BULL)
           chosenNum = remainingTargetsForCpu[0];
         }
       } else {
-        // Behind or tied: push own open numbers first, then open highest unclosed number
         const openByCpu = nums.find(n => game.cpuMarks[n] >= 3 && game.playerMarks[n] < 3);
         const highestAvailable = nums.find(n => !(game.cpuMarks[n] >= 3 && game.playerMarks[n] >= 3));
         if (openByCpu && Math.random() < cfg.pushChance) {
@@ -3489,7 +3501,7 @@
 
     const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
     const closedCount = nums.filter(n => game.playerMarks[n] >= 3).length;
-    document.getElementById('behindStatusBanner').textContent = `クローズ: ${closedCount}/7 ／ 全クローズ＆リードで早期勝利`;
+    document.getElementById('behindStatusBanner').textContent = `クローズ: ${closedCount}/7 ／ 逆転または加点不可で終了`;
 
     document.getElementById('behindCenterMatrix').innerHTML = nums.map(n => {
       const pM = game.playerMarks[n];
@@ -3629,7 +3641,7 @@
       const won = checkCricketEarlyWin() || (game.playerScore > game.cpuScore && Object.values(game.playerMarks).every(m => m >= 3));
       if (won) rec.behindScn = { clears: (rec.behindScn?.clears || 0) + 1 };
       summaryEl.innerHTML = `
-        <div class="stat-box primary-stat"><div class="stat-label">SCENARIO RESULT</div><div class="stat-value" style="font-size:2rem;">${won ? '逆転勝利!' : '未達成'}</div><div class="stat-sub">${game.playerScore} vs ${game.cpuScore}</div></div>
+        <div class="stat-box primary-stat"><div class="stat-label">SCENARIO RESULT</div><div class="stat-value" style="font-size:2rem;">${won ? '逆転勝利!' : 'ゲーム終了'}</div><div class="stat-sub">${game.playerScore} vs ${game.cpuScore}</div></div>
         <div class="stat-box"><div class="stat-label">ACCOUNT RATING</div><div class="stat-value">Rt.${currentUser.rating}</div><div class="stat-sub">${currentUser.flight} FLIGHT</div></div>
       `;
       await applySessionPerformanceToRating('behindScn', { bonus: won ? 3 : -1, label: won ? 'WIN' : 'LOSE' });
