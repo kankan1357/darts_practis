@@ -1416,7 +1416,7 @@
   // ==========================================
   // 2. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v17_behind_lockout_super_3_9';
+  const STORAGE_KEY = 'darts_dojo_v18_ble_multi_service_notify';
   let authMode = 'login';
   let currentUser = null;
 
@@ -2099,8 +2099,8 @@
         `;
       }
     } else if (type === 'info') {
-      title.textContent = 'ℹ 接続・操作・クリケット戦術ガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">カウントアップ道場・01系はファットブル（S-BULL/D-BULLともに50点）を採用しています。ビハインド・シナリオではCPUがリードし、プレイヤーが加点できない状態になった場合も即座に終了します。</p>`;
+      title.textContent = 'ℹ 接続・操作・BLE接続ガイド';
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">DARTSLIVE Homeの電源を入れた状態で「BLE 接続」を押してください。全Notifyサービスを自動探索して接続します。もし反応が違う場合は「⚙ ＞ BLE 一括割当」でセグメントを登録してください。</p>`;
     } else {
       title.textContent = '☰ 全8モード一覧';
       renderModeCardsInSubPanel(ALL_MODES);
@@ -2130,54 +2130,124 @@
   }
 
   // ==========================================
-  // 6. WEB BLUETOOTH
+  // 6. WEB BLUETOOTH (MULTI-SERVICE AUTO DISCOVERY)
   // ==========================================
-  const DLH_SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
-  const DLH_CHAR_UUID    = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+  const CANDIDATE_BLE_SERVICES = [
+    '6e400001-b5a3-f393-e0a9-e50e24dcca9e', // Nordic UART (DARTSLIVE Home standard)
+    '40301010-0000-1000-8000-00805f9b34fb', // DARTSLIVE custom service variant
+    '0000ffe0-0000-1000-8000-00805f9b34fb', // Common BLE serial variant
+    '0000fff0-0000-1000-8000-00805f9b34fb'
+  ];
+
+  function extractSegmentByte(bytes) {
+    if (!bytes || bytes.length === 0) return null;
+    if (bytes.length >= 3) {
+      // Standard 3-byte packet [0x02, 0x01, seg] or similar
+      if (bytes[2] !== 0x00) return bytes[2];
+    }
+    if (bytes.length >= 2 && bytes[1] !== 0x00 && bytes[0] <= 0x04) {
+      return bytes[1];
+    }
+    return bytes[bytes.length - 1];
+  }
+
+  function handleBlePacket(ev) {
+    const val = new Uint8Array(ev.target.value.buffer);
+    if (val.length === 0) return;
+
+    const hexStr = Array.from(val).map(b => b.toString(16).padStart(2, '0')).join(' ');
+    const rawEl = document.getElementById('lastBleRaw');
+    if (rawEl) rawEl.textContent = 'RAW: ' + hexStr;
+
+    const segByte = extractSegmentByte(val);
+    if (segByte === null) return;
+    lastRawHexValue = segByte;
+
+    if (bleMapperActive) {
+      const mapperHexEl = document.getElementById('mapperLastHex');
+      if (mapperHexEl) mapperHexEl.textContent = `受信HEX: 0x${segByte.toString(16).padStart(2, '0')} (${hexStr})`;
+      const targetCode = SEQUENCE_TARGETS[bleSeqIndex];
+      if (targetCode) {
+        assignHexToTarget(segByte, targetCode);
+        if (bleSeqIndex < SEQUENCE_TARGETS.length - 1) bleSeqIndex += 1;
+        renderBleMapperBody(document.getElementById('subPanelBody'));
+      }
+      return;
+    }
+
+    const activeMap = getActiveBleMap();
+    const code = activeMap[segByte];
+    if (code === 'CHANGE') manualNextRound();
+    else if (code) registerDart(code);
+  }
 
   document.getElementById('btnConnectBle').addEventListener('click', async () => {
-    if (!navigator.bluetooth) { showToast('Web Bluetooth非対応ブラウザです'); return; }
+    if (!navigator.bluetooth) {
+      showToast('Web Bluetooth非対応ブラウザです（Chromeを使用してください）');
+      return;
+    }
     try {
-      const device = await navigator.bluetooth.requestDevice({
-        filters: [{ namePrefix: 'DARTSLIVE' }],
-        optionalServices: [DLH_SERVICE_UUID]
-      });
+      let device = null;
+      try {
+        device = await navigator.bluetooth.requestDevice({
+          filters: [{ namePrefix: 'DARTSLIVE' }, { namePrefix: 'DLH' }],
+          optionalServices: CANDIDATE_BLE_SERVICES
+        });
+      } catch (filterErr) {
+        // Fallback: allow selecting any nearby BLE device if advertised name differs
+        if (filterErr && filterErr.name === 'NotFoundError') {
+          device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: CANDIDATE_BLE_SERVICES
+          });
+        } else {
+          throw filterErr;
+        }
+      }
+
+      if (!device) return;
+
       device.addEventListener('gattserverdisconnected', () => {
         document.getElementById('bleDot').classList.remove('connected');
         document.getElementById('bleText').textContent = 'BOARD OFFLINE';
+        showToast('DARTSLIVE Homeが切断されました');
       });
+
+      showToast('ボードへ接続中...');
       const server = await device.gatt.connect();
-      const service = await server.getPrimaryService(DLH_SERVICE_UUID);
-      const char = await service.getCharacteristic(DLH_CHAR_UUID);
-      await char.startNotifications();
-      char.addEventListener('characteristicvaluechanged', (ev) => {
-        const val = new Uint8Array(ev.target.value.buffer);
-        document.getElementById('lastBleRaw').textContent = 'RAW: ' + Array.from(val).map(b => b.toString(16).padStart(2, '0')).join(' ');
-        const segByte = val.length >= 3 ? val[2] : val[0];
-        lastRawHexValue = segByte;
+      const services = await server.getPrimaryServices();
 
-        if (bleMapperActive) {
-          const mapperHexEl = document.getElementById('mapperLastHex');
-          if (mapperHexEl) mapperHexEl.textContent = `受信HEX: 0x${segByte.toString(16).padStart(2, '0')}`;
-          const targetCode = SEQUENCE_TARGETS[bleSeqIndex];
-          if (targetCode) {
-            assignHexToTarget(segByte, targetCode);
-            if (bleSeqIndex < SEQUENCE_TARGETS.length - 1) bleSeqIndex += 1;
-            renderBleMapperBody(document.getElementById('subPanelBody'));
+      let subscribedCount = 0;
+      for (const svc of services) {
+        try {
+          const chars = await svc.getCharacteristics();
+          for (const ch of chars) {
+            if (ch.properties.notify || ch.properties.indicate) {
+              await ch.startNotifications();
+              ch.addEventListener('characteristicvaluechanged', handleBlePacket);
+              subscribedCount += 1;
+            }
           }
-          return;
+        } catch (svcErr) {
+          console.warn('Service char scan skipped:', svc.uuid, svcErr);
         }
+      }
 
-        const activeMap = getActiveBleMap();
-        const code = activeMap[segByte];
-        if (code === 'CHANGE') manualNextRound();
-        else if (code) registerDart(code);
-      });
+      if (subscribedCount === 0) {
+        showToast('接続できましたが通知チャンネルが見つかりませんでした');
+        return;
+      }
+
       document.getElementById('bleDot').classList.add('connected');
-      document.getElementById('bleText').textContent = device.name || 'DLH CONNECTED';
-      showToast('DARTSLIVE Homeに接続しました');
-    } catch {
-      showToast('BLE接続をキャンセルしました');
+      document.getElementById('bleText').textContent = `${device.name || 'DLH'} (${subscribedCount}ch)`;
+      showToast(`DARTSLIVE Homeに接続しました（${subscribedCount}チャンネル受信待機）`);
+    } catch (err) {
+      console.error('BLE Connect Error:', err);
+      if (err && err.name === 'NotFoundError') {
+        showToast('デバイス選択がキャンセルされました');
+      } else {
+        showToast(`BLE接続エラー: ${err.message || err}`);
+      }
     }
   });
 
@@ -2251,7 +2321,6 @@
     }
   }
 
-  // Player wins early when player leads score AND owns/closes all numbers
   function checkCricketEarlyWin() {
     if (!game || game.mode !== 'behindScn') return false;
     const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
@@ -2260,7 +2329,6 @@
     return allPlayerClosedOrOwned && opponentHasNoScoringPath && game.playerScore > game.cpuScore;
   }
 
-  // Game ends early when CPU leads score AND player has no scoring path (all numbers closed/owned by CPU)
   function checkBehindCpuLockoutEnd() {
     if (!game || game.mode !== 'behindScn') return false;
     const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
@@ -3123,14 +3191,13 @@
     }
   }
 
-  // Cricket Strategy Guide & Super (3-9 RPM) CPU AI
   function runCpuTurn() {
     const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
     const cfg = {
       easy:  { marks: 2, cutChance: 0.35, pushChance: 0.55 },
       mid:   { marks: 3, cutChance: 0.65, pushChance: 0.70 },
       hard:  { marks: 4, cutChance: 0.80, pushChance: 0.82 },
-      super: { marks: Math.floor(Math.random() * 7) + 3, cutChance: 0.85, pushChance: 0.88 } // 3 to 9 marks per turn
+      super: { marks: Math.floor(Math.random() * 7) + 3, cutChance: 0.85, pushChance: 0.88 }
     }[game.cpuLevel] || { marks: 3, cutChance: 0.65, pushChance: 0.70 };
 
     let remMarks = cfg.marks;
