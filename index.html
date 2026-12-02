@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DARTS DOJO - Complete System</title>
+  <title>DARTS DOJO - Complete System (PeerJS Online)</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
       --bg-outer: #374151;
@@ -1100,7 +1101,7 @@
 
     <!-- 0.5 ONLINE MATCH WAITING LOBBY & COUNTDOWN -->
     <section id="viewWaiting" class="waiting-card hidden">
-      <div style="font-size:0.8rem; font-weight:900; color:#0891b2; letter-spacing:0.08em;">INSTANT 01 ONLINE ROOM</div>
+      <div style="font-size:0.8rem; font-weight:900; color:#0891b2; letter-spacing:0.08em;">INSTANT 01 ONLINE ROOM (P2P)</div>
       <h2 style="font-size:1.45rem; font-weight:900;">対戦相手待機中</h2>
 
       <div>
@@ -1331,10 +1332,11 @@
 
 <script>
   // ==========================================
-  // 0. FIXED GAS WEB APP URL
+  // 0. FIXED GAS URL & CONSTANTS
   // ==========================================
   const FIXED_GAS_URL = 'https://script.google.com/macros/s/AKfycbz9cZONrO-hMq3i1EAOp3Jv8TCaVj_6V6ZVIw4yRAHnRDU6H4ayS5v7jbC4G0lxvFV7/exec';
   const RECOVERY_GOAL_CLEARS = 10;
+  const PEER_PREFIX = 'dartsdojo-101-';
 
   function getGasUrl() {
     return FIXED_GAS_URL.trim();
@@ -1377,7 +1379,7 @@
   // ==========================================
   // 2. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v12_recovery10_online_sync';
+  const STORAGE_KEY = 'darts_dojo_v13_peerjs_plan_b';
   let authMode = 'login';
   let currentUser = null;
 
@@ -1526,8 +1528,7 @@
   }
 
   function logoutUser() {
-    clearWaitingTimers();
-    clearInterval(onlinePollTimer);
+    cleanupPeerSession();
     const store = loadStore();
     store.sessionUserId = null;
     saveStore(store);
@@ -1885,7 +1886,7 @@
           <div class="option-row">
             <button class="opt-pill ${modeOptions.instPlayType === 'solo' ? 'active' : ''}" onclick="modeOptions.instPlayType='solo'; openModeOptionSetup('instant01')">ソロ最小投数</button>
             <button class="opt-pill ${modeOptions.instPlayType === 'local2p' ? 'active' : ''}" onclick="modeOptions.instPlayType='local2p'; openModeOptionSetup('instant01')">ローカル2人対戦</button>
-            <button class="opt-pill ${modeOptions.instPlayType === 'online' ? 'active' : ''}" onclick="modeOptions.instPlayType='online'; openModeOptionSetup('instant01')">オンライン対戦</button>
+            <button class="opt-pill ${modeOptions.instPlayType === 'online' ? 'active' : ''}" onclick="modeOptions.instPlayType='online'; openModeOptionSetup('instant01')">オンライン対戦 (P2P)</button>
           </div>
         </div>
         <div>
@@ -1905,7 +1906,7 @@
           </div>
         </div>
         <div id="onlineRoomActionBox" class="${modeOptions.instPlayType === 'online' ? '' : 'hidden'}" style="background:#f8fafc; border:2px solid #cbd5e1; padding:12px;">
-          <div style="margin-bottom:8px;">オンラインルーム操作:</div>
+          <div style="margin-bottom:8px;">オンラインルーム操作（PeerJSリアルタイム同期）:</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <button class="btn-primary" onclick="createOnlineRoom()">ホストとしてルーム作成（待機画面へ）</button>
             <input id="inpJoinRoomId" type="text" placeholder="4桁ルームID" style="width:110px; padding:6px 8px; border:2px solid #374151; font-weight:800;" />
@@ -2051,8 +2052,8 @@
         `;
       }
     } else if (type === 'info') {
-      title.textContent = 'ℹ 接続・操作・クリケット終了ルールガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">2ダーツ・リカバリーは10回成功でクリアとなります。ビハインド・シナリオでは全陣地クローズ＆リードで早期勝利となります。クリケット・スイッチでは目標達成時点で残投をスキップして次へ進みます。</p>`;
+      title.textContent = 'ℹ 接続・操作・オンライン対戦ガイド';
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">オンライン対戦はPeerJSによるリアルタイムP2P通信を使用し、カウントダウン開始やターン交代・3投目完了・同本数ドローを同期します。レートや戦績はスプレッドシートへ保存されます。</p>`;
     } else {
       title.textContent = '☰ 全8モード一覧';
       renderModeCardsInSubPanel(ALL_MODES);
@@ -2212,22 +2213,36 @@
   }
 
   // ==========================================
-  // 8. GAME ENGINE & SYNCHRONIZED ONLINE LOBBY
+  // 8. PEERJS P2P ONLINE ENGINE & GAME ENGINE
   // ==========================================
   let game = null;
   let autoTimer = null;
-  let onlinePollTimer = null;
-  let waitPollTimer = null;
   let countdownInterval = null;
   let countdownTriggered = false;
-  let syncedCountdownStartAt = null;
-  let lastAppliedStateSeq = -1;
 
-  function clearWaitingTimers() {
-    clearInterval(waitPollTimer);
+  let peerInstance = null;
+  let peerConn = null;
+  let peerConnected = false;
+
+  function cleanupPeerSession() {
+    clearTimeout(autoTimer);
     clearInterval(countdownInterval);
     countdownTriggered = false;
-    syncedCountdownStartAt = null;
+    peerConnected = false;
+    if (peerConn) {
+      try { peerConn.close(); } catch {}
+      peerConn = null;
+    }
+    if (peerInstance) {
+      try { peerInstance.destroy(); } catch {}
+      peerInstance = null;
+    }
+  }
+
+  function sendPeerMessage(msg) {
+    if (peerConn && peerConn.open) {
+      peerConn.send(msg);
+    }
   }
 
   function buildInstant01State(subType, roomId = null, role = 'host', hostName = null, guestName = null) {
@@ -2245,7 +2260,6 @@
       legStarter: 0,
       turn: 0,
       round: 1,
-      stateSeq: 1,
       maxRounds: Infinity,
       players: [
         { name: hostName || currentUser.username, score: 101, startOfRoundScore: 101, dartsThrownInLeg: 0, finishedDarts: null, legsWon: 0, totalDartsAllLegs: 0 },
@@ -2259,95 +2273,152 @@
 
   function startInstant01(subType) {
     if (!currentUser) return;
-    clearTimeout(autoTimer);
-    clearInterval(onlinePollTimer);
-    clearWaitingTimers();
-    lastAppliedStateSeq = -1;
+    cleanupPeerSession();
     game = buildInstant01State(subType, null, 'host', currentUser.username, subType === 'local2p' ? 'PLAYER 2' : 'SOLO');
     openGameViewForInstant01();
   }
 
-  async function createOnlineRoom() {
+  function createOnlineRoom() {
     if (!currentUser) return;
-    if (!getGasUrl()) { showToast('固定GAS URL（FIXED_GAS_URL）を設定してください'); return; }
-    clearWaitingTimers();
-    clearInterval(onlinePollTimer);
-    lastAppliedStateSeq = -1;
+    if (typeof Peer === 'undefined') { showToast('PeerJSの読み込みに失敗しました'); return; }
+    cleanupPeerSession();
 
-    const initState = buildInstant01State('online', null, 'host', currentUser.username, '待機中...');
-    const res = await callGasApi({
-      action: 'createRoom',
-      hostName: currentUser.username,
-      bo: modeOptions.instBo,
-      outOption: modeOptions.instOut,
-      initialState: initState
-    });
-    if (!res || !res.ok) { showToast('ルーム作成に失敗しました'); return; }
+    const roomId = String(Math.floor(1000 + Math.random() * 9000));
+    game = buildInstant01State('online', roomId, 'host', currentUser.username, '待機中...');
 
-    initState.roomId = res.roomId;
-    game = initState;
-    showWaitingLobby(res.roomId, currentUser.username, '待機中...', modeOptions.instBo, modeOptions.instOut, null);
-  }
-
-  async function joinOnlineRoom() {
-    if (!currentUser) return;
-    if (!getGasUrl()) { showToast('固定GAS URL（FIXED_GAS_URL）を設定してください'); return; }
-    const roomId = document.getElementById('inpJoinRoomId').value.trim();
-    if (!roomId) { showToast('4桁のルームIDを入力してください'); return; }
-    clearWaitingTimers();
-    clearInterval(onlinePollTimer);
-    lastAppliedStateSeq = -1;
-
-    const res = await callGasApi({ action: 'joinRoom', roomId, guestName: currentUser.username });
-    if (!res || !res.ok) { showToast(res?.message || '参加できませんでした'); return; }
-
-    modeOptions.instBo = res.bo;
-    modeOptions.instOut = res.outOption;
-    const st = res.state && res.state.players ? res.state : buildInstant01State('online', roomId, 'guest', res.hostName, currentUser.username);
-    st.roomId = roomId;
-    st.role = 'guest';
-    st.players[1].name = currentUser.username;
-    const countdownStartAt = st.countdownStartAt || (Date.now() + 3200);
-    st.countdownStartAt = countdownStartAt;
-    st.stateSeq = (st.stateSeq || 1) + 1;
-    game = st;
-    await pushOnlineState();
-    showWaitingLobby(roomId, res.hostName, currentUser.username, res.bo, res.outOption, countdownStartAt);
-  }
-
-  function showWaitingLobby(roomId, hostName, guestName, bo, outOption, countdownStartAt) {
     ['viewMenu', 'viewGame', 'viewResult', 'viewModeSetup', 'btnBackToMenu'].forEach(id => {
       document.getElementById(id).classList.add('hidden');
     });
     document.getElementById('viewWaiting').classList.remove('hidden');
+    updateWaitingUI(roomId, currentUser.username, '待機中...', modeOptions.instBo, modeOptions.instOut);
+    document.getElementById('waitCountdownText').textContent = 'ルーム準備中...';
 
-    updateWaitingUI(roomId, hostName, guestName, bo, outOption);
-    if (countdownStartAt) {
-      beginSyncedCountdown(countdownStartAt);
-    }
+    peerInstance = new Peer(PEER_PREFIX + roomId);
+    peerInstance.on('open', () => {
+      document.getElementById('waitCountdownText').textContent = '2人揃うのを待っています...';
+    });
+    peerInstance.on('connection', (conn) => {
+      peerConn = conn;
+      bindPeerEvents(conn);
+    });
+    peerInstance.on('error', (err) => {
+      console.error(err);
+      showToast('通信エラーが発生しました（別IDで再作成してください）');
+    });
+  }
 
-    waitPollTimer = setInterval(async () => {
-      if (!game) return;
-      const sync = await callGasApi({ action: 'syncRoom', roomId });
-      if (sync && sync.ok) {
-        const hName = sync.hostName || hostName;
-        const gName = sync.guestName || '';
-        game.players[0].name = hName;
-        if (gName) game.players[1].name = gName;
-        updateWaitingUI(roomId, hName, gName || '待機中...', sync.bo || bo, sync.outOption || outOption);
+  function joinOnlineRoom() {
+    if (!currentUser) return;
+    if (typeof Peer === 'undefined') { showToast('PeerJSの読み込みに失敗しました'); return; }
+    const roomId = (document.getElementById('inpJoinRoomId').value || '').trim();
+    if (!roomId) { showToast('4桁のルームIDを入力してください'); return; }
+    cleanupPeerSession();
 
-        const remoteStart = sync.state && sync.state.countdownStartAt;
-        if (remoteStart && !countdownTriggered) {
-          beginSyncedCountdown(remoteStart);
-        } else if (game.role === 'host' && hName && gName && gName !== '待機中...' && !countdownTriggered) {
-          const startAt = Date.now() + 3200;
-          game.countdownStartAt = startAt;
-          game.stateSeq = (game.stateSeq || 1) + 1;
-          await pushOnlineState();
-          beginSyncedCountdown(startAt);
-        }
+    game = buildInstant01State('online', roomId, 'guest', 'HOST', currentUser.username);
+
+    ['viewMenu', 'viewGame', 'viewResult', 'viewModeSetup', 'btnBackToMenu'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById('viewWaiting').classList.remove('hidden');
+    updateWaitingUI(roomId, 'HOST', currentUser.username, modeOptions.instBo, modeOptions.instOut);
+    document.getElementById('waitCountdownText').textContent = 'ホストへ接続中...';
+
+    peerInstance = new Peer();
+    peerInstance.on('open', () => {
+      const conn = peerInstance.connect(PEER_PREFIX + roomId);
+      peerConn = conn;
+      bindPeerEvents(conn);
+    });
+    peerInstance.on('error', (err) => {
+      console.error(err);
+      showToast('ルームが見つからないか接続できませんでした');
+    });
+  }
+
+  function bindPeerEvents(conn) {
+    conn.on('open', () => {
+      peerConnected = true;
+      if (game.role === 'host') {
+        game.players[1].name = 'GUEST';
+        const countdownStartAt = Date.now() + 3200;
+        updateWaitingUI(game.roomId, game.players[0].name, '接続済み', game.bo, game.outOption);
+        sendPeerMessage({
+          type: 'lobbySync',
+          hostName: game.players[0].name,
+          bo: game.bo,
+          outOption: game.outOption,
+          countdownStartAt
+        });
+        beginSyncedCountdown(countdownStartAt);
+      } else {
+        sendPeerMessage({
+          type: 'guestHello',
+          guestName: currentUser.username
+        });
       }
-    }, 1200);
+    });
+
+    conn.on('data', (data) => {
+      if (!data || !game) return;
+      if (data.type === 'guestHello' && game.role === 'host') {
+        game.players[1].name = data.guestName || 'GUEST';
+        const countdownStartAt = Date.now() + 3200;
+        updateWaitingUI(game.roomId, game.players[0].name, game.players[1].name, game.bo, game.outOption);
+        sendPeerMessage({
+          type: 'lobbySync',
+          hostName: game.players[0].name,
+          guestName: game.players[1].name,
+          bo: game.bo,
+          outOption: game.outOption,
+          countdownStartAt
+        });
+        beginSyncedCountdown(countdownStartAt);
+      } else if (data.type === 'lobbySync' && game.role === 'guest') {
+        game.bo = data.bo;
+        game.targetLegs = Math.ceil(data.bo / 2);
+        game.outOption = data.outOption;
+        game.players[0].name = data.hostName || 'HOST';
+        if (data.guestName) game.players[1].name = data.guestName;
+        updateWaitingUI(game.roomId, game.players[0].name, game.players[1].name, game.bo, game.outOption);
+        if (data.countdownStartAt) {
+          beginSyncedCountdown(data.countdownStartAt);
+        }
+      } else if (data.type === 'stateSync') {
+        game.legStarter = data.legStarter;
+        game.turn = data.turn;
+        game.round = data.round;
+        game.players = data.players;
+        game.currentDarts = data.currentDarts || [];
+        game.isGameOver = Boolean(data.isGameOver);
+        renderGame();
+        if (game.isGameOver) {
+          finishGame(true);
+        }
+      } else if (data.type === 'toast') {
+        showToast(data.message);
+      }
+    });
+
+    conn.on('close', () => {
+      peerConnected = false;
+      if (game && game.mode === 'instant01' && game.instSubType === 'online' && !game.isGameOver) {
+        showToast('対戦相手との通信が切断されました');
+      }
+    });
+  }
+
+  function broadcastOnlineState(toastMsg = null) {
+    if (!game || game.mode !== 'instant01' || game.instSubType !== 'online') return;
+    if (toastMsg) sendPeerMessage({ type: 'toast', message: toastMsg });
+    sendPeerMessage({
+      type: 'stateSync',
+      legStarter: game.legStarter,
+      turn: game.turn,
+      round: game.round,
+      players: game.players,
+      currentDarts: game.currentDarts,
+      isGameOver: game.isGameOver
+    });
   }
 
   function updateWaitingUI(roomId, hostName, guestName, bo, outOption) {
@@ -2362,11 +2433,10 @@
   function beginSyncedCountdown(startAtTimestamp) {
     if (countdownTriggered) return;
     countdownTriggered = true;
-    syncedCountdownStartAt = Number(startAtTimestamp);
-    clearInterval(waitPollTimer);
+    const targetTime = Number(startAtTimestamp);
 
     const tick = () => {
-      const remMs = syncedCountdownStartAt - Date.now();
+      const remMs = targetTime - Date.now();
       const sec = Math.ceil(remMs / 1000);
       if (sec > 0) {
         document.getElementById('waitCountdownText').textContent = `試合開始まで ${sec}...`;
@@ -2377,18 +2447,16 @@
         setTimeout(() => {
           document.getElementById('viewWaiting').classList.add('hidden');
           openGameViewForInstant01();
-          startOnlinePolling();
-        }, 350);
+        }, 300);
       }
     };
 
     tick();
-    countdownInterval = setInterval(tick, 200);
+    countdownInterval = setInterval(tick, 150);
   }
 
   function cancelWaitingLobby() {
-    clearWaitingTimers();
-    clearInterval(onlinePollTimer);
+    cleanupPeerSession();
     game = null;
     document.getElementById('viewWaiting').classList.add('hidden');
     document.getElementById('viewMenu').classList.remove('hidden');
@@ -2406,51 +2474,6 @@
     renderGame();
   }
 
-  async function pushOnlineState() {
-    if (!game || game.mode !== 'instant01' || game.instSubType !== 'online' || !game.roomId) return;
-    game.stateSeq = (game.stateSeq || 1) + 1;
-    lastAppliedStateSeq = game.stateSeq;
-    const snapshot = {
-      bo: game.bo,
-      targetLegs: game.targetLegs,
-      outOption: game.outOption,
-      legStarter: game.legStarter,
-      turn: game.turn,
-      round: game.round,
-      stateSeq: game.stateSeq,
-      countdownStartAt: game.countdownStartAt || null,
-      players: game.players,
-      currentDarts: game.currentDarts,
-      isGameOver: game.isGameOver
-    };
-    await callGasApi({ action: 'syncRoom', roomId: game.roomId, state: snapshot });
-  }
-
-  function startOnlinePolling() {
-    clearInterval(onlinePollTimer);
-    onlinePollTimer = setInterval(async () => {
-      if (!game || game.mode !== 'instant01' || game.instSubType !== 'online' || game.isGameOver) return;
-      const res = await callGasApi({ action: 'syncRoom', roomId: game.roomId });
-      if (res && res.ok && res.state && res.state.players) {
-        const remoteSeq = Number(res.state.stateSeq || 0);
-        if (remoteSeq > lastAppliedStateSeq) {
-          lastAppliedStateSeq = remoteSeq;
-          game.legStarter = res.state.legStarter;
-          game.turn = res.state.turn;
-          game.round = res.state.round;
-          game.players = res.state.players;
-          game.currentDarts = res.state.currentDarts || [];
-          game.isGameOver = res.state.isGameOver;
-          renderGame();
-          if (game.isGameOver) {
-            clearInterval(onlinePollTimer);
-            finishGame(true);
-          }
-        }
-      }
-    }, 1500);
-  }
-
   function hideAllOptionalContainers() {
     document.getElementById('crBreakdownContainer').classList.add('hidden');
     document.getElementById('lifeBarContainer').classList.add('hidden');
@@ -2460,9 +2483,7 @@
 
   function startMode(modeId) {
     if (!currentUser) { showToast('先にログインしてください'); logoutUser(); return; }
-    clearTimeout(autoTimer);
-    clearInterval(onlinePollTimer);
-    clearWaitingTimers();
+    cleanupPeerSession();
     const rec = getUserRecords();
     const actualInbullStyle = modeOptions.inbullStyle;
 
@@ -2551,9 +2572,7 @@
   }
 
   function showMenu() {
-    clearTimeout(autoTimer);
-    clearInterval(onlinePollTimer);
-    clearWaitingTimers();
+    cleanupPeerSession();
     game = null;
     randomizeFeaturedCards();
     ['viewGame', 'viewResult', 'viewWaiting', 'viewModeSetup', 'btnBackToMenu'].forEach(id => {
@@ -2648,7 +2667,7 @@
         renderGame();
         if (game.recCleared >= RECOVERY_GOAL_CLEARS) {
           game.isGameOver = true;
-          showToast(`10回達成クリア！`);
+          showToast('10回達成クリア！');
           setTimeout(() => finishGame(true), 600);
           return;
         }
@@ -2748,7 +2767,7 @@
       showToast('BUST!');
       p.score = p.startOfRoundScore;
       renderGame();
-      pushOnlineState();
+      broadcastOnlineState('BUST!');
       setTimeout(() => evaluateInstant01LegOrTurn(), 650);
       return;
     }
@@ -2756,15 +2775,16 @@
     p.score = nextScore;
     if (p.score === 0) {
       p.finishedDarts = p.dartsThrownInLeg;
-      showToast(`${p.name} 0点フィニッシュ！（${p.finishedDarts}本）`);
+      const msg = `${p.name} 0点フィニッシュ！（${p.finishedDarts}本）`;
+      showToast(msg);
       renderGame();
-      pushOnlineState();
+      broadcastOnlineState(msg);
       setTimeout(() => evaluateInstant01LegOrTurn(), 650);
       return;
     }
 
     renderGame();
-    pushOnlineState();
+    broadcastOnlineState();
 
     if (game.currentDarts.length >= 3) {
       if (document.getElementById('chkAutoChange').checked) {
@@ -2816,7 +2836,7 @@
       game.currentDarts = [];
       playChangeSound();
       renderGame();
-      pushOnlineState();
+      broadcastOnlineState();
       return;
     }
 
@@ -2837,8 +2857,9 @@
           awardInstant01Leg(secondIdx);
           return;
         } else {
-          showToast(`同本数ドロー（${firstP.finishedDarts}本）！先攻・後攻そのままでやり直し`);
-          resetInstant01Leg(game.legStarter);
+          const drawMsg = `同本数ドロー（${firstP.finishedDarts}本）！先攻・後攻そのままでやり直し`;
+          showToast(drawMsg);
+          resetInstant01Leg(game.legStarter, drawMsg);
           return;
         }
       }
@@ -2849,25 +2870,26 @@
     game.currentDarts = [];
     playChangeSound();
     renderGame();
-    pushOnlineState();
+    broadcastOnlineState();
   }
 
   function awardInstant01Leg(winnerIdx) {
     const winner = game.players[winnerIdx];
     winner.legsWon += 1;
-    showToast(`LEG獲得: ${winner.name} (${game.players[0].legsWon} - ${game.players[1].legsWon})`);
+    const legMsg = `LEG獲得: ${winner.name} (${game.players[0].legsWon} - ${game.players[1].legsWon})`;
+    showToast(legMsg);
 
     if (winner.legsWon >= game.targetLegs) {
       game.isGameOver = true;
-      pushOnlineState();
+      broadcastOnlineState(legMsg);
       finishGame(true);
       return;
     }
 
-    resetInstant01Leg(1 - game.legStarter);
+    resetInstant01Leg(1 - game.legStarter, legMsg);
   }
 
-  function resetInstant01Leg(starterIdx) {
+  function resetInstant01Leg(starterIdx, toastMsg = null) {
     game.legStarter = starterIdx;
     game.turn = starterIdx;
     game.round = 1;
@@ -2880,7 +2902,7 @@
     });
     playChangeSound();
     renderGame();
-    pushOnlineState();
+    broadcastOnlineState(toastMsg);
   }
 
   function manualNextRound() {
@@ -3059,7 +3081,7 @@
       game.currentDarts = snap.currentDarts;
       showToast('1投戻しました');
       renderGame();
-      pushOnlineState();
+      broadcastOnlineState('相手が1投戻しました');
       return;
     }
 
@@ -3398,8 +3420,7 @@
   }
 
   async function finishGame(isCompleted) {
-    clearInterval(onlinePollTimer);
-    clearWaitingTimers();
+    clearTimeout(autoTimer);
     if (game.currentDarts.length > 0 && (game.mode === 'cu50' || game.mode === 'crcu50')) {
       game.roundScores.push(game.currentDarts.reduce((a, d) => a + (game.mode === 'crcu50' && d.crMarks === 0 ? 0 : d.points), 0));
       game.roundMarks.push(game.currentDarts.reduce((a, d) => a + d.crMarks, 0));
