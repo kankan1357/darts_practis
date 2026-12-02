@@ -478,7 +478,7 @@
 
     .stage-3col {
       display: grid;
-      grid-template-columns: 230px 1fr 220px;
+      grid-template-columns: 235px 1fr 220px;
       gap: 16px;
       align-items: stretch;
       min-height: 330px;
@@ -524,20 +524,58 @@
       align-items: center;
     }
 
+    /* First = Blue, Second = Red, Active Turn = Blink */
     .player-hud-card {
       background: #ffffff;
-      border: 2px solid #cbd5e1;
-      border-left: 6px solid #2563eb;
+      border: 3px solid #cbd5e1;
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .player-hud-card.active-p {
+    .player-hud-card.role-first {
       border-color: #2563eb;
-      border-left-color: #2563eb;
-      background: #f8fafc;
+      background: #eff6ff;
+    }
+
+    .player-hud-card.role-second {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .role-tag {
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 3px;
+      color: #ffffff;
+    }
+
+    .role-tag.first {
+      background: #2563eb;
+    }
+
+    .role-tag.second {
+      background: #dc2626;
+    }
+
+    @keyframes activeTurnBlink {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.25), 0 4px 12px rgba(0, 0, 0, 0.16);
+      }
+      50% {
+        opacity: 0.55;
+        transform: scale(0.985);
+        box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.08);
+      }
+    }
+
+    .player-hud-card.turn-blink {
+      animation: activeTurnBlink 1.05s infinite ease-in-out;
     }
 
     .dart-pins {
@@ -1379,7 +1417,7 @@
   // ==========================================
   // 2. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v13_peerjs_plan_b';
+  const STORAGE_KEY = 'darts_dojo_v14_first_second_blink';
   let authMode = 'login';
   let currentUser = null;
 
@@ -2053,7 +2091,7 @@
       }
     } else if (type === 'info') {
       title.textContent = 'ℹ 接続・操作・オンライン対戦ガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">オンライン対戦はPeerJSによるリアルタイムP2P通信を使用し、カウントダウン開始やターン交代・3投目完了・同本数ドローを同期します。レートや戦績はスプレッドシートへ保存されます。</p>`;
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">対戦では先攻が青枠・後攻が赤枠で表示され、現在出番のプレイヤー枠が点滅します。レートや戦績はスプレッドシートへ保存されます。</p>`;
     } else {
       title.textContent = '☰ 全8モード一覧';
       renderModeCardsInSubPanel(ALL_MODES);
@@ -3193,24 +3231,45 @@
         niceOutBadge.textContent = `BO${game.bo}`;
       }
 
-      const cardsToShow = game.instSubType === 'solo' ? [game.players[0]] : game.players;
-      leftCardsEl.innerHTML = cardsToShow.map((p, idx) => {
-        const isTurn = game.instSubType === 'solo' || game.turn === idx;
-        const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn && isTurn ? 'used' : ''}">🎯</span>`).join('');
-        return `
-          <div class="player-hud-card ${isTurn ? 'active-p' : ''}">
-            <div style="display:flex; justify-content:space-between; font-weight:900; font-size:0.9rem;">
-              <span>${p.name}</span>
-              <span>LEG ${p.legsWon}/${game.targetLegs}</span>
+      if (game.instSubType === 'solo') {
+        const p0 = game.players[0];
+        const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
+        leftCardsEl.innerHTML = `
+          <div class="player-hud-card role-first turn-blink">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-weight:900; font-size:0.9rem;">
+              <span>${p0.name} <span class="role-tag first">先攻</span></span>
+              <span>LEG ${p0.legsWon}/${game.targetLegs}</span>
             </div>
             <div class="dart-pins">${pins}</div>
             <div class="throw-count-row">
               <span>THROW COUNT</span>
-              <span class="throw-count-num">${p.dartsThrownInLeg}</span>
+              <span class="throw-count-num">${p0.dartsThrownInLeg}</span>
             </div>
           </div>
         `;
-      }).join('');
+      } else {
+        // Order cards so First (Blue) is top, Second (Red) is bottom; blink active turn card
+        const orderIndices = [game.legStarter, 1 - game.legStarter];
+        leftCardsEl.innerHTML = orderIndices.map((pIdx, pos) => {
+          const p = game.players[pIdx];
+          const isFirst = pos === 0;
+          const isTurn = game.turn === pIdx;
+          const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn && isTurn ? 'used' : ''}">🎯</span>`).join('');
+          return `
+            <div class="player-hud-card ${isFirst ? 'role-first' : 'role-second'} ${isTurn ? 'turn-blink' : ''}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-weight:900; font-size:0.9rem;">
+                <span>${p.name} <span class="role-tag ${isFirst ? 'first' : 'second'}">${isFirst ? '先攻' : '後攻'}</span></span>
+                <span>LEG ${p.legsWon}/${game.targetLegs}</span>
+              </div>
+              <div class="dart-pins">${pins}</div>
+              <div class="throw-count-row">
+                <span>${isTurn ? '★ 出番中' : '待機中'} / THROW</span>
+                <span class="throw-count-num">${p.dartsThrownInLeg}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
 
       subMetricsEl.innerHTML = game.instSubType === 'online'
         ? `<span>ROOM: ${game.roomId}</span><span>TURN: ${activeP.name}</span>`
@@ -3225,7 +3284,7 @@
 
       const pins = [0, 1].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
-        <div class="player-hud-card active-p">
+        <div class="player-hud-card role-first turn-blink">
           <div style="font-weight:900;">${currentUser.username} (Lv.${game.recLv})</div>
           <div class="dart-pins">${pins}</div>
           <div class="throw-count-row"><span>GOAL</span><span class="throw-count-num">${game.recCleared}/${RECOVERY_GOAL_CLEARS}</span></div>
@@ -3249,7 +3308,7 @@
 
       const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
-        <div class="player-hud-card active-p">
+        <div class="player-hud-card role-first turn-blink">
           <div style="font-weight:900;">${currentUser.username}</div>
           <div class="dart-pins">${pins}</div>
           <div class="throw-count-row"><span>TOTAL DARTS</span><span class="throw-count-num">${game.history.length}</span></div>
@@ -3273,7 +3332,7 @@
 
       const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
-        <div class="player-hud-card active-p">
+        <div class="player-hud-card role-first turn-blink">
           <div style="font-weight:900;">${currentUser.username}</div>
           <div class="dart-pins">${pins}</div>
           <div class="throw-count-row"><span>TOTAL DARTS</span><span class="throw-count-num">${game.history.length}</span></div>
@@ -3294,7 +3353,7 @@
 
       const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
-        <div class="player-hud-card active-p">
+        <div class="player-hud-card role-first turn-blink">
           <div style="font-weight:900;">${currentUser.username}</div>
           <div class="dart-pins">${pins}</div>
           <div class="throw-count-row"><span>LIFE</span><span class="throw-count-num">${game.life}</span></div>
@@ -3315,7 +3374,7 @@
 
       const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
-        <div class="player-hud-card active-p">
+        <div class="player-hud-card role-first turn-blink">
           <div style="font-weight:900;">${currentUser.username}</div>
           <div class="dart-pins">${pins}</div>
           <div class="throw-count-row"><span>STREAK</span><span class="throw-count-num">${game.streakCount}</span></div>
