@@ -524,7 +524,6 @@
       align-items: center;
     }
 
-    /* First = Blue, Second = Red, Active Turn = Blink */
     .player-hud-card {
       background: #ffffff;
       border: 3px solid #cbd5e1;
@@ -1332,7 +1331,7 @@
 
       <div class="sim-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.84rem; font-weight:800; color:var(--text-sub);">
-          <span>仮想ダーツ入力パッド（手動入力・ボード未接続テスト用 / 01はファットブル50点）</span>
+          <span>仮想ダーツ入力パッド（手動入力・ボード未接続テスト用 / 01・CUはファットブル50点）</span>
           <span id="lastBleRaw" style="font-family:monospace;">RAW: --</span>
         </div>
         <div class="sim-mults">
@@ -1417,7 +1416,7 @@
   // ==========================================
   // 2. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v15_fewer_darts_win_fix';
+  const STORAGE_KEY = 'darts_dojo_v16_cu_fatbull_cricket_tactics_choukyou';
   let authMode = 'login';
   let currentUser = null;
 
@@ -1850,13 +1849,13 @@
   // 5. CATALOG & PER-MODE OPTION SETUP
   // ==========================================
   const ALL_MODES = [
-    { id: 'cu50', bigText: '50R CU', subTag: 'STAMINA DOJO', label: '1. カウントアップ道場 (50R)', desc: '50ラウンド（150投）の持久鍛錬。完走時のみ記録・ゴースト比較。', categories: ['practice'], theme: 'theme-dark' },
+    { id: 'cu50', bigText: '50R CU', subTag: 'STAMINA DOJO', label: '1. カウントアップ道場 (50R)', desc: '50ラウンド（150投）の持久鍛錬。ファットブル50点・完走時のみ記録。', categories: ['practice'], theme: 'theme-dark' },
     { id: 'crcu50', bigText: 'CR CU', subTag: '50R MARKS DOJO', label: '2. クリケットCU道場 (50R)', desc: '20〜15・BULLのマーク数と得点を50R集計。完走時のみ記録。', categories: ['practice'], theme: 'theme-dartboard' },
     { id: 'instant01', bigText: '101', subTag: 'BO3 / BO5 / BO7', label: '3. インスタント 01', desc: '101点・ファットブル50点・同本数やり直し制。ソロ／2P／オンライン対応。', categories: ['01', 'challenge'], theme: 'theme-dark' },
     { id: 'recovery2', bigText: '2 DARTS', subTag: '10 CLEAR GOAL', label: '4. 2ダーツ・リカバリー', desc: '1R 2投限定アレンジ（Lv.1〜3・10回成功でクリア・推奨ルート表示）。', categories: ['01'], theme: 'theme-indigo' },
     { id: 'inbull15', bigText: 'IN-BULL', subTag: '15R / ENDLESS', label: '5. インブル・ハント', desc: '初期LIFE10。D-BULL+2 / S-BULL±0 / 外れ-2。15Rまたはエンドレス。', categories: ['challenge'], theme: 'theme-crimson' },
     { id: 'crSwitch', bigText: 'SWITCH', subTag: '3→9 MARKS / 10R', label: '6. クリケット・スイッチ', desc: '1Rごとに複合ターゲット移動（3〜9マーク）。全10R達成数を競う。', categories: ['cricket'], theme: 'theme-dartboard' },
-    { id: 'behindScn', bigText: 'BEHIND', subTag: '-80 PTS / 5R', label: '7. ビハインド・シナリオ', desc: 'CPUが20・19オープン＆80点リードから逆転。全クローズ＆リードで早期決着。', categories: ['cricket'], theme: 'theme-amber' },
+    { id: 'behindScn', bigText: 'BEHIND', subTag: '-80 PTS / 5R', label: '7. ビハインド・シナリオ', desc: 'CPUが20・19オープン＆80点リードから逆転。定石戦術＆超級対応。', categories: ['cricket'], theme: 'theme-amber' },
     { id: 'streakChg', bigText: 'STREAK', subTag: 'SUDDEN DEATH', label: '8. ストリーク・チャレンジ', desc: '選択ノルマの連続達成＆シールド有無選択サドンデス。', categories: ['challenge'], theme: 'theme-grid' }
   ];
 
@@ -1870,6 +1869,15 @@
     instOut: 'MASTER',
     instPlayType: 'solo'
   };
+
+  function behindCpuLabel(lv) {
+    return {
+      easy: '初級 (~1.9 MPR)',
+      mid: '中級 (~2.6 MPR)',
+      hard: '上級 (~3.4 MPR)',
+      super: '超級 (5〜9 RPM帯)'
+    }[lv] || lv;
+  }
 
   function getModeBestText(id) {
     const rec = getUserRecords();
@@ -1988,6 +1996,7 @@
             <button class="opt-pill ${modeOptions.behindCpu === 'easy' ? 'active' : ''}" onclick="modeOptions.behindCpu='easy'; openModeOptionSetup('behindScn')">初級 (~1.9 MPR)</button>
             <button class="opt-pill ${modeOptions.behindCpu === 'mid' ? 'active' : ''}" onclick="modeOptions.behindCpu='mid'; openModeOptionSetup('behindScn')">中級 (~2.6 MPR)</button>
             <button class="opt-pill ${modeOptions.behindCpu === 'hard' ? 'active' : ''}" onclick="modeOptions.behindCpu='hard'; openModeOptionSetup('behindScn')">上級 (~3.4 MPR)</button>
+            <button class="opt-pill ${modeOptions.behindCpu === 'super' ? 'active' : ''}" onclick="modeOptions.behindCpu='super'; openModeOptionSetup('behindScn')">超級 (5〜9 RPM帯)</button>
           </div>
         </div>
       `;
@@ -2090,8 +2099,8 @@
         `;
       }
     } else if (type === 'info') {
-      title.textContent = 'ℹ 接続・操作・オンライン対戦ガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">インスタント01では、先攻・後攻のうち「より少ない投数で0点にした側」が勝利となり、全く同じ投数で0点にした場合はドローでそのレグをやり直します。</p>`;
+      title.textContent = 'ℹ 接続・操作・クリケット戦術ガイド';
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">カウントアップ道場・01系はファットブル（S-BULL/D-BULLともに50点）を採用しています。クリケットCPUは「リード時はカット優先・ビハインド時は加点優先・上位ナンバー（20→BULL）順」の定石に基づいて思考します。</p>`;
     } else {
       title.textContent = '☰ 全8モード一覧';
       renderModeCardsInSubPanel(ALL_MODES);
@@ -2173,14 +2182,14 @@
   });
 
   // ==========================================
-  // 7. SCORING (FAT BULL 50PTS IN 01)
+  // 7. SCORING (FAT BULL 50PTS IN 01 & CU)
   // ==========================================
-  function parseDartCode(code, isZeroOneMode = false) {
+  function parseDartCode(code, isFatBullMode = false) {
     if (code === 'D-BULL') {
       return { code, points: 50, crNum: 'BULL', crMarks: 2, isBull: true, isInBull: true, mult: 2 };
     }
     if (code === 'S-BULL') {
-      return { code, points: isZeroOneMode ? 50 : 25, crNum: 'BULL', crMarks: 1, isBull: true, isInBull: false, mult: isZeroOneMode ? 2 : 1 };
+      return { code, points: isFatBullMode ? 50 : 25, crNum: 'BULL', crMarks: 1, isBull: true, isInBull: false, mult: isFatBullMode ? 2 : 1 };
     }
     if (code === 'OUT') {
       return { code, points: 0, crNum: null, crMarks: 0, isBull: false, isInBull: false, mult: 0 };
@@ -2557,7 +2566,7 @@
       cpuScore: 80,
       playerMarks: { '20': 0, '19': 0, '18': 0, '17': 0, '16': 0, '15': 0, 'BULL': 0 },
       cpuMarks: { '20': 3, '19': 3, '18': 0, '17': 0, '16': 0, '15': 0, 'BULL': 0 },
-      cpuLogs: ['初期盤面: CPUが20・19オープン(3マーク)＆80点リードでスタート'],
+      cpuLogs: [`初期盤面: CPUが20・19オープン＆80点リード (${behindCpuLabel(modeOptions.behindCpu)})`],
       streakQuota: modeOptions.streakQuota,
       streakShieldEnabled: modeOptions.streakShield,
       streakCount: 0,
@@ -2569,12 +2578,12 @@
     if (modeId === 'recovery2') pickNextRecoveryTarget();
 
     const titles = {
-      cu50: 'カウントアップ道場 (50R)',
+      cu50: 'カウントアップ道場 (50R / ファットブル)',
       crcu50: 'クリケットCU道場 (50R)',
       recovery2: `2ダーツ・リカバリー Lv.${game.recLv} (10勝クリア)`,
       inbull15: actualInbullStyle === 'inf' ? 'インブル・ハント (無限)' : 'インブル・ハント (15R)',
       crSwitch: 'CRICKET SWITCH',
-      behindScn: 'BEHIND SCENARIO',
+      behindScn: `BEHIND SCENARIO (${behindCpuLabel(game.cpuLevel)})`,
       streakChg: 'ストリーク・チャレンジ'
     };
 
@@ -2645,8 +2654,9 @@
       if (!game || game.isGameOver) return;
     }
 
-    const is01 = game.mode === 'instant01' || game.mode === 'recovery2' || (game.mode === 'streakChg' && game.streakQuota === '80');
-    const parsed = parseDartCode(code, is01);
+    // Fat bull (50 pts) applies to CU dojo, 01 modes, and 80pt streak quota
+    const isFatBull = game.mode === 'cu50' || game.mode === 'instant01' || game.mode === 'recovery2' || (game.mode === 'streakChg' && game.streakQuota === '80');
+    const parsed = parseDartCode(code, isFatBull);
     playHitSound(code);
 
     if (game.mode === 'instant01') {
@@ -2779,7 +2789,6 @@
     }
   }
 
-  // Fixed Instant 01 Throw & Fewer-Darts Win Evaluation
   function handleInstant01Throw(parsed) {
     clearTimeout(autoTimer);
     const pIdx = game.turn;
@@ -2823,7 +2832,6 @@
       return;
     }
 
-    // If second player already threw as many darts as first player's finish without reaching 0, second player can no longer tie or win
     const firstIdx = game.legStarter;
     const firstP = game.players[firstIdx];
     if (game.instSubType !== 'solo' && pIdx !== firstIdx && firstP.finishedDarts !== null) {
@@ -2882,7 +2890,6 @@
     const secondP = game.players[secondIdx];
 
     if (game.turn === firstIdx) {
-      // First player finished their turn -> hand over to second player
       firstP.startOfRoundScore = firstP.score;
       game.turn = secondIdx;
       game.currentDarts = [];
@@ -2892,7 +2899,6 @@
       return;
     }
 
-    // Second player finished their turn in this round
     secondP.startOfRoundScore = secondP.score;
 
     const fDarts = firstP.finishedDarts;
@@ -2900,15 +2906,12 @@
 
     if (fDarts !== null || sDarts !== null) {
       if (fDarts !== null && sDarts === null) {
-        // First player finished (e.g., 2 darts) and second player failed to finish (even after 3 darts)
         awardInstant01Leg(firstIdx);
         return;
       } else if (fDarts === null && sDarts !== null) {
-        // First player did not finish, second player finished
         awardInstant01Leg(secondIdx);
         return;
       } else {
-        // Both finished in the same round -> fewer darts wins!
         if (Number(fDarts) < Number(sDarts)) {
           awardInstant01Leg(firstIdx);
           return;
@@ -2924,7 +2927,6 @@
       }
     }
 
-    // Neither player reached 0 -> advance to next round, back to firstIdx
     game.turn = firstIdx;
     game.round += 1;
     game.currentDarts = [];
@@ -3105,29 +3107,72 @@
     }
   }
 
+  // Cricket Strategy Guide & Super (5-9 RPM) CPU AI
   function runCpuTurn() {
+    const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
     const cfg = {
-      easy: { marks: 2, pushProb: 0.5 },
-      mid:  { marks: 3, pushProb: 0.45 },
-      hard: { marks: 3, pushProb: 0.65 }
-    }[game.cpuLevel] || { marks: 2, pushProb: 0.5 };
+      easy:  { marks: 2, cutChance: 0.35, pushChance: 0.55 },
+      mid:   { marks: 3, cutChance: 0.65, pushChance: 0.70 },
+      hard:  { marks: 4, cutChance: 0.80, pushChance: 0.82 },
+      super: { marks: Math.floor(Math.random() * 5) + 5, cutChance: 0.90, pushChance: 0.92 } // 5 to 9 marks per turn
+    }[game.cpuLevel] || { marks: 3, cutChance: 0.65, pushChance: 0.70 };
 
     let remMarks = cfg.marks;
-    const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
+    let totalMarkActions = 0;
+
     while (remMarks > 0) {
-      const openByPlayer = nums.find(n => game.playerMarks[n] > 0 && game.cpuMarks[n] < 3);
-      let target = openByPlayer;
-      if (!target || Math.random() < cfg.pushProb) {
-        target = nums.find(n => game.cpuMarks[n] < 3 && game.playerMarks[n] < 3) || '20';
+      const cpuLeading = game.cpuScore > game.playerScore;
+      const allCpuClosed = nums.every(n => game.cpuMarks[n] >= 3);
+      const remainingTargetsForCpu = nums.filter(n => game.cpuMarks[n] < 3);
+
+      let chosenNum = null;
+
+      if (allCpuClosed && cpuLeading) {
+        // All CPU targets closed and ahead in score -> game ends
+        break;
       }
-      const prev = game.cpuMarks[target];
-      game.cpuMarks[target] = Math.min(3, prev + 1);
-      if (prev === 3 && game.playerMarks[target] < 3) {
-        game.cpuScore += (target === 'BULL' ? 25 : parseInt(target, 10));
+
+      if (cpuLeading) {
+        // Leading: prioritize cutting opponent's open numbers from highest down
+        const openByPlayer = nums.find(n => game.playerMarks[n] > 0 && game.cpuMarks[n] < 3);
+        if (openByPlayer && Math.random() < cfg.cutChance) {
+          chosenNum = openByPlayer;
+        } else if (remainingTargetsForCpu.length > 0) {
+          // Close remaining targets top-down (20 -> BULL)
+          chosenNum = remainingTargetsForCpu[0];
+        }
+      } else {
+        // Behind or tied: push own open numbers first, then open highest unclosed number
+        const openByCpu = nums.find(n => game.cpuMarks[n] >= 3 && game.playerMarks[n] < 3);
+        const highestAvailable = nums.find(n => !(game.cpuMarks[n] >= 3 && game.playerMarks[n] >= 3));
+        if (openByCpu && Math.random() < cfg.pushChance) {
+          chosenNum = openByCpu;
+        } else if (highestAvailable) {
+          chosenNum = highestAvailable;
+        }
       }
+
+      if (!chosenNum) {
+        chosenNum = nums.find(n => game.cpuMarks[n] < 3) || 'BULL';
+      }
+
+      const prev = game.cpuMarks[chosenNum];
+      game.cpuMarks[chosenNum] = Math.min(3, prev + 1);
+      totalMarkActions += 1;
+
+      if (prev === 3 && game.playerMarks[chosenNum] < 3) {
+        const u = chosenNum === 'BULL' ? 25 : parseInt(chosenNum, 10);
+        game.cpuScore += u;
+      }
+
       remMarks -= 1;
+
+      if (game.cpuScore > game.playerScore && nums.every(n => game.cpuMarks[n] >= 3)) {
+        break;
+      }
     }
-    game.cpuLogs.unshift(`R${game.round} CPU行動完了 (現在 ${game.cpuScore} pts)`);
+
+    game.cpuLogs.unshift(`R${game.round} CPU [${behindCpuLabel(game.cpuLevel)}]: ${totalMarkActions}M (現在 ${game.cpuScore} pts)`);
   }
 
   function undoThrow() {
@@ -3412,7 +3457,7 @@
   }
 
   function renderBehindStage() {
-    document.getElementById('behindModeTitle').textContent = `BEHIND SCENARIO (${game.cpuLevel.toUpperCase()})`;
+    document.getElementById('behindModeTitle').textContent = `BEHIND SCENARIO (${behindCpuLabel(game.cpuLevel)})`;
     document.getElementById('behindRoundLabel').textContent = `${game.round} / ${game.maxRounds} ROUND`;
 
     const histEl = document.getElementById('behindRoundHistoryList');
@@ -3466,7 +3511,7 @@
       </div>
       <div class="cr-player-score-card p2-bar">
         <span class="cr-big-pts">${game.cpuScore}</span>
-        <span style="font-weight:900;">CPU (${game.cpuLevel.toUpperCase()}) 👤</span>
+        <span style="font-weight:900;">CPU (${behindCpuLabel(game.cpuLevel)}) 👤</span>
       </div>
     `;
     document.getElementById('behindLogWrap').innerHTML = game.cpuLogs.map(l => `<div>・${l}</div>`).join('');
