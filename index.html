@@ -1414,47 +1414,59 @@
   }
 
   // ==========================================
-  // 2. STORAGE, AUTH & GAS SYNC
+  // 2. DARTSLIVE HOME BLE HEX PROFILE (A1 03 [BYTE3] 00 00)
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v18_ble_multi_service_notify';
+  function buildDartsliveHomeHexMap() {
+    const map = {
+      0x51: 'S-BULL',
+      0x52: 'D-BULL',
+      0x54: 'CHANGE'
+    };
+    for (let n = 1; n <= 20; n++) {
+      map[0x00 + n] = `S${n}`; // IS1..IS20 (0x01..0x14)
+      map[0x14 + n] = `S${n}`; // OS1..OS20 (0x15..0x28)
+      map[0x28 + n] = `D${n}`; // D1..D20   (0x29..0x3C)
+      map[0x3c + n] = `T${n}`; // T1..T20   (0x3D..0x50)
+    }
+    return map;
+  }
+
+  const DEFAULT_BLE_HEX_MAP = buildDartsliveHomeHexMap();
+
+  const BUILTIN_PRESETS = [
+    {
+      presetName: 'DARTSLIVE Home 標準 (A1 03 [3rd HEX] 00 00)',
+      author: 'SYSTEM',
+      map: { ...DEFAULT_BLE_HEX_MAP },
+      updatedAt: '2026-12-03T00:00:00.000Z'
+    }
+  ];
+
+  // ==========================================
+  // 3. STORAGE, AUTH & GAS SYNC
+  // ==========================================
+  const STORAGE_KEY = 'darts_dojo_v20_dlh_hex_profile_registered';
   let authMode = 'login';
   let currentUser = null;
 
-  const DEFAULT_BLE_HEX_MAP = {
-    0x01: 'S20', 0x02: 'S20', 0x03: 'D20', 0x04: 'T20',
-    0x05: 'S1',  0x06: 'S1',  0x07: 'D1',  0x08: 'T1',
-    0x09: 'S18', 0x0a: 'S18', 0x0b: 'D18', 0x0c: 'T18',
-    0x0d: 'S4',  0x0e: 'S4',  0x0f: 'D4',  0x10: 'T4',
-    0x11: 'S13', 0x12: 'S13', 0x13: 'D13', 0x14: 'T13',
-    0x15: 'S6',  0x16: 'S6',  0x17: 'D6',  0x18: 'T6',
-    0x19: 'S10', 0x1a: 'S10', 0x1b: 'D10', 0x1c: 'T10',
-    0x1d: 'S15', 0x1e: 'S15', 0x1f: 'D15', 0x20: 'T15',
-    0x21: 'S2',  0x22: 'S2',  0x23: 'D2',  0x24: 'T2',
-    0x25: 'S17', 0x26: 'S17', 0x27: 'D17', 0x28: 'T17',
-    0x29: 'S3',  0x2a: 'S3',  0x2b: 'D3',  0x2c: 'T3',
-    0x2d: 'S19', 0x2e: 'S19', 0x2f: 'D19', 0x30: 'T19',
-    0x31: 'S7',  0x32: 'S7',  0x33: 'D7',  0x34: 'T7',
-    0x35: 'S16', 0x36: 'S16', 0x37: 'D16', 0x38: 'T16',
-    0x39: 'S8',  0x3a: 'S8',  0x3b: 'D8',  0x3c: 'T8',
-    0x3d: 'S11', 0x3e: 'S11', 0x3f: 'D11', 0x40: 'T11',
-    0x41: 'S14', 0x42: 'S14', 0x43: 'D14', 0x44: 'T14',
-    0x45: 'S9',  0x46: 'S9',  0x47: 'D9',  0x48: 'T9',
-    0x49: 'S12', 0x4a: 'S12', 0x4b: 'D12', 0x4c: 'T12',
-    0x4d: 'S5',  0x4e: 'S5',  0x4f: 'D5',  0x50: 'T5',
-    0x51: 'S-BULL', 0x52: 'D-BULL', 0x54: 'CHANGE'
-  };
-
   function loadStore() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      return {
+        users: Array.isArray(parsed.users) ? parsed.users : [],
+        sessionUserId: parsed.sessionUserId || null,
+        recordsByUser: parsed.recordsByUser || {},
+        activeBleMap: (parsed.activeBleMap && Object.keys(parsed.activeBleMap).length) ? parsed.activeBleMap : { ...DEFAULT_BLE_HEX_MAP },
+        localPresets: Array.isArray(parsed.localPresets) && parsed.localPresets.length ? parsed.localPresets : [...BUILTIN_PRESETS]
+      };
+    } catch {
+      return {
         users: [],
         sessionUserId: null,
         recordsByUser: {},
         activeBleMap: { ...DEFAULT_BLE_HEX_MAP },
-        localPresets: []
+        localPresets: [...BUILTIN_PRESETS]
       };
-    } catch {
-      return { users: [], sessionUserId: null, recordsByUser: {}, activeBleMap: { ...DEFAULT_BLE_HEX_MAP }, localPresets: [] };
     }
   }
 
@@ -1643,14 +1655,23 @@
   }
 
   // ==========================================
-  // 3. BLE BATCH MAPPER & SHARED PRESETS
+  // 4. BLE BATCH MAPPER & SHARED PRESETS
   // ==========================================
   const SEQUENCE_TARGETS = (() => {
     const list = [];
     for (let n = 20; n >= 1; n--) {
-      list.push(`S${n}`, `D${n}`, `T${n}`);
+      list.push(
+        { stepLabel: `S${n} (1/2)`, dartCode: `S${n}` },
+        { stepLabel: `S${n} (2/2)`, dartCode: `S${n}` },
+        { stepLabel: `D${n}`,       dartCode: `D${n}` },
+        { stepLabel: `T${n}`,       dartCode: `T${n}` }
+      );
     }
-    list.push('S-BULL', 'D-BULL', 'CHANGE');
+    list.push(
+      { stepLabel: 'S-BULL', dartCode: 'S-BULL' },
+      { stepLabel: 'D-BULL', dartCode: 'D-BULL' },
+      { stepLabel: 'CHANGE', dartCode: 'CHANGE' }
+    );
     return list;
   })();
 
@@ -1674,13 +1695,14 @@
   }
 
   async function renderBleMapperBody(bodyEl) {
-    const targetCode = SEQUENCE_TARGETS[bleSeqIndex] || '完了';
+    const currentStep = SEQUENCE_TARGETS[bleSeqIndex];
+    const stepLabel = currentStep ? currentStep.stepLabel : '完了';
     const store = loadStore();
-    let sharedPresets = [...(store.localPresets || [])];
+    let sharedPresets = [...BUILTIN_PRESETS, ...(store.localPresets || []).filter(p => p.author !== 'SYSTEM')];
 
     const gasPresets = await callGasApi({ action: 'getBlePresets' });
-    if (gasPresets && gasPresets.ok && Array.isArray(gasPresets.presets)) {
-      sharedPresets = gasPresets.presets;
+    if (gasPresets && gasPresets.ok && Array.isArray(gasPresets.presets) && gasPresets.presets.length) {
+      sharedPresets = [...BUILTIN_PRESETS, ...gasPresets.presets];
     }
 
     const mappedCount = Object.keys(draftBleMap).length;
@@ -1690,8 +1712,8 @@
         <div style="background:#f8fafc; border:2px solid #374151; padding:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
             <div style="font-size:0.78rem; color:#0891b2;">順次登録ステップ (${bleSeqIndex + 1} / ${SEQUENCE_TARGETS.length}) / 割当済 ${mappedCount}件</div>
-            <div style="font-size:1.8rem; font-weight:900; margin-top:2px;">次に登録: <span style="color:#dc2626;">${targetCode}</span></div>
-            <div style="font-size:0.78rem; color:var(--text-sub); margin-top:2px;">ボードに矢を刺すと自動登録して次へ進みます（手動確定・スキップ可）</div>
+            <div style="font-size:1.8rem; font-weight:900; margin-top:2px;">次に登録: <span style="color:#dc2626;">${stepLabel}</span></div>
+            <div style="font-size:0.78rem; color:var(--text-sub); margin-top:2px;">シングルは1ナンバーにつき2回（例: S20 (1/2) → S20 (2/2)）順に割り当てます</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span id="mapperLastHex" style="font-family:monospace; background:#111827; color:#fff; padding:6px 10px;">受信HEX: ${lastRawHexValue !== null ? '0x' + lastRawHexValue.toString(16).padStart(2, '0') : '--'}</span>
@@ -1705,15 +1727,15 @@
           <input id="inpPresetName" type="text" placeholder="プリセット名（例: 自宅DLH標準）" style="padding:7px 10px; border:2px solid #374151; font-weight:800; min-width:220px;" />
           <button class="btn-primary" onclick="saveBlePresetShared()">スプレッドシートへ共有保存</button>
           <button onclick="applyDraftMapNow()">現在の割当を即時適用</button>
-          <button class="btn-danger" onclick="resetBleMapDefault()">初期値に戻す</button>
+          <button class="btn-danger" onclick="resetBleMapDefault()">DLH標準プロフィルに戻す</button>
         </div>
 
         <div>
-          <div style="margin-bottom:6px;">共有プリセット一覧（クリックで適用）:</div>
+          <div style="margin-bottom:6px;">登録済み・共有プリセット一覧（クリックで適用）:</div>
           <div class="option-row">
-            ${sharedPresets.length ? sharedPresets.map((p, idx) => `
+            ${sharedPresets.map((p, idx) => `
               <button class="opt-pill" onclick="applyPresetByIndex(${idx})">${p.presetName} (by ${p.author})</button>
-            `).join('') : '<span style="color:var(--text-sub); font-size:0.82rem;">共有プリセットはまだありません</span>'}
+            `).join('')}
           </div>
         </div>
       </div>
@@ -1721,19 +1743,16 @@
     window._loadedBlePresets = sharedPresets;
   }
 
-  function assignHexToTarget(hexVal, targetCode) {
-    for (const k of Object.keys(draftBleMap)) {
-      if (draftBleMap[k] === targetCode) delete draftBleMap[k];
-    }
-    draftBleMap[hexVal] = targetCode;
+  function assignHexToTarget(hexVal, targetDartCode) {
+    draftBleMap[hexVal] = targetDartCode;
   }
 
   function confirmCurrentSeqHex() {
     if (lastRawHexValue === null) { showToast('まだBLE信号を受信していません'); return; }
-    const targetCode = SEQUENCE_TARGETS[bleSeqIndex];
-    if (!targetCode) return;
-    assignHexToTarget(lastRawHexValue, targetCode);
-    showToast(`0x${lastRawHexValue.toString(16).padStart(2, '0')} ➔ ${targetCode} 登録`);
+    const step = SEQUENCE_TARGETS[bleSeqIndex];
+    if (!step) return;
+    assignHexToTarget(lastRawHexValue, step.dartCode);
+    showToast(`0x${lastRawHexValue.toString(16).padStart(2, '0')} ➔ ${step.stepLabel} (${step.dartCode}) 登録`);
     if (bleSeqIndex < SEQUENCE_TARGETS.length - 1) bleSeqIndex += 1;
     renderBleMapperBody(document.getElementById('subPanelBody'));
   }
@@ -1761,7 +1780,7 @@
     store.activeBleMap = { ...DEFAULT_BLE_HEX_MAP };
     saveStore(store);
     bleSeqIndex = 0;
-    showToast('初期マッピングに戻しました');
+    showToast('DARTSLIVE Home 標準マッピングプロフィルに戻しました');
     renderBleMapperBody(document.getElementById('subPanelBody'));
   }
 
@@ -1798,7 +1817,7 @@
   }
 
   // ==========================================
-  // 4. AUDIO & TOAST
+  // 5. AUDIO & TOAST
   // ==========================================
   let soundEnabled = true;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1846,7 +1865,7 @@
   }
 
   // ==========================================
-  // 5. CATALOG & PER-MODE OPTION SETUP
+  // 6. CATALOG & PER-MODE OPTION SETUP
   // ==========================================
   const ALL_MODES = [
     { id: 'cu50', bigText: '50R CU', subTag: 'STAMINA DOJO', label: '1. カウントアップ道場 (50R)', desc: '50ラウンド（150投）の持久鍛錬。ファットブル50点・完走時のみ記録。', categories: ['practice'], theme: 'theme-dark' },
@@ -2060,7 +2079,7 @@
         <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-size:0.88rem; font-weight:800;">
           <button onclick="soundEnabled = !soundEnabled; this.textContent = '効果音: ' + (soundEnabled ? 'ON' : 'OFF');">効果音: ${soundEnabled ? 'ON' : 'OFF'}</button>
           <button class="btn-primary" onclick="openBleMapper()">📡 BLE 一括割当・共有プリセット</button>
-          <span style="color:var(--text-sub);">※各モードのオプションは「プレイ開始」を押した後に設定できます。</span>
+          <span style="color:var(--text-sub);">※DARTSLIVE Home標準HEXプロフィル登録済み</span>
         </div>
       `;
     } else if (type === 'player') {
@@ -2099,8 +2118,8 @@
         `;
       }
     } else if (type === 'info') {
-      title.textContent = 'ℹ 接続・操作・BLE接続ガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">DARTSLIVE Homeの電源を入れた状態で「BLE 接続」を押してください。全Notifyサービスを自動探索して接続します。もし反応が違う場合は「⚙ ＞ BLE 一括割当」でセグメントを登録してください。</p>`;
+      title.textContent = 'ℹ 接続・操作・BLE HEXプロフィルガイド';
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">DARTSLIVE Home標準通知（A1 03 [3rd HEX] 00 00：IS 0x01〜14、OS 0x15〜28、D 0x29〜3C、T 0x3D〜50、S-BULL 0x51、D-BULL 0x52、CHANGE 0x54）を標準プロフィルとして登録済みです。</p>`;
     } else {
       title.textContent = '☰ 全8モード一覧';
       renderModeCardsInSubPanel(ALL_MODES);
@@ -2130,20 +2149,23 @@
   }
 
   // ==========================================
-  // 6. WEB BLUETOOTH (MULTI-SERVICE AUTO DISCOVERY)
+  // 7. WEB BLUETOOTH (MULTI-SERVICE AUTO DISCOVERY)
   // ==========================================
   const CANDIDATE_BLE_SERVICES = [
-    '6e400001-b5a3-f393-e0a9-e50e24dcca9e', // Nordic UART (DARTSLIVE Home standard)
-    '40301010-0000-1000-8000-00805f9b34fb', // DARTSLIVE custom service variant
-    '0000ffe0-0000-1000-8000-00805f9b34fb', // Common BLE serial variant
+    '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+    '40301010-0000-1000-8000-00805f9b34fb',
+    '0000ffe0-0000-1000-8000-00805f9b34fb',
     '0000fff0-0000-1000-8000-00805f9b34fb'
   ];
 
   function extractSegmentByte(bytes) {
     if (!bytes || bytes.length === 0) return null;
-    if (bytes.length >= 3) {
-      // Standard 3-byte packet [0x02, 0x01, seg] or similar
-      if (bytes[2] !== 0x00) return bytes[2];
+    // Standard 5-byte DLH packet: A1 03 [3rd HEX] 00 00
+    if (bytes.length >= 3 && bytes[0] === 0xa1 && bytes[1] === 0x03) {
+      return bytes[2];
+    }
+    if (bytes.length >= 3 && bytes[2] !== 0x00) {
+      return bytes[2];
     }
     if (bytes.length >= 2 && bytes[1] !== 0x00 && bytes[0] <= 0x04) {
       return bytes[1];
@@ -2155,7 +2177,7 @@
     const val = new Uint8Array(ev.target.value.buffer);
     if (val.length === 0) return;
 
-    const hexStr = Array.from(val).map(b => b.toString(16).padStart(2, '0')).join(' ');
+    const hexStr = Array.from(val).map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
     const rawEl = document.getElementById('lastBleRaw');
     if (rawEl) rawEl.textContent = 'RAW: ' + hexStr;
 
@@ -2165,10 +2187,10 @@
 
     if (bleMapperActive) {
       const mapperHexEl = document.getElementById('mapperLastHex');
-      if (mapperHexEl) mapperHexEl.textContent = `受信HEX: 0x${segByte.toString(16).padStart(2, '0')} (${hexStr})`;
-      const targetCode = SEQUENCE_TARGETS[bleSeqIndex];
-      if (targetCode) {
-        assignHexToTarget(segByte, targetCode);
+      if (mapperHexEl) mapperHexEl.textContent = `受信HEX: 0x${segByte.toString(16).toUpperCase().padStart(2, '0')} (${hexStr})`;
+      const step = SEQUENCE_TARGETS[bleSeqIndex];
+      if (step) {
+        assignHexToTarget(segByte, step.dartCode);
         if (bleSeqIndex < SEQUENCE_TARGETS.length - 1) bleSeqIndex += 1;
         renderBleMapperBody(document.getElementById('subPanelBody'));
       }
@@ -2194,7 +2216,6 @@
           optionalServices: CANDIDATE_BLE_SERVICES
         });
       } catch (filterErr) {
-        // Fallback: allow selecting any nearby BLE device if advertised name differs
         if (filterErr && filterErr.name === 'NotFoundError') {
           device = await navigator.bluetooth.requestDevice({
             acceptAllDevices: true,
@@ -2252,7 +2273,7 @@
   });
 
   // ==========================================
-  // 7. SCORING (FAT BULL 50PTS IN 01 & CU)
+  // 8. SCORING (FAT BULL 50PTS IN 01 & CU)
   // ==========================================
   function parseDartCode(code, isFatBullMode = false) {
     if (code === 'D-BULL') {
@@ -2337,7 +2358,7 @@
   }
 
   // ==========================================
-  // 8. PEERJS P2P ONLINE ENGINE & GAME ENGINE
+  // 9. PEERJS P2P ONLINE ENGINE & GAME ENGINE
   // ==========================================
   let game = null;
   let autoTimer = null;
@@ -3304,7 +3325,7 @@
   }
 
   // ==========================================
-  // 9. RENDER GAME STAGE
+  // 10. RENDER GAME STAGE
   // ==========================================
   function formatMarkSymbols(m) {
     if (m >= 3) return '◎';
