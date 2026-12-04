@@ -1438,14 +1438,14 @@
       presetName: 'DARTSLIVE Home 標準 (A1 03 [3rd HEX] 00 00)',
       author: 'SYSTEM',
       map: { ...DEFAULT_BLE_HEX_MAP },
-      updatedAt: '2026-12-03T00:00:00.000Z'
+      updatedAt: '2026-12-04T00:00:00.000Z'
     }
   ];
 
   // ==========================================
   // 3. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v20_dlh_hex_profile_registered';
+  const STORAGE_KEY = 'darts_dojo_v21_bull_hunt_separate_fat_bull';
   let authMode = 'login';
   let currentUser = null;
 
@@ -1733,9 +1733,9 @@
         <div>
           <div style="margin-bottom:6px;">登録済み・共有プリセット一覧（クリックで適用）:</div>
           <div class="option-row">
-            ${sharedPresets.map((p, idx) => `
+            ${sharedPresets.length ? sharedPresets.map((p, idx) => `
               <button class="opt-pill" onclick="applyPresetByIndex(${idx})">${p.presetName} (by ${p.author})</button>
-            `).join('')}
+            `).join('') : '<span style="color:var(--text-sub); font-size:0.82rem;">共有プリセットはまだありません</span>'}
           </div>
         </div>
       </div>
@@ -1872,7 +1872,7 @@
     { id: 'crcu50', bigText: 'CR CU', subTag: '50R MARKS DOJO', label: '2. クリケットCU道場 (50R)', desc: '20〜15・BULLのマーク数と得点を50R集計。完走時のみ記録。', categories: ['practice'], theme: 'theme-dartboard' },
     { id: 'instant01', bigText: '101', subTag: 'BO3 / BO5 / BO7', label: '3. インスタント 01', desc: '101点・ファットブル50点・同本数やり直し制。ソロ／2P／オンライン対応。', categories: ['01', 'challenge'], theme: 'theme-dark' },
     { id: 'recovery2', bigText: '2 DARTS', subTag: '10 CLEAR GOAL', label: '4. 2ダーツ・リカバリー', desc: '1R 2投限定アレンジ（Lv.1〜3・10回成功でクリア・推奨ルート表示）。', categories: ['01'], theme: 'theme-indigo' },
-    { id: 'inbull15', bigText: 'IN-BULL', subTag: '15R / ENDLESS', label: '5. インブル・ハント', desc: '初期LIFE10。D-BULL+2 / S-BULL±0 / 外れ-2。15Rまたはエンドレス。', categories: ['challenge'], theme: 'theme-crimson' },
+    { id: 'inbull15', bigText: 'BULL HUNT', subTag: 'SEPARATE / FAT BULL', label: '5. ブルハント', desc: '初期LIFE10。セパブル（IB+2/OB±0/他-2）またはファットブル（IB+2/OB+1/他-2）を選択。', categories: ['challenge'], theme: 'theme-crimson' },
     { id: 'crSwitch', bigText: 'SWITCH', subTag: '3→9 MARKS / 10R', label: '6. クリケット・スイッチ', desc: '1Rごとに複合ターゲット移動（3〜9マーク）。全10R達成数を競う。', categories: ['cricket'], theme: 'theme-dartboard' },
     { id: 'behindScn', bigText: 'BEHIND', subTag: '-80 PTS / 5R', label: '7. ビハインド・シナリオ', desc: 'CPUが20・19オープン＆80点リードから逆転。定石戦術＆超級対応。', categories: ['cricket'], theme: 'theme-amber' },
     { id: 'streakChg', bigText: 'STREAK', subTag: 'SUDDEN DEATH', label: '8. ストリーク・チャレンジ', desc: '選択ノルマの連続達成＆シールド有無選択サドンデス。', categories: ['challenge'], theme: 'theme-grid' }
@@ -1880,6 +1880,7 @@
 
   const modeOptions = {
     inbullStyle: '15',
+    bullHuntType: 'separate', // 'separate' (IB+2, OB±0, other-2) | 'fat' (IB+2, OB+1, other-2)
     recoveryLv: 1,
     behindCpu: 'mid',
     streakQuota: '80',
@@ -1998,6 +1999,13 @@
       confirmBtn.classList.remove('hidden');
       body.innerHTML = `
         <div>
+          <div>ブル判定ルール:</div>
+          <div class="option-row">
+            <button class="opt-pill ${modeOptions.bullHuntType === 'separate' ? 'active' : ''}" onclick="modeOptions.bullHuntType='separate'; openModeOptionSetup('inbull15')">セパブル (IB+2 / OB±0 / 他-2)</button>
+            <button class="opt-pill ${modeOptions.bullHuntType === 'fat' ? 'active' : ''}" onclick="modeOptions.bullHuntType='fat'; openModeOptionSetup('inbull15')">ファットブル (IB+2 / OB+1 / 他-2)</button>
+          </div>
+        </div>
+        <div>
           <div>サバイバル形式:</div>
           <div class="option-row">
             <button class="opt-pill ${modeOptions.inbullStyle === '15' ? 'active' : ''}" onclick="modeOptions.inbullStyle='15'; openModeOptionSetup('inbull15')">規定15ラウンド (45投)</button>
@@ -2058,7 +2066,7 @@
       '01': '01 GAMES (決定力・アレンジ)',
       'cricket': 'CRICKET (盤面処理・逆転戦術)',
       'practice': 'PRACTICE (基礎反復・50R道場)',
-      'challenge': 'CHALLENGE (サドンデス・インブル・対戦)'
+      'challenge': 'CHALLENGE (サドンデス・ブル・対戦)'
     };
     const list = ALL_MODES.filter(m => m.categories.includes(cat));
     document.getElementById('subPanel').classList.remove('hidden');
@@ -2118,8 +2126,8 @@
         `;
       }
     } else if (type === 'info') {
-      title.textContent = 'ℹ 接続・操作・BLE HEXプロフィルガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">DARTSLIVE Home標準通知（A1 03 [3rd HEX] 00 00：IS 0x01〜14、OS 0x15〜28、D 0x29〜3C、T 0x3D〜50、S-BULL 0x51、D-BULL 0x52、CHANGE 0x54）を標準プロフィルとして登録済みです。</p>`;
+      title.textContent = 'ℹ 接続・操作・ブルハントガイド';
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">ブルハントでは開始設定で「セパブル（IB+2 / OB±0 / 他-2）」と「ファットブル（IB+2 / OB+1 / 他-2）」を選べます。</p>`;
     } else {
       title.textContent = '☰ 全8モード一覧';
       renderModeCardsInSubPanel(ALL_MODES);
@@ -2160,7 +2168,6 @@
 
   function extractSegmentByte(bytes) {
     if (!bytes || bytes.length === 0) return null;
-    // Standard 5-byte DLH packet: A1 03 [3rd HEX] 00 00
     if (bytes.length >= 3 && bytes[0] === 0xa1 && bytes[1] === 0x03) {
       return bytes[2];
     }
@@ -2631,10 +2638,12 @@
     cleanupPeerSession();
     const rec = getUserRecords();
     const actualInbullStyle = modeOptions.inbullStyle;
+    const actualBullHuntType = modeOptions.bullHuntType;
 
     game = {
       mode: modeId,
       inbullStyle: actualInbullStyle,
+      bullHuntType: actualBullHuntType,
       round: 1,
       maxRounds: modeId === 'inbull15'
         ? (actualInbullStyle === 'inf' ? Infinity : 15)
@@ -2675,11 +2684,12 @@
 
     if (modeId === 'recovery2') pickNextRecoveryTarget();
 
+    const bullModeTag = actualBullHuntType === 'fat' ? 'ファットブル' : 'セパブル';
     const titles = {
       cu50: 'カウントアップ道場 (50R / ファットブル)',
       crcu50: 'クリケットCU道場 (50R)',
       recovery2: `2ダーツ・リカバリー Lv.${game.recLv} (10勝クリア)`,
-      inbull15: actualInbullStyle === 'inf' ? 'インブル・ハント (無限)' : 'インブル・ハント (15R)',
+      inbull15: `ブルハント (${bullModeTag} / ${actualInbullStyle === 'inf' ? '無限' : '15R'})`,
       crSwitch: 'CRICKET SWITCH',
       behindScn: `BEHIND SCENARIO (${behindCpuLabel(game.cpuLevel)})`,
       streakChg: 'ストリーク・チャレンジ'
@@ -2795,8 +2805,14 @@
         game.crCounts[parsed.crNum] += parsed.crMarks;
       }
     } else if (game.mode === 'inbull15') {
-      if (parsed.isInBull) game.life = Math.min(game.maxLifeCap, game.life + 2);
-      else if (!parsed.isBull) game.life -= 2;
+      // Bull Hunt: Separate (IB +2, OB ±0, other -2) vs Fat Bull (IB +2, OB +1, other -2)
+      let delta = -2;
+      if (parsed.isInBull) {
+        delta = 2;
+      } else if (parsed.isBull) {
+        delta = (game.bullHuntType === 'fat') ? 1 : 0;
+      }
+      game.life = Math.max(0, Math.min(game.maxLifeCap, game.life + delta));
       if (game.life <= 0) {
         game.life = 0;
         game.isGameOver = true;
@@ -3514,12 +3530,17 @@
       `).join('');
     } else if (game.mode === 'inbull15') {
       const inBulls = game.history.filter(h => h.dart.isInBull).length;
-      const inRate = game.history.length ? ((inBulls / game.history.length) * 100).toFixed(1) : '0.0';
-      mainScoreEl.textContent = `${inRate}%`;
-      footerEl.textContent = 'I N - B U L L   H U N T';
-      topRouteEl.innerHTML = `<div class="route-chip">LIFE: ${game.life} / ${game.maxLifeCap}</div><div class="route-chip">D-BULL: ${inBulls}本</div>`;
-      niceOutLabel.textContent = `D-BULL +2`;
-      niceOutBadge.textContent = `外れ -2`;
+      const outBulls = game.history.filter(h => h.dart.isBull && !h.dart.isInBull).length;
+      const bullRate = game.history.length ? (((inBulls + outBulls) / game.history.length) * 100).toFixed(1) : '0.0';
+      mainScoreEl.textContent = `${bullRate}%`;
+      footerEl.textContent = 'B U L L   H U N T';
+      const isFat = game.bullHuntType === 'fat';
+      topRouteEl.innerHTML = `
+        <div class="route-chip">LIFE: ${game.life} / ${game.maxLifeCap}</div>
+        <div class="route-chip">${isFat ? 'FAT: IB+2 / OB+1 / 他-2' : 'SEP: IB+2 / OB±0 / 他-2'}</div>
+      `;
+      niceOutLabel.textContent = `IB +2`;
+      niceOutBadge.textContent = isFat ? `OB +1 / 他 -2` : `OB ±0 / 他 -2`;
 
       const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
@@ -3529,7 +3550,7 @@
           <div class="throw-count-row"><span>LIFE</span><span class="throw-count-num">${game.life}</span></div>
         </div>
       `;
-      subMetricsEl.innerHTML = `<span>THROWS: ${game.history.length}</span><span>IN-BULLS: ${inBulls}</span>`;
+      subMetricsEl.innerHTML = `<span>IB: ${inBulls}本</span><span>OB: ${outBulls}本</span>`;
       const pct = Math.max(0, Math.min(100, (game.life / game.maxLifeCap) * 100));
       const fill = document.getElementById('lifeFill');
       fill.style.width = `${pct}%`;
@@ -3709,15 +3730,16 @@
     } else if (game.mode === 'inbull15') {
       const throws = game.history.length;
       const inBulls = game.history.filter(h => h.dart.isInBull).length;
-      const inBullRate = throws ? (inBulls / throws) * 100 : 0;
+      const outBulls = game.history.filter(h => h.dart.isBull && !h.dart.isInBull).length;
+      const bullRate = throws ? (((inBulls + outBulls) / throws) * 100).toFixed(1) : '0.0';
       if (game.inbullStyle !== 'inf' && isCompleted && (!rec.inbull15 || game.life > rec.inbull15.bestLife)) {
         rec.inbull15 = { bestLife: game.life };
       }
       summaryEl.innerHTML = `
-        <div class="stat-box primary-stat"><div class="stat-label">IN-BULL RATE</div><div class="stat-value">${inBullRate.toFixed(1)}%</div><div class="stat-sub">D-BULL: ${inBulls} / ${throws} 投</div></div>
+        <div class="stat-box primary-stat"><div class="stat-label">BULL HIT RATE</div><div class="stat-value">${bullRate}%</div><div class="stat-sub">IB: ${inBulls} / OB: ${outBulls} / ${throws} 投</div></div>
         <div class="stat-box"><div class="stat-label">ACCOUNT RATING</div><div class="stat-value">Rt.${currentUser.rating}</div><div class="stat-sub">${currentUser.flight} FLIGHT</div></div>
       `;
-      await applySessionPerformanceToRating('inbull15', { inBullRate, label: `${inBullRate.toFixed(1)}%` });
+      await applySessionPerformanceToRating('inbull15', { inBullRate: parseFloat(bullRate), label: `${bullRate}%` });
     } else if (game.mode === 'crSwitch') {
       if (!rec.crSwitch || game.switchClearedRounds > rec.crSwitch.bestCleared) rec.crSwitch = { bestCleared: game.switchClearedRounds };
       summaryEl.innerHTML = `
