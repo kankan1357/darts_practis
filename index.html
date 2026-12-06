@@ -463,6 +463,31 @@
       border-color: #111827;
     }
 
+    .sound-config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .sound-config-card {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sound-file-input {
+      padding: 5px 8px;
+      border: 2px solid #6b7280;
+      background: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      width: 100%;
+    }
+
     .stage-panel {
       background: linear-gradient(180deg, #f9fafb 0%, #eef2f6 100%);
       border: 3px solid #9ca3af;
@@ -1509,22 +1534,42 @@
   // ==========================================
   // 3. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v25_award_error_graceful_fallback';
+  const STORAGE_KEY = 'darts_dojo_v27_mp3_5_categories_full';
   let authMode = 'login';
   let currentUser = null;
   let awardMovieEnabled = true;
   let hatTrickVariant = 'normal';
 
+  const DEFAULT_SOUND_CONFIG = {
+    masterEnabled: true,
+    bull:   { enabled: true, file: 'bull.mp3' },
+    inBull: { enabled: true, file: 'in_bull.mp3' },
+    triple: { enabled: true, file: 'triple.mp3' },
+    double: { enabled: true, file: 'double.mp3' },
+    single: { enabled: true, file: 'single.mp3' }
+  };
+
+  let soundConfig = JSON.parse(JSON.stringify(DEFAULT_SOUND_CONFIG));
+
   function loadStore() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      const mergedSound = {
+        masterEnabled: parsed.soundConfig?.masterEnabled !== false,
+        bull:   { ...DEFAULT_SOUND_CONFIG.bull,   ...(parsed.soundConfig?.bull || {}) },
+        inBull: { ...DEFAULT_SOUND_CONFIG.inBull, ...(parsed.soundConfig?.inBull || {}) },
+        triple: { ...DEFAULT_SOUND_CONFIG.triple, ...(parsed.soundConfig?.triple || {}) },
+        double: { ...DEFAULT_SOUND_CONFIG.double, ...(parsed.soundConfig?.double || {}) },
+        single: { ...DEFAULT_SOUND_CONFIG.single, ...(parsed.soundConfig?.single || {}) }
+      };
       return {
         users: Array.isArray(parsed.users) ? parsed.users : [],
         sessionUserId: parsed.sessionUserId || null,
         recordsByUser: parsed.recordsByUser || {},
         activeBleMap: (parsed.activeBleMap && Object.keys(parsed.activeBleMap).length) ? parsed.activeBleMap : { ...DEFAULT_BLE_HEX_MAP },
         localPresets: Array.isArray(parsed.localPresets) && parsed.localPresets.length ? parsed.localPresets : [...BUILTIN_PRESETS],
-        hatTrickVariant: parsed.hatTrickVariant === 'oizumi' ? 'oizumi' : 'normal'
+        hatTrickVariant: parsed.hatTrickVariant === 'oizumi' ? 'oizumi' : 'normal',
+        soundConfig: mergedSound
       };
     } catch {
       return {
@@ -1533,13 +1578,51 @@
         recordsByUser: {},
         activeBleMap: { ...DEFAULT_BLE_HEX_MAP },
         localPresets: [...BUILTIN_PRESETS],
-        hatTrickVariant: 'normal'
+        hatTrickVariant: 'normal',
+        soundConfig: JSON.parse(JSON.stringify(DEFAULT_SOUND_CONFIG))
       };
     }
   }
 
   function saveStore(store) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  }
+
+  function persistSoundConfig() {
+    const store = loadStore();
+    store.soundConfig = JSON.parse(JSON.stringify(soundConfig));
+    saveStore(store);
+  }
+
+  function toggleMasterSound() {
+    soundConfig.masterEnabled = !soundConfig.masterEnabled;
+    persistSoundConfig();
+    toggleSubPanel('settings');
+  }
+
+  function toggleHitSoundCategory(key) {
+    if (!soundConfig[key]) return;
+    soundConfig[key].enabled = !soundConfig[key].enabled;
+    persistSoundConfig();
+    toggleSubPanel('settings');
+  }
+
+  function updateHitSoundFile(key, filename) {
+    if (!soundConfig[key]) return;
+    const trimmed = (filename || '').trim();
+    soundConfig[key].file = trimmed || DEFAULT_SOUND_CONFIG[key].file;
+    persistSoundConfig();
+  }
+
+  function previewHitSoundCategory(key) {
+    const mapCode = {
+      bull: 'S-BULL',
+      inBull: 'D-BULL',
+      triple: 'T20',
+      double: 'D20',
+      single: 'S20'
+    }[key] || 'OUT';
+    playHitSound(mapCode, true);
   }
 
   function setHatTrickVariant(variant) {
@@ -2017,14 +2100,13 @@
   }
 
   // ==========================================
-  // 6. AUDIO & TOAST
+  // 6. AUDIO (MP3 + FALLBACK) & TOAST
   // ==========================================
-  let soundEnabled = true;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
 
-  function playTone(freq, type = 'sine', duration = 0.09, vol = 0.12) {
-    if (!soundEnabled) return;
+  function playFallbackTone(freq, type = 'sine', duration = 0.09, vol = 0.12) {
+    if (!soundConfig.masterEnabled) return;
     if (!audioCtx) audioCtx = new AudioCtx();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -2038,22 +2120,52 @@
     osc.stop(audioCtx.currentTime + duration);
   }
 
-  function playHitSound(code) {
-    if (code === 'D-BULL') {
-      playTone(880, 'triangle', 0.14, 0.18);
-      setTimeout(() => playTone(1320, 'sine', 0.18, 0.15), 60);
-    } else if (code === 'S-BULL' || code.startsWith('T')) {
-      playTone(660, 'triangle', 0.12, 0.14);
-    } else if (code === 'OUT') {
-      playTone(180, 'sawtooth', 0.1, 0.08);
-    } else {
-      playTone(440, 'sine', 0.08, 0.1);
+  function resolveSoundEntry(code) {
+    if (code === 'D-BULL') return { key: 'inBull', cfg: soundConfig.inBull };
+    if (code === 'S-BULL') return { key: 'bull',   cfg: soundConfig.bull };
+    if (typeof code === 'string' && code.startsWith('T')) return { key: 'triple', cfg: soundConfig.triple };
+    if (typeof code === 'string' && code.startsWith('D')) return { key: 'double', cfg: soundConfig.double };
+    if (typeof code === 'string' && code.startsWith('S')) return { key: 'single', cfg: soundConfig.single };
+    return null;
+  }
+
+  function playHitSound(code, forcePreview = false) {
+    if (!soundConfig.masterEnabled) return;
+    const entry = resolveSoundEntry(code);
+    if (!entry) {
+      if (code === 'OUT') playFallbackTone(180, 'sawtooth', 0.1, 0.08);
+      return;
+    }
+    if (!entry.cfg.enabled && !forcePreview) return;
+
+    const cleanFile = (entry.cfg.file || DEFAULT_SOUND_CONFIG[entry.key].file).replace(/^\/+/, '');
+    const srcPath = cleanFile.startsWith('./') || cleanFile.startsWith('sounds/') ? cleanFile : `./sounds/${cleanFile}`;
+
+    try {
+      const audio = new Audio(encodeURI(srcPath));
+      audio.play().catch(() => {
+        if (entry.key === 'inBull') {
+          playFallbackTone(880, 'triangle', 0.14, 0.18);
+          setTimeout(() => playFallbackTone(1320, 'sine', 0.18, 0.15), 60);
+        } else if (entry.key === 'bull') {
+          playFallbackTone(784, 'sine', 0.1, 0.14);
+          setTimeout(() => playFallbackTone(1046.5, 'sine', 0.14, 0.14), 65);
+        } else if (entry.key === 'triple') {
+          playFallbackTone(660, 'triangle', 0.12, 0.14);
+        } else if (entry.key === 'double') {
+          playFallbackTone(523.25, 'sine', 0.09, 0.12);
+        } else {
+          playFallbackTone(440, 'sine', 0.07, 0.1);
+        }
+      });
+    } catch {
+      playFallbackTone(440, 'sine', 0.08, 0.1);
     }
   }
 
   function playChangeSound() {
-    playTone(523.25, 'sine', 0.08, 0.1);
-    setTimeout(() => playTone(659.25, 'sine', 0.12, 0.1), 80);
+    playFallbackTone(523.25, 'sine', 0.08, 0.1);
+    setTimeout(() => playFallbackTone(659.25, 'sine', 0.12, 0.1), 80);
   }
 
   function showToast(msg) {
@@ -2283,17 +2395,52 @@
 
     if (type === 'settings') {
       title.textContent = '⚙ システム・サウンド・アワード・BLE割当設定';
+      const soundItems = [
+        { key: 'bull',   label: 'ブル (S-BULL)' },
+        { key: 'inBull', label: 'インブル (D-BULL)' },
+        { key: 'triple', label: 'トリプル (T1〜T20)' },
+        { key: 'double', label: 'ダブル (D1〜D20)' },
+        { key: 'single', label: 'シングル (S1〜S20)' }
+      ];
       body.innerHTML = `
-        <div style="display:flex; flex-direction:column; gap:12px; font-size:0.88rem; font-weight:800;">
+        <div style="display:flex; flex-direction:column; gap:14px; font-size:0.88rem; font-weight:800;">
           <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-            <button onclick="soundEnabled = !soundEnabled; this.textContent = '効果音: ' + (soundEnabled ? 'ON' : 'OFF');">効果音: ${soundEnabled ? 'ON' : 'OFF'}</button>
+            <button onclick="toggleMasterSound()">全体効果音: ${soundConfig.masterEnabled ? 'ON' : 'OFF'}</button>
             <button onclick="awardMovieEnabled = !awardMovieEnabled; this.textContent = 'アワード動画: ' + (awardMovieEnabled ? 'ON' : 'OFF');">アワード動画: ${awardMovieEnabled ? 'ON' : 'OFF'}</button>
             <button class="btn-primary" onclick="openBleMapper()">📡 BLE 一括割当・共有プリセット</button>
           </div>
+
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <span>HAT TRICK ムービー選択:</span>
             <button class="opt-pill ${hatTrickVariant === 'normal' ? 'active' : ''}" onclick="setHatTrickVariant('normal')">hat trick (hat trick.mp4)</button>
             <button class="opt-pill ${hatTrickVariant === 'oizumi' ? 'active' : ''}" onclick="setHatTrickVariant('oizumi')">大泉 (hat trick 大泉.mp4)</button>
+          </div>
+
+          <div>
+            <div style="margin-bottom:4px;">MP3 ヒット効果音設定（配置先: ./sounds/）:</div>
+            <div class="sound-config-grid">
+              ${soundItems.map(item => {
+                const cfg = soundConfig[item.key];
+                return `
+                  <div class="sound-config-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                      <span>${item.label}</span>
+                      <div style="display:flex; gap:6px;">
+                        <button class="opt-pill ${cfg.enabled ? 'active' : ''}" onclick="toggleHitSoundCategory('${item.key}')">${cfg.enabled ? 'ON' : 'OFF'}</button>
+                        <button class="opt-pill" onclick="previewHitSoundCategory('${item.key}')">▶</button>
+                      </div>
+                    </div>
+                    <input
+                      class="sound-file-input"
+                      type="text"
+                      value="${cfg.file}"
+                      onchange="updateHitSoundFile('${item.key}', this.value)"
+                      placeholder="例: single.mp3"
+                    />
+                  </div>
+                `;
+              }).join('')}
+            </div>
           </div>
         </div>
       `;
@@ -2333,8 +2480,8 @@
         `;
       }
     } else if (type === 'info') {
-      title.textContent = 'ℹ 接続・操作・アワードムービー配信ガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">./awards/ フォルダに black.mp4 / hat trick.mp4 / hat trick 大泉.mp4 / ton80.mp4 / three_bed.mp4 / high ton.mp4 / low ton.mp4 / hose.mp4 を置いて配信すると条件達成時に再生されます。</p>`;
+      title.textContent = 'ℹ 接続・操作・MP3効果音ガイド';
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">./sounds/ フォルダに bull.mp3 / in_bull.mp3 / triple.mp3 / double.mp3 / single.mp3 を配置すると、各ヒット時にMP3効果音が再生されます。</p>`;
     } else {
       title.textContent = '☰ 全8モード一覧';
       renderModeCardsInSubPanel(ALL_MODES);
@@ -2802,7 +2949,7 @@
       } else {
         clearInterval(countdownInterval);
         document.getElementById('waitCountdownText').textContent = 'START!';
-        playTone(880, 'triangle', 0.2, 0.18);
+        playFallbackTone(880, 'triangle', 0.2, 0.18);
         setTimeout(() => {
           document.getElementById('viewWaiting').classList.add('hidden');
           openGameViewForInstant01();
@@ -4008,6 +4155,7 @@
   (function boot() {
     const store = loadStore();
     hatTrickVariant = store.hatTrickVariant || 'normal';
+    soundConfig = store.soundConfig || JSON.parse(JSON.stringify(DEFAULT_SOUND_CONFIG));
     if (!store.activeBleMap) {
       store.activeBleMap = { ...DEFAULT_BLE_HEX_MAP };
       saveStore(store);
