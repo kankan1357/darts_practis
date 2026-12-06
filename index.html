@@ -1063,6 +1063,13 @@
       display: block;
     }
 
+    .award-status-note {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #dc2626;
+      min-height: 20px;
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -1405,7 +1412,8 @@
       <strong id="awardTitleText" style="font-size:1.25rem; font-weight:900; color:#dc2626;">AWARD</strong>
       <button onclick="closeAwardOverlay()">スキップ ✕</button>
     </div>
-    <video id="awardVideoEl" class="award-video" playsinline></video>
+    <video id="awardVideoEl" class="award-video" preload="auto" playsinline></video>
+    <div id="awardStatusNote" class="award-status-note"></div>
     <div style="font-size:0.78rem; font-weight:800; color:var(--text-sub);">画面タップまたは再生終了で自動復帰します</div>
   </div>
 </div>
@@ -1501,7 +1509,7 @@
   // ==========================================
   // 3. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v24_three_in_the_bed';
+  const STORAGE_KEY = 'darts_dojo_v25_award_error_graceful_fallback';
   let authMode = 'login';
   let currentUser = null;
   let awardMovieEnabled = true;
@@ -1787,35 +1795,53 @@
     const overlay = document.getElementById('awardOverlay');
     const titleEl = document.getElementById('awardTitleText');
     const videoEl = document.getElementById('awardVideoEl');
+    const noteEl = document.getElementById('awardStatusNote');
 
     titleEl.textContent = `★ ${matched.label} ★`;
+    noteEl.textContent = `読込中: ${matched.src}`;
     overlay.classList.remove('hidden');
 
     let done = false;
+    let fallbackTimer = null;
+
     const finishOnce = () => {
       if (done) return;
       done = true;
+      clearTimeout(fallbackTimer);
       videoEl.onended = null;
       videoEl.onerror = null;
+      videoEl.oncanplay = null;
       try { videoEl.pause(); } catch {}
       overlay.classList.add('hidden');
+      noteEl.textContent = '';
       if (typeof onFinishedCallback === 'function') onFinishedCallback();
+    };
+
+    const scheduleFallbackClose = (reasonText) => {
+      if (done) return;
+      noteEl.textContent = reasonText;
+      clearTimeout(fallbackTimer);
+      fallbackTimer = setTimeout(finishOnce, 1800);
     };
 
     window._closeAwardNow = finishOnce;
     videoEl.onended = finishOnce;
     videoEl.onerror = () => {
-      showToast(`${matched.label}（動画未配置: ${matched.src}）`);
-      finishOnce();
+      scheduleFallbackClose(`再生できません（ファイル未配置またはパス不一致: ${matched.src}）`);
+    };
+    videoEl.oncanplay = () => {
+      if (!done) noteEl.textContent = '';
     };
 
+    videoEl.muted = false;
     videoEl.src = encodeURI(matched.src);
-    videoEl.currentTime = 0;
+    videoEl.load();
+
     const p = videoEl.play();
     if (p && typeof p.catch === 'function') {
-      p.catch(() => {
-        showToast(`${matched.label}`);
-        finishOnce();
+      p.catch((err) => {
+        console.warn('Award video play error:', err);
+        scheduleFallbackClose(`自動再生がブロックされたか動画読込に失敗しました (${matched.src})`);
       });
     }
   }
