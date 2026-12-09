@@ -424,6 +424,120 @@
       margin: 0 auto;
     }
 
+    .rt-dash-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .rt-gauge-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .rt-gauge-wrap {
+      position: relative;
+      width: 220px;
+      height: 145px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .rt-gauge-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 4px;
+    }
+
+    .rt-big-value {
+      font-size: 3.1rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rt-flight-banner {
+      margin-top: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.95rem;
+      padding: 4px 16px;
+      border-radius: 4px;
+      letter-spacing: 0.06em;
+    }
+
+    .rt-next-box {
+      width: 100%;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #111827;
+      text-align: left;
+    }
+
+    .rt-right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rt-metrics-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .rt-m-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #2563eb;
+      letter-spacing: 0.04em;
+    }
+
+    .rt-m-val {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #111827;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rt-chart-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      padding: 12px 14px;
+    }
+
+    .rt-chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+
     .all-modes-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -465,7 +579,7 @@
 
     .sound-config-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 10px;
       margin-top: 6px;
     }
@@ -749,16 +863,18 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      max-height: 360px;
+      overflow-y: auto;
     }
 
     .cr-round-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 10px;
+      padding: 5px 10px;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 800;
       color: #374151;
     }
@@ -1109,11 +1225,15 @@
     }
 
     @media (max-width: 960px) {
+      .rt-dash-grid,
       .stage-3col,
       .cr-layout-grid,
       .cr-bottom-bar {
         grid-template-columns: 1fr;
         min-height: auto;
+      }
+      .rt-metrics-3 {
+        grid-template-columns: 1fr;
       }
       .stage-right {
         flex-direction: row;
@@ -1250,7 +1370,7 @@
         <span>PICKUP MODES (RANDOM 3)</span>
         <div style="display:flex; gap:8px;">
           <button onclick="randomizeFeaturedCards()">🎲 ランダム入替</button>
-          <button onclick="toggleSubPanel('allmodes')">全8モード一覧</button>
+          <button onclick="toggleSubPanel('allmodes')">全モード一覧</button>
         </div>
       </div>
 
@@ -1390,7 +1510,7 @@
               <input type="checkbox" id="chkAutoChange" checked /> 自動チェンジ
             </label>
           </div>
-          <button class="btn-danger" onclick="retireGame()">途中終了 (記録なし)</button>
+          <button id="btnFinishOrRetire" class="btn-danger" onclick="handleExitGameButton()">途中終了 (記録なし)</button>
         </div>
       </div>
 
@@ -1502,6 +1622,29 @@
     return { rating, flight: matched.fl };
   }
 
+  function getNextFlightInfo(user) {
+    const curFl = user.flight || 'C';
+    const flightOrder = ['C', 'CC', 'B', 'BB', 'A', 'AA', 'SA'];
+    const curIdx = flightOrder.indexOf(curFl);
+    if (curIdx < 0 || curIdx >= flightOrder.length - 1) {
+      return { nextFlight: 'MAX (SA)', need01: 0, needCr: 0, detail: '最高フライト到達中' };
+    }
+    const nextFl = flightOrder[curIdx + 1];
+    const nextRow = [...RATING_TABLE].reverse().find(r => r.fl === nextFl);
+    if (!nextRow) {
+      return { nextFlight: nextFl, need01: 0, needCr: 0, detail: `目標フライト: ${nextFl}` };
+    }
+    const need01 = Math.max(0, Number((nextRow.s01 - (user.stat01 || 0)).toFixed(1)));
+    const needCr = Math.max(0, Number((nextRow.scr - (user.statCr || 0)).toFixed(2)));
+    return {
+      nextFlight: nextFl,
+      targetRt: nextRow.rt,
+      need01,
+      needCr,
+      detail: `次フライト [${nextFl}] 目安 (Rt.${nextRow.rt}): 01 あと +${need01.toFixed(1)} / CR あと +${needCr.toFixed(2)}`
+    };
+  }
+
   // ==========================================
   // 2. DARTSLIVE HOME BLE HEX PROFILE (A1 03 [BYTE3] 00 00)
   // ==========================================
@@ -1534,7 +1677,7 @@
   // ==========================================
   // 3. STORAGE, AUTH & GAS SYNC
   // ==========================================
-  const STORAGE_KEY = 'darts_dojo_v27_mp3_5_categories_full';
+  const STORAGE_KEY = 'darts_dojo_persistent_store_v1';
   let authMode = 'login';
   let currentUser = null;
   let awardMovieEnabled = true;
@@ -1566,6 +1709,7 @@
         users: Array.isArray(parsed.users) ? parsed.users : [],
         sessionUserId: parsed.sessionUserId || null,
         recordsByUser: parsed.recordsByUser || {},
+        ratingHistoryByUser: parsed.ratingHistoryByUser || {},
         activeBleMap: (parsed.activeBleMap && Object.keys(parsed.activeBleMap).length) ? parsed.activeBleMap : { ...DEFAULT_BLE_HEX_MAP },
         localPresets: Array.isArray(parsed.localPresets) && parsed.localPresets.length ? parsed.localPresets : [...BUILTIN_PRESETS],
         hatTrickVariant: parsed.hatTrickVariant === 'oizumi' ? 'oizumi' : 'normal',
@@ -1576,6 +1720,7 @@
         users: [],
         sessionUserId: null,
         recordsByUser: {},
+        ratingHistoryByUser: {},
         activeBleMap: { ...DEFAULT_BLE_HEX_MAP },
         localPresets: [...BUILTIN_PRESETS],
         hatTrickVariant: 'normal',
@@ -1586,6 +1731,30 @@
 
   function saveStore(store) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  }
+
+  function appendRatingHistory(userId, rating, stat01, statCr) {
+    if (!userId) return;
+    const store = loadStore();
+    if (!store.ratingHistoryByUser) store.ratingHistoryByUser = {};
+    const list = Array.isArray(store.ratingHistoryByUser[userId]) ? store.ratingHistoryByUser[userId] : [];
+    const now = new Date();
+    const label = `${now.getMonth() + 1}/${now.getDate()}`;
+    list.push({ label, rating: Number(rating), stat01: Number(stat01), statCr: Number(statCr) });
+    store.ratingHistoryByUser[userId] = list.slice(-20);
+    saveStore(store);
+  }
+
+  function getRatingHistory(user) {
+    if (!user) return [];
+    const store = loadStore();
+    const list = (store.ratingHistoryByUser && store.ratingHistoryByUser[user.userId]) || [];
+    if (list.length >= 2) return list;
+    const base = Number(user.rating || 1);
+    return [
+      { label: '開始', rating: Math.max(1, Number((base - 0.3).toFixed(2))) },
+      { label: '現在', rating: base }
+    ];
   }
 
   function persistSoundConfig() {
@@ -1676,6 +1845,23 @@
     }
   }
 
+  function hydrateCloudUserData(user, cloudPayload) {
+    if (!user || !cloudPayload) return;
+    const store = loadStore();
+    if (cloudPayload.records && typeof cloudPayload.records === 'object') {
+      if (!store.recordsByUser) store.recordsByUser = {};
+      store.recordsByUser[user.userId] = {
+        ...(store.recordsByUser[user.userId] || {}),
+        ...cloudPayload.records
+      };
+    }
+    if (Array.isArray(cloudPayload.ratingHistory) && cloudPayload.ratingHistory.length) {
+      if (!store.ratingHistoryByUser) store.ratingHistoryByUser = {};
+      store.ratingHistoryByUser[user.userId] = cloudPayload.ratingHistory;
+    }
+    saveStore(store);
+  }
+
   async function submitAuth() {
     const username = document.getElementById('authUsername').value.trim();
     const password = document.getElementById('authPassword').value;
@@ -1702,6 +1888,7 @@
       store.users.push(user);
       store.sessionUserId = user.userId;
       saveStore(store);
+      appendRatingHistory(user.userId, user.rating, user.stat01, user.statCr);
       enterMainApp(user);
       showToast(`登録完了: ${user.username}（Rt.${user.rating} / ${user.flight}）`);
     } else {
@@ -1712,8 +1899,10 @@
         if (idx >= 0) store.users[idx] = user; else store.users.push(user);
         store.sessionUserId = user.userId;
         saveStore(store);
+        hydrateCloudUserData(user, gasRes);
+        appendRatingHistory(user.userId, user.rating, user.stat01, user.statCr);
         enterMainApp(user);
-        showToast(`ログイン完了（Rt.${user.rating} / ${user.flight}）`);
+        showToast(`ログイン完了（Rt.${user.rating} / ${user.flight}・スコア同期済）`);
         return;
       }
       const localUser = store.users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.passHash === passHash);
@@ -1770,12 +1959,18 @@
     return (store.recordsByUser && store.recordsByUser[currentUser.userId]) || {};
   }
 
-  function saveUserRecords(rec) {
+  async function saveUserRecords(rec) {
     if (!currentUser) return;
     const store = loadStore();
     if (!store.recordsByUser) store.recordsByUser = {};
     store.recordsByUser[currentUser.userId] = rec;
     saveStore(store);
+
+    await callGasApi({
+      action: 'saveRecords',
+      userId: currentUser.userId,
+      records: rec
+    });
   }
 
   async function applySessionPerformanceToRating(modeId, summaryMetric) {
@@ -1783,10 +1978,10 @@
     let d01 = 0, dCr = 0;
     if (modeId === 'cu50') d01 = ((summaryMetric.avg1r || 0) - 75) * 0.08;
     else if (modeId === 'crcu50') dCr = ((summaryMetric.mpr || 0) - 2.7) * 0.12;
-    else if (modeId === 'instant01') d01 = ((summaryMetric.bonus || 0)) * 0.25;
+    else if (modeId === 'instant01' || modeId === 'simple01') d01 = ((summaryMetric.bonus || 0)) * 0.25;
     else if (modeId === 'recovery2') d01 = ((summaryMetric.rate || 0) - 50) * 0.03;
     else if (modeId === 'inbull15') d01 = ((summaryMetric.inBullRate || 0) - 20) * 0.04;
-    else if (modeId === 'crSwitch' || modeId === 'behindScn') dCr = ((summaryMetric.bonus || 0)) * 0.04;
+    else if (modeId === 'crSwitch' || modeId === 'behindScn' || modeId === 'simpleCricket') dCr = ((summaryMetric.bonus || 0)) * 0.04;
     else if (modeId === 'streakChg') d01 = ((summaryMetric.streak || 0) - 3) * 0.15;
 
     const next01 = Math.max(0, Math.min(180, Number((currentUser.stat01 + d01).toFixed(1))));
@@ -1802,20 +1997,106 @@
     const idx = store.users.findIndex(u => u.userId === currentUser.userId);
     if (idx >= 0) store.users[idx] = { ...currentUser };
     saveStore(store);
+    appendRatingHistory(currentUser.userId, currentUser.rating, currentUser.stat01, currentUser.statCr);
     updateHeaderAccount();
+
+    const updatedStore = loadStore();
+    const hist = updatedStore.ratingHistoryByUser?.[currentUser.userId] || [];
 
     await callGasApi({
       action: 'updateStats',
       userId: currentUser.userId,
       stat01: next01,
       statCr: nextCr,
+      rating: currentUser.rating,
+      flight: currentUser.flight,
+      ratingHistory: hist,
       mode: modeId,
       metric: String(summaryMetric.label || '')
     });
   }
 
   // ==========================================
-  // 4. AWARD MOVIE DETECTION & OVERLAY PLAYER
+  // 4. WHITE-THEME RATING GAUGE & GRAPH RENDERER
+  // ==========================================
+  function buildRatingGaugeSvg(rating) {
+    const clamped = Math.max(1, Math.min(18, Number(rating) || 1));
+    const ratio = (clamped - 1) / 17;
+    const cx = 110, cy = 112, r = 84;
+    const startDeg = 140;
+    const sweepDeg = 260;
+    const activeDeg = startDeg + sweepDeg * ratio;
+
+    const polar = (deg) => {
+      const rad = (deg * Math.PI) / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    };
+
+    const pStart = polar(startDeg);
+    const pEnd = polar(startDeg + sweepDeg);
+    const pCur = polar(activeDeg);
+
+    const bgArc = `M ${pStart.x.toFixed(1)} ${pStart.y.toFixed(1)} A ${r} ${r} 0 1 1 ${pEnd.x.toFixed(1)} ${pEnd.y.toFixed(1)}`;
+    const largeArc = (sweepDeg * ratio) > 180 ? 1 : 0;
+    const fgArc = ratio > 0.005
+      ? `M ${pStart.x.toFixed(1)} ${pStart.y.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${pCur.x.toFixed(1)} ${pCur.y.toFixed(1)}`
+      : '';
+
+    return `
+      <svg width="220" height="145" viewBox="0 0 220 145" style="position:absolute; inset:0;">
+        <defs>
+          <linearGradient id="rtArcGradWhite" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#2563eb" />
+            <stop offset="50%" stop-color="#0891b2" />
+            <stop offset="100%" stop-color="#dc2626" />
+          </linearGradient>
+        </defs>
+        <path d="${bgArc}" fill="none" stroke="#e5e7eb" stroke-width="14" stroke-linecap="round" />
+        ${fgArc ? `<path d="${fgArc}" fill="none" stroke="url(#rtArcGradWhite)" stroke-width="14" stroke-linecap="round" />` : ''}
+      </svg>
+    `;
+  }
+
+  function buildRatingTrendSvg(history) {
+    const pts = Array.isArray(history) && history.length ? history : [{ label: '現在', rating: 1 }];
+    const w = 520, h = 130, padL = 32, padR = 16, padT = 14, padB = 24;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const vals = pts.map(p => Number(p.rating) || 1);
+    const minV = Math.max(1, Math.floor(Math.min(...vals) - 1));
+    const maxV = Math.min(18, Math.ceil(Math.max(...vals, minV + 2) + 1));
+    const span = Math.max(1, maxV - minV);
+
+    const coords = pts.map((p, i) => {
+      const x = padL + (pts.length === 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW);
+      const y = padT + plotH - (((Number(p.rating) || 1) - minV) / span) * plotH;
+      return { x, y, label: p.label || '', val: Number(p.rating) || 1 };
+    });
+
+    const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+    const firstLabel = coords[0]?.label || '';
+    const midLabel = coords[Math.floor(coords.length / 2)]?.label || '';
+    const lastLabel = coords[coords.length - 1]?.label || '';
+
+    return `
+      <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block; background:#f8fafc; border:1px solid #e5e7eb;">
+        <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#e5e7eb" stroke-width="1" />
+        <line x1="${padL}" y1="${padT + plotH / 2}" x2="${w - padR}" y2="${padT + plotH / 2}" stroke="#e5e7eb" stroke-width="1" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#cbd5e1" stroke-width="1" />
+        <text x="6" y="${padT + 4}" font-size="10" font-weight="800" fill="#4b5563">${maxV}</text>
+        <text x="6" y="${padT + plotH + 3}" font-size="10" font-weight="800" fill="#4b5563">${minV}</text>
+        <path d="${linePath}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        ${coords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" />`).join('')}
+        <text x="${padL}" y="${h - 6}" font-size="10" font-weight="800" fill="#4b5563">${firstLabel}</text>
+        <text x="${padL + plotW / 2}" y="${h - 6}" text-anchor="middle" font-size="10" font-weight="800" fill="#4b5563">${midLabel}</text>
+        <text x="${w - padR}" y="${h - 6}" text-anchor="end" font-size="10" font-weight="800" fill="#4b5563">${lastLabel}</text>
+      </svg>
+    `;
+  }
+
+  // ==========================================
+  // 5. AWARD MOVIE DETECTION & OVERLAY PLAYER
   // ==========================================
   function isThreeInTheBed(d3) {
     if (!Array.isArray(d3) || d3.length < 3) return false;
@@ -1850,7 +2131,7 @@
       return AWARD_VIDEOS.THREE_IN_THE_BED;
     }
 
-    if (modeId === 'behindScn' || modeId === 'crSwitch' || modeId === 'crcu50') {
+    if (modeId === 'behindScn' || modeId === 'crSwitch' || modeId === 'crcu50' || modeId === 'simpleCricket') {
       const allHighCr = d3.every(d => d.crMarks >= 3 && d.crNum);
       const uniqueCrNums = new Set(d3.map(d => d.crNum));
       if (allHighCr && uniqueCrNums.size === 3) {
@@ -1938,7 +2219,7 @@
   }
 
   // ==========================================
-  // 5. BLE BATCH MAPPER & SHARED PRESETS
+  // 6. BLE BATCH MAPPER & SHARED PRESETS
   // ==========================================
   const SEQUENCE_TARGETS = (() => {
     const list = [];
@@ -2100,7 +2381,7 @@
   }
 
   // ==========================================
-  // 6. AUDIO (MP3 + FALLBACK) & TOAST
+  // 7. AUDIO (MP3 + FALLBACK) & TOAST
   // ==========================================
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
@@ -2177,21 +2458,23 @@
   }
 
   // ==========================================
-  // 7. CATALOG & PER-MODE OPTION SETUP
+  // 8. CATALOG & PER-MODE OPTION SETUP
   // ==========================================
   const ALL_MODES = [
     { id: 'cu50', bigText: '50R CU', subTag: 'STAMINA DOJO', label: '1. カウントアップ道場 (50R)', desc: '50ラウンド（150投）の持久鍛錬。ファットブル50点・完走時のみ記録。', categories: ['practice'], theme: 'theme-dark' },
     { id: 'crcu50', bigText: 'CR CU', subTag: '50R MARKS DOJO', label: '2. クリケットCU道場 (50R)', desc: '20〜15・BULLのマーク数と得点を50R集計。完走時のみ記録。', categories: ['practice'], theme: 'theme-dartboard' },
     { id: 'instant01', bigText: '101', subTag: 'BO3 / BO5 / BO7', label: '3. インスタント 01', desc: '101点・ファットブル50点・同本数やり直し制。ソロ／2P／オンライン対応。', categories: ['01', 'challenge'], theme: 'theme-dark' },
     { id: 'recovery2', bigText: '2 DARTS', subTag: '10 CLEAR GOAL', label: '4. 2ダーツ・リカバリー', desc: '1R 2投限定アレンジ（Lv.1〜3・10回成功でクリア・推奨ルート表示）。', categories: ['01'], theme: 'theme-indigo' },
-    { id: 'inbull15', bigText: 'BULL HUNT', subTag: 'SEPARATE / FAT BULL', label: '5. ブルハント', desc: '初期LIFE10。セパブル（IB+2/OB±0/他-2）またはファットブル（IB+2/OB+1/他-2）を選択。', categories: ['challenge'], theme: 'theme-crimson' },
+    { id: 'inbull15', bigText: 'BULL HUNT', subTag: '15R / ENDLESS / ULTRA', label: '5. ブルハント', desc: '15R・エンドレス・超・エンドレス（ライフなし純粋スコア制）を選択可能。', categories: ['challenge'], theme: 'theme-crimson' },
     { id: 'crSwitch', bigText: 'SWITCH', subTag: '3→9 MARKS / 10R', label: '6. クリケット・スイッチ', desc: '1Rごとに複合ターゲット移動（3〜9マーク）。全10R達成数を競う。', categories: ['cricket'], theme: 'theme-dartboard' },
     { id: 'behindScn', bigText: 'BEHIND', subTag: '-80 PTS / 5R', label: '7. ビハインド・シナリオ', desc: 'CPUが20・19オープン＆80点リードから逆転。定石戦術＆超級対応。', categories: ['cricket'], theme: 'theme-amber' },
-    { id: 'streakChg', bigText: 'STREAK', subTag: 'SUDDEN DEATH', label: '8. ストリーク・チャレンジ', desc: '選択ノルマの連続達成＆シールド有無選択サドンデス。', categories: ['challenge'], theme: 'theme-grid' }
+    { id: 'streakChg', bigText: 'STREAK', subTag: 'SUDDEN DEATH', label: '8. ストリーク・チャレンジ', desc: '選択ノルマの連続達成＆シールド有無選択サドンデス。', categories: ['challenge'], theme: 'theme-grid' },
+    { id: 'simple01', bigText: '701', subTag: 'MAX 15R / SOLO & CPU', label: '9. シンプル 01 (701 / 最大15R)', desc: '701点スタート・最大15ラウンド制。ソロまたは暫定CPU対戦を選択可能。', categories: ['01'], theme: 'theme-indigo' },
+    { id: 'simpleCricket', bigText: 'CRICKET', subTag: 'MAX 20R / SOLO & CPU', label: '10. シンプル クリケット (最大20R)', desc: '20〜15・BULLの標準クリケット（最大20ラウンド）。ソロまたは暫定CPU対戦を選択可能。', categories: ['cricket'], theme: 'theme-dartboard' }
   ];
 
   const modeOptions = {
-    inbullStyle: '15',
+    inbullStyle: '15', // '15' | 'inf' | 'ultra'
     bullHuntType: 'separate',
     recoveryLv: 1,
     behindCpu: 'mid',
@@ -2199,7 +2482,9 @@
     streakShield: true,
     instBo: 3,
     instOut: 'MASTER',
-    instPlayType: 'solo'
+    instPlayType: 'solo',
+    simple01VsCpu: false,
+    simpleCrVsCpu: false
   };
 
   function behindCpuLabel(lv) {
@@ -2217,10 +2502,17 @@
     if (id === 'crcu50' && rec.crcu50) return `BEST: ${rec.crcu50.bestMarks}M`;
     if (id === 'instant01' && rec.instant01) return `WIN: ${rec.instant01.wins}勝 / MIN:${rec.instant01.minDarts || '-'}本`;
     if (id === 'recovery2' && rec.recovery2) return `BEST: ${rec.recovery2.bestRate}%`;
-    if (id === 'inbull15' && rec.inbull15) return `15R LIFE:${rec.inbull15.bestLife}`;
+    if (id === 'inbull15' && rec.inbull15) {
+      const parts = [];
+      if (typeof rec.inbull15.bestLife === 'number') parts.push(`15R LIFE:${rec.inbull15.bestLife}`);
+      if (typeof rec.inbull15.bestScore === 'number') parts.push(`超:${rec.inbull15.bestScore}pt`);
+      return parts.length ? parts.join(' / ') : 'RECORDED';
+    }
     if (id === 'crSwitch' && rec.crSwitch) return `BEST: ${rec.crSwitch.bestCleared}/10R`;
     if (id === 'behindScn' && rec.behindScn) return `CLEAR: ${rec.behindScn.clears}回`;
     if (id === 'streakChg' && rec.streakChg) return `MAX: ${rec.streakChg.bestStreak}R`;
+    if (id === 'simple01' && rec.simple01) return `WIN: ${rec.simple01.wins}勝 / MIN:${rec.simple01.minDarts || '-'}本`;
+    if (id === 'simpleCricket' && rec.simpleCricket) return `WIN: ${rec.simpleCricket.wins}勝 / BEST:${rec.simpleCricket.bestPts}pt`;
     return 'NO RECORD';
   }
 
@@ -2257,7 +2549,33 @@
     const body = document.getElementById('setupModeBody');
     const confirmBtn = document.getElementById('btnConfirmStartMode');
 
-    if (modeId === 'instant01') {
+    if (modeId === 'simple01') {
+      confirmBtn.classList.remove('hidden');
+      body.innerHTML = `
+        <div>701点スタート / 最大15ラウンド制</div>
+        <div>
+          <div>対戦相手:</div>
+          <div class="option-row">
+            <button class="opt-pill ${!modeOptions.simple01VsCpu ? 'active' : ''}" onclick="modeOptions.simple01VsCpu=false; openModeOptionSetup('simple01')">ソロプレイ</button>
+            <button class="opt-pill ${modeOptions.simple01VsCpu ? 'active' : ''}" onclick="modeOptions.simple01VsCpu=true; openModeOptionSetup('simple01')">CPU戦（暫定）</button>
+          </div>
+        </div>
+      `;
+      confirmBtn.onclick = () => startMode('simple01');
+    } else if (modeId === 'simpleCricket') {
+      confirmBtn.classList.remove('hidden');
+      body.innerHTML = `
+        <div>20〜15・BULL / 最大20ラウンド制</div>
+        <div>
+          <div>対戦相手:</div>
+          <div class="option-row">
+            <button class="opt-pill ${!modeOptions.simpleCrVsCpu ? 'active' : ''}" onclick="modeOptions.simpleCrVsCpu=false; openModeOptionSetup('simpleCricket')">シングル（ソロ）</button>
+            <button class="opt-pill ${modeOptions.simpleCrVsCpu ? 'active' : ''}" onclick="modeOptions.simpleCrVsCpu=true; openModeOptionSetup('simpleCricket')">CPU戦（暫定）</button>
+          </div>
+        </div>
+      `;
+      confirmBtn.onclick = () => startMode('simpleCricket');
+    } else if (modeId === 'instant01') {
       body.innerHTML = `
         <div>
           <div>対戦形式:</div>
@@ -2322,6 +2640,7 @@
           <div class="option-row">
             <button class="opt-pill ${modeOptions.inbullStyle === '15' ? 'active' : ''}" onclick="modeOptions.inbullStyle='15'; openModeOptionSetup('inbull15')">規定15ラウンド (45投)</button>
             <button class="opt-pill ${modeOptions.inbullStyle === 'inf' ? 'active' : ''}" onclick="modeOptions.inbullStyle='inf'; openModeOptionSetup('inbull15')">エンドレス (LIFE0まで)</button>
+            <button class="opt-pill ${modeOptions.inbullStyle === 'ultra' ? 'active' : ''}" onclick="modeOptions.inbullStyle='ultra'; openModeOptionSetup('inbull15')">超・エンドレス (ライフなし・スコア制)</button>
           </div>
         </div>
       `;
@@ -2445,25 +2764,69 @@
         </div>
       `;
     } else if (type === 'player') {
-      title.textContent = '♟ プロフィール・身内レートランキング＆自己ベスト';
-      const u = currentUser || { username: 'GUEST', stat01: 0, statCr: 0, rating: 1, flight: 'C' };
-      const store = loadStore();
-      let rankingList = store.users.map(x => ({ username: x.username, rating: x.rating, flight: x.flight, stat01: x.stat01, statCr: x.statCr }))
-        .sort((a, b) => (b.rating - a.rating) || (b.stat01 - a.stat01));
+      title.textContent = '♟ レーティング＆フライト ステータス';
+      const u = currentUser || { userId: 'GUEST', username: 'GUEST', stat01: 0, statCr: 0, rating: 1, flight: 'C' };
+      const rec = getUserRecords();
+      const nextInfo = getNextFlightInfo(u);
+      const history = getRatingHistory(u);
+      const cuBest = rec.cu50 ? Number(rec.cu50.bestScore).toFixed(1) : '-';
 
       body.innerHTML = `
-        <div style="font-size:0.95rem; font-weight:900; margin-bottom:10px;">
-          MY STATUS: ${u.username} — Rt.${u.rating} (${u.flight} FLIGHT) / 01: ${u.stat01} / CR: ${u.statCr}
+        <div class="rt-dash-grid">
+          <div class="rt-gauge-card">
+            <div style="font-size:0.82rem; font-weight:900; color:#4b5563;">👤 ${u.username}</div>
+            <div class="rt-gauge-wrap">
+              ${buildRatingGaugeSvg(u.rating)}
+              <div class="rt-gauge-center">
+                <div class="rt-big-value">${Number(u.rating).toFixed(2)}</div>
+                <div class="rt-flight-banner">${u.flight}</div>
+              </div>
+            </div>
+            <div class="rt-next-box">
+              <div style="color:#2563eb; font-weight:900;">NEXT FLIGHT: ${nextInfo.nextFlight}</div>
+              <div style="margin-top:3px;">${nextInfo.detail}</div>
+            </div>
+          </div>
+
+          <div class="rt-right-stack">
+            <div class="rt-metrics-3">
+              <div>
+                <div class="rt-m-label">01 GAMES</div>
+                <div class="rt-m-val">${Number(u.stat01 || 0).toFixed(1)}</div>
+              </div>
+              <div>
+                <div class="rt-m-label">CRICKET</div>
+                <div class="rt-m-val">${Number(u.statCr || 0).toFixed(2)}</div>
+              </div>
+              <div>
+                <div class="rt-m-label">COUNT-UP BEST</div>
+                <div class="rt-m-val">${cuBest}</div>
+              </div>
+            </div>
+
+            <div class="rt-chart-card">
+              <div class="rt-chart-header">
+                <span>RATING / 推移</span>
+                <span style="color:#2563eb;">現在 Rt.${Number(u.rating).toFixed(2)} (${u.flight})</span>
+              </div>
+              ${buildRatingTrendSvg(history)}
+            </div>
+          </div>
         </div>
-        <div id="rankingTableWrap" style="margin-bottom:14px;">
+
+        <div id="rankingTableWrap" style="margin-top:16px;">
           <table class="rank-table">
             <thead><tr><th>順位</th><th>プレイヤー</th><th>RATING</th><th>FLIGHT</th><th>01 STATS</th><th>CR STATS</th></tr></thead>
             <tbody>
-              ${rankingList.map((r, i) => `<tr><td>${i + 1}</td><td>${r.username}</td><td>Rt.${r.rating}</td><td>${r.flight}</td><td>${r.stat01}</td><td>${r.statCr}</td></tr>`).join('')}
+              ${loadStore().users
+                .map(x => ({ username: x.username, rating: x.rating, flight: x.flight, stat01: x.stat01, statCr: x.statCr }))
+                .sort((a, b) => (b.rating - a.rating) || (b.stat01 - a.stat01))
+                .map((r, i) => `<tr><td>${i + 1}</td><td>${r.username}</td><td>Rt.${r.rating}</td><td>${r.flight}</td><td>${r.stat01}</td><td>${r.statCr}</td></tr>`).join('')}
             </tbody>
           </table>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; font-size:0.85rem; font-weight:700;">
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; font-size:0.85rem; font-weight:700; margin-top:12px;">
           ${ALL_MODES.map(m => `<div>${m.label}: ${getModeBestText(m.id)}</div>`).join('')}
         </div>
       `;
@@ -2480,10 +2843,10 @@
         `;
       }
     } else if (type === 'info') {
-      title.textContent = 'ℹ 接続・操作・MP3効果音ガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">./sounds/ フォルダに bull.mp3 / in_bull.mp3 / triple.mp3 / double.mp3 / single.mp3 を配置すると、各ヒット時にMP3効果音が再生されます。</p>`;
+      title.textContent = 'ℹ 接続・操作・モードガイド';
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">ブルハントに「超・エンドレス（ライフなし・スコア制）」を追加しました。シンプル01（701・最大15R）とシンプルクリケット（最大20R）も遊べます。</p>`;
     } else {
-      title.textContent = '☰ 全8モード一覧';
+      title.textContent = `☰ 全${ALL_MODES.length}モード一覧`;
       renderModeCardsInSubPanel(ALL_MODES);
     }
   }
@@ -2511,7 +2874,7 @@
   }
 
   // ==========================================
-  // 8. WEB BLUETOOTH (MULTI-SERVICE AUTO DISCOVERY)
+  // 9. WEB BLUETOOTH (MULTI-SERVICE AUTO DISCOVERY)
   // ==========================================
   const CANDIDATE_BLE_SERVICES = [
     '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
@@ -2634,7 +2997,7 @@
   });
 
   // ==========================================
-  // 9. SCORING (FAT BULL 50PTS IN 01 & CU)
+  // 10. SCORING (FAT BULL 50PTS IN 01 & CU)
   // ==========================================
   function parseDartCode(code, isFatBullMode = false) {
     if (code === 'D-BULL') {
@@ -2704,11 +3067,12 @@
   }
 
   function checkCricketEarlyWin() {
-    if (!game || game.mode !== 'behindScn') return false;
+    if (!game || (game.mode !== 'behindScn' && game.mode !== 'simpleCricket')) return false;
     const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
-    const allPlayerClosedOrOwned = nums.every(n => game.playerMarks[n] >= 3);
-    const opponentHasNoScoringPath = nums.every(n => game.playerMarks[n] >= 3);
-    return allPlayerClosedOrOwned && opponentHasNoScoringPath && game.playerScore > game.cpuScore;
+    const allPlayerClosed = nums.every(n => game.playerMarks[n] >= 3);
+    if (!allPlayerClosed) return false;
+    if (!game.vsCpu) return true;
+    return game.playerScore >= game.cpuScore;
   }
 
   function checkBehindCpuLockoutEnd() {
@@ -2719,7 +3083,7 @@
   }
 
   // ==========================================
-  // 10. PEERJS P2P ONLINE ENGINE & GAME ENGINE
+  // 11. PEERJS P2P ONLINE ENGINE & GAME ENGINE
   // ==========================================
   let game = null;
   let autoTimer = null;
@@ -2994,19 +3358,33 @@
     const actualInbullStyle = modeOptions.inbullStyle;
     const actualBullHuntType = modeOptions.bullHuntType;
 
+    const maxRoundsMap = {
+      inbull15: (actualInbullStyle === 'inf' || actualInbullStyle === 'ultra') ? Infinity : 15,
+      cu50: 50,
+      crcu50: 50,
+      crSwitch: 10,
+      behindScn: 5,
+      simple01: 15,
+      simpleCricket: 20
+    };
+
+    const vsCpu = modeId === 'simple01'
+      ? Boolean(modeOptions.simple01VsCpu)
+      : (modeId === 'simpleCricket' ? Boolean(modeOptions.simpleCrVsCpu) : (modeId === 'behindScn'));
+
     game = {
       mode: modeId,
+      vsCpu,
       inbullStyle: actualInbullStyle,
       bullHuntType: actualBullHuntType,
       round: 1,
-      maxRounds: modeId === 'inbull15'
-        ? (actualInbullStyle === 'inf' ? Infinity : 15)
-        : (modeId === 'cu50' || modeId === 'crcu50' ? 50 : (modeId === 'crSwitch' ? 10 : (modeId === 'behindScn' ? 5 : Infinity))),
+      maxRounds: maxRoundsMap[modeId] || Infinity,
       history: [],
       currentDarts: [],
       roundDartHistory: [],
       totalScore: 0,
       totalMarks: 0,
+      totalDartsThrown: 0,
       roundScores: [],
       roundMarks: [],
       crCounts: { '20': 0, '19': 0, '18': 0, '17': 0, '16': 0, '15': 0, 'BULL': 0 },
@@ -3023,11 +3401,19 @@
       switchTargets: generateSwitchRound(1),
       switchClearedRounds: 0,
       cpuLevel: modeOptions.behindCpu,
+      simple01Score: 701,
+      simple01StartRoundScore: 701,
+      simple01CpuScore: 701,
+      simple01Finished: false,
       playerScore: 0,
-      cpuScore: 80,
+      cpuScore: modeId === 'behindScn' ? 80 : 0,
       playerMarks: { '20': 0, '19': 0, '18': 0, '17': 0, '16': 0, '15': 0, 'BULL': 0 },
-      cpuMarks: { '20': 3, '19': 3, '18': 0, '17': 0, '16': 0, '15': 0, 'BULL': 0 },
-      cpuLogs: [`初期盤面: CPUが20・19オープン＆80点リード (${behindCpuLabel(modeOptions.behindCpu)})`],
+      cpuMarks: modeId === 'behindScn'
+        ? { '20': 3, '19': 3, '18': 0, '17': 0, '16': 0, '15': 0, 'BULL': 0 }
+        : { '20': 0, '19': 0, '18': 0, '17': 0, '16': 0, '15': 0, 'BULL': 0 },
+      cpuLogs: modeId === 'behindScn'
+        ? [`初期盤面: CPUが20・19オープン＆80点リード (${behindCpuLabel(modeOptions.behindCpu)})`]
+        : (vsCpu ? [`暫定CPU対戦を開始しました（最大${maxRoundsMap[modeId]}R）`] : []),
       streakQuota: modeOptions.streakQuota,
       streakShieldEnabled: modeOptions.streakShield,
       streakCount: 0,
@@ -3039,23 +3425,39 @@
     if (modeId === 'recovery2') pickNextRecoveryTarget();
 
     const bullModeTag = actualBullHuntType === 'fat' ? 'ファットブル' : 'セパブル';
+    const inbullStyleTag = actualInbullStyle === 'ultra'
+      ? '超・エンドレス(スコア制)'
+      : (actualInbullStyle === 'inf' ? '無限' : '15R');
+
     const titles = {
       cu50: 'カウントアップ道場 (50R / ファットブル)',
       crcu50: 'クリケットCU道場 (50R)',
       recovery2: `2ダーツ・リカバリー Lv.${game.recLv} (10勝クリア)`,
-      inbull15: `ブルハント (${bullModeTag} / ${actualInbullStyle === 'inf' ? '無限' : '15R'})`,
+      inbull15: `ブルハント (${bullModeTag} / ${inbullStyleTag})`,
       crSwitch: 'CRICKET SWITCH',
       behindScn: `BEHIND SCENARIO (${behindCpuLabel(game.cpuLevel)})`,
-      streakChg: 'ストリーク・チャレンジ'
+      streakChg: 'ストリーク・チャレンジ',
+      simple01: `シンプル 01 (701 / 最大15R${vsCpu ? ' / 暫定CPU' : ''})`,
+      simpleCricket: `シンプル クリケット (最大20R${vsCpu ? ' / 暫定CPU' : ''})`
     };
 
     document.getElementById('gameTitle').textContent = titles[modeId] || modeId;
     hideAllOptionalContainers();
+    const useBehindMatrix = modeId === 'behindScn' || modeId === 'simpleCricket';
     document.getElementById('crBreakdownContainer').classList.toggle('hidden', modeId !== 'crcu50');
-    document.getElementById('lifeBarContainer').classList.toggle('hidden', modeId !== 'inbull15');
-    document.getElementById('behindStageWrap').classList.toggle('hidden', modeId !== 'behindScn');
+    document.getElementById('lifeBarContainer').classList.toggle('hidden', modeId !== 'inbull15' || actualInbullStyle === 'ultra');
+    document.getElementById('behindStageWrap').classList.toggle('hidden', !useBehindMatrix);
     document.getElementById('switchStageWrap').classList.toggle('hidden', modeId !== 'crSwitch');
-    document.getElementById('standard3ColStage').classList.toggle('hidden', modeId === 'behindScn' || modeId === 'crSwitch');
+    document.getElementById('standard3ColStage').classList.toggle('hidden', useBehindMatrix || modeId === 'crSwitch');
+
+    const exitBtn = document.getElementById('btnFinishOrRetire');
+    if (modeId === 'inbull15' && actualInbullStyle === 'ultra') {
+      exitBtn.textContent = 'スコア確定して終了';
+      exitBtn.className = 'btn-primary';
+    } else {
+      exitBtn.textContent = '途中終了 (記録なし)';
+      exitBtn.className = 'btn-danger';
+    }
 
     ['viewMenu', 'viewResult', 'viewWaiting', 'viewModeSetup'].forEach(id => {
       document.getElementById(id).classList.add('hidden');
@@ -3063,6 +3465,16 @@
     document.getElementById('viewGame').classList.remove('hidden');
     document.getElementById('btnBackToMenu').classList.remove('hidden');
     renderGame();
+  }
+
+  function handleExitGameButton() {
+    if (!game) return;
+    if (game.mode === 'inbull15' && game.inbullStyle === 'ultra') {
+      game.isGameOver = true;
+      finishGame(true);
+      return;
+    }
+    retireGame();
   }
 
   function quotaLabel(q) {
@@ -3116,7 +3528,7 @@
       if (!game || game.isGameOver) return;
     }
 
-    const isFatBull = game.mode === 'cu50' || game.mode === 'instant01' || game.mode === 'recovery2' || (game.mode === 'streakChg' && game.streakQuota === '80');
+    const isFatBull = game.mode === 'cu50' || game.mode === 'instant01' || game.mode === 'simple01' || game.mode === 'recovery2' || (game.mode === 'streakChg' && game.streakQuota === '80');
     const parsed = parseDartCode(code, isFatBull);
     playHitSound(code);
 
@@ -3129,6 +3541,7 @@
       round: game.round,
       totalScore: game.totalScore,
       totalMarks: game.totalMarks,
+      totalDartsThrown: game.totalDartsThrown,
       life: game.life,
       recTarget: game.recTarget,
       recFailStreak: game.recFailStreak,
@@ -3136,6 +3549,10 @@
       recTotalRoundsUsed: game.recTotalRoundsUsed,
       switchTargets: game.switchTargets.map(t => ({ ...t })),
       switchClearedRounds: game.switchClearedRounds,
+      simple01Score: game.simple01Score,
+      simple01StartRoundScore: game.simple01StartRoundScore,
+      simple01CpuScore: game.simple01CpuScore,
+      simple01Finished: game.simple01Finished,
       playerScore: game.playerScore,
       cpuScore: game.cpuScore,
       playerMarks: { ...game.playerMarks },
@@ -3149,8 +3566,52 @@
       dart: parsed
     });
     game.currentDarts.push(parsed);
+    game.totalDartsThrown += 1;
 
-    if (game.mode === 'cu50') {
+    if (game.mode === 'simple01') {
+      const nextScore = game.simple01Score - parsed.points;
+      if (nextScore < 0 || nextScore === 1) {
+        showToast('BUST!');
+        game.simple01Score = game.simple01StartRoundScore;
+        game.currentDarts = [parsed, parsed, parsed];
+      } else {
+        game.simple01Score = nextScore;
+        if (game.simple01Score === 0) {
+          game.simple01Finished = true;
+          showToast(`0点フィニッシュ！（${game.totalDartsThrown}本）`);
+          renderGame();
+          setTimeout(() => {
+            if (!game || game.isGameOver) return;
+            if (game.vsCpu) {
+              runProvisionalSimple01Cpu();
+            }
+            game.isGameOver = true;
+            finishGame(true);
+          }, 550);
+          return;
+        }
+      }
+    } else if (game.mode === 'simpleCricket') {
+      if (parsed.crMarks > 0) {
+        const num = parsed.crNum;
+        const prev = game.playerMarks[num];
+        const addMarks = parsed.crMarks;
+        game.playerMarks[num] = Math.min(3, prev + addMarks);
+        if (!game.vsCpu || game.cpuMarks[num] < 3) {
+          const u = num === 'BULL' ? 25 : parseInt(num, 10);
+          const scMarks = prev === 3 ? addMarks : Math.max(0, prev + addMarks - 3);
+          game.playerScore += scMarks * u;
+        }
+      }
+      if (checkCricketEarlyWin()) {
+        game.roundDartHistory.push({ round: game.round, darts: [...game.currentDarts] });
+        game.isGameOver = true;
+        renderGame();
+        showToast('全陣地クローズ＆リードで早期勝利！');
+        setTimeout(() => finishGame(true), 600);
+        return;
+      }
+    } else if (game.mode === 'cu50') {
       game.totalScore += parsed.points;
     } else if (game.mode === 'crcu50') {
       if (parsed.crMarks > 0) {
@@ -3159,19 +3620,26 @@
         game.crCounts[parsed.crNum] += parsed.crMarks;
       }
     } else if (game.mode === 'inbull15') {
-      let delta = -2;
-      if (parsed.isInBull) {
-        delta = 2;
-      } else if (parsed.isBull) {
-        delta = (game.bullHuntType === 'fat') ? 1 : 0;
-      }
-      game.life = Math.max(0, Math.min(game.maxLifeCap, game.life + delta));
-      if (game.life <= 0) {
-        game.life = 0;
-        game.isGameOver = true;
-        renderGame();
-        setTimeout(() => finishGame(false), 500);
-        return;
+      if (game.inbullStyle === 'ultra') {
+        let pts = 0;
+        if (parsed.isInBull) pts = 50;
+        else if (parsed.isBull) pts = (game.bullHuntType === 'fat') ? 50 : 25;
+        game.totalScore += pts;
+      } else {
+        let delta = -2;
+        if (parsed.isInBull) {
+          delta = 2;
+        } else if (parsed.isBull) {
+          delta = (game.bullHuntType === 'fat') ? 1 : 0;
+        }
+        game.life = Math.max(0, Math.min(game.maxLifeCap, game.life + delta));
+        if (game.life <= 0) {
+          game.life = 0;
+          game.isGameOver = true;
+          renderGame();
+          setTimeout(() => finishGame(false), 500);
+          return;
+        }
       }
     } else if (game.mode === 'recovery2') {
       const nextScore = game.recTarget - parsed.points;
@@ -3473,6 +3941,21 @@
     advanceRound(false);
   }
 
+  function runProvisionalSimple01Cpu() {
+    if (!game || !game.vsCpu || game.mode !== 'simple01') return;
+    const cpuGain = Math.floor(Math.random() * 46) + 45;
+    const next = game.simple01CpuScore - cpuGain;
+    if (next === 0) {
+      game.simple01CpuScore = 0;
+      game.cpuLogs.unshift(`R${game.round} 暫定CPU: ${cpuGain}pt → 0点フィニッシュ!`);
+    } else if (next < 0 || next === 1) {
+      game.cpuLogs.unshift(`R${game.round} 暫定CPU: ${cpuGain}pt → BUST (残${game.simple01CpuScore})`);
+    } else {
+      game.simple01CpuScore = next;
+      game.cpuLogs.unshift(`R${game.round} 暫定CPU: ${cpuGain}pt (残${game.simple01CpuScore})`);
+    }
+  }
+
   function advanceRound(skipRemainingAllowed = false) {
     if (!game || game.isGameOver) return;
     if (game.currentDarts.length === 0 && !skipRemainingAllowed) return;
@@ -3480,6 +3963,51 @@
 
     if (game.mode === 'instant01') {
       evaluateInstant01LegOrTurn();
+      return;
+    }
+
+    if (game.mode === 'simple01') {
+      if (game.vsCpu) {
+        runProvisionalSimple01Cpu();
+        if (game.simple01CpuScore === 0) {
+          game.isGameOver = true;
+          showToast('暫定CPUがフィニッシュしました');
+          finishGame(true);
+          return;
+        }
+      }
+      if (game.round >= game.maxRounds) {
+        game.isGameOver = true;
+        finishGame(true);
+        return;
+      }
+      game.round += 1;
+      game.simple01StartRoundScore = game.simple01Score;
+      game.currentDarts = [];
+      playChangeSound();
+      renderGame();
+      return;
+    }
+
+    if (game.mode === 'simpleCricket') {
+      game.roundDartHistory.push({ round: game.round, darts: [...game.currentDarts] });
+      if (checkCricketEarlyWin()) {
+        game.isGameOver = true;
+        finishGame(true);
+        return;
+      }
+      if (game.vsCpu) {
+        runCpuTurn();
+      }
+      if (game.round >= game.maxRounds) {
+        game.isGameOver = true;
+        finishGame(true);
+        return;
+      }
+      game.round += 1;
+      game.currentDarts = [];
+      playChangeSound();
+      renderGame();
       return;
     }
 
@@ -3586,6 +4114,9 @@
     } else if (game.mode === 'behindScn') {
       if (!checkCricketEarlyWin() && !checkBehindCpuLockoutEnd()) runCpuTurn();
       finishGame(true);
+    } else if (game.mode === 'simpleCricket') {
+      if (!checkCricketEarlyWin() && game.vsCpu) runCpuTurn();
+      finishGame(true);
     } else {
       finishGame(isCompleted);
     }
@@ -3593,12 +4124,14 @@
 
   function runCpuTurn() {
     const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
-    const cfg = {
-      easy:  { marks: 2, cutChance: 0.35, pushChance: 0.55 },
-      mid:   { marks: 3, cutChance: 0.65, pushChance: 0.70 },
-      hard:  { marks: 4, cutChance: 0.80, pushChance: 0.82 },
-      super: { marks: Math.floor(Math.random() * 7) + 3, cutChance: 0.85, pushChance: 0.88 }
-    }[game.cpuLevel] || { marks: 3, cutChance: 0.65, pushChance: 0.70 };
+    const cfg = game.mode === 'simpleCricket'
+      ? { marks: 3, cutChance: 0.5, pushChance: 0.6 }
+      : ({
+          easy:  { marks: 2, cutChance: 0.35, pushChance: 0.55 },
+          mid:   { marks: 3, cutChance: 0.65, pushChance: 0.70 },
+          hard:  { marks: 4, cutChance: 0.80, pushChance: 0.82 },
+          super: { marks: Math.floor(Math.random() * 7) + 3, cutChance: 0.85, pushChance: 0.88 }
+        }[game.cpuLevel] || { marks: 3, cutChance: 0.65, pushChance: 0.70 });
 
     let remMarks = cfg.marks;
     let totalMarkActions = 0;
@@ -3651,7 +4184,7 @@
       }
     }
 
-    game.cpuLogs.unshift(`R${game.round} CPU [${behindCpuLabel(game.cpuLevel)}]: ${totalMarkActions}M (現在 ${game.cpuScore} pts)`);
+    game.cpuLogs.unshift(`R${game.round} 暫定CPU: ${totalMarkActions}M (現在 ${game.cpuScore} pts)`);
   }
 
   function undoThrow() {
@@ -3682,6 +4215,7 @@
     }
     game.totalScore = snap.totalScore;
     game.totalMarks = snap.totalMarks;
+    game.totalDartsThrown = snap.totalDartsThrown || 0;
     game.life = snap.life;
     game.recTarget = snap.recTarget;
     game.recFailStreak = snap.recFailStreak;
@@ -3689,6 +4223,10 @@
     game.recTotalRoundsUsed = snap.recTotalRoundsUsed;
     game.switchTargets = snap.switchTargets.map(t => ({ ...t }));
     game.switchClearedRounds = snap.switchClearedRounds;
+    game.simple01Score = snap.simple01Score ?? 701;
+    game.simple01StartRoundScore = snap.simple01StartRoundScore ?? 701;
+    game.simple01CpuScore = snap.simple01CpuScore ?? 701;
+    game.simple01Finished = Boolean(snap.simple01Finished);
     game.playerScore = snap.playerScore;
     game.cpuScore = snap.cpuScore;
     game.playerMarks = { ...snap.playerMarks };
@@ -3704,7 +4242,7 @@
   }
 
   // ==========================================
-  // 11. RENDER GAME STAGE
+  // 12. RENDER GAME STAGE
   // ==========================================
   function formatMarkSymbols(m) {
     if (m >= 3) return '◎';
@@ -3716,7 +4254,7 @@
   function renderGame() {
     if (!game) return;
 
-    if (game.mode === 'behindScn') {
+    if (game.mode === 'behindScn' || game.mode === 'simpleCricket') {
       renderBehindStage();
       document.getElementById('btnUndo').disabled = game.history.length === 0;
       return;
@@ -3730,7 +4268,6 @@
 
     const maxD = getMaxDartsInRound();
     const thrownInTurn = game.currentDarts.length;
-    const remDartsInTurn = Math.max(0, maxD - thrownInTurn);
 
     const maxRText = game.maxRounds === Infinity ? '∞' : game.maxRounds;
     document.getElementById('roundDisplay').textContent = `${game.round} / ${maxRText} ROUND`;
@@ -3762,7 +4299,35 @@
     const niceOutLabel = document.getElementById('niceOutLabel');
     const niceOutBadge = document.getElementById('niceOutBadge');
 
-    if (game.mode === 'instant01') {
+    if (game.mode === 'simple01') {
+      mainScoreEl.textContent = game.simple01Score;
+      footerEl.textContent = 'S I M P L E   7 0 1';
+      const routes = getRecoveryRoutes(game.simple01Score);
+      topRouteEl.innerHTML = game.vsCpu
+        ? `<div class="route-chip">CPU 残点: ${game.simple01CpuScore}</div>`
+        : routes.map(r => `<div class="route-chip">${r}</div>`).join('');
+
+      const scoredPts = 701 - game.simple01Score;
+      const ppr = game.totalDartsThrown > 0 ? (scoredPts / game.totalDartsThrown).toFixed(1) : '0.0';
+      niceOutLabel.textContent = `MAX ${game.maxRounds}R`;
+      niceOutBadge.textContent = `PPR ${ppr}`;
+
+      const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
+      leftCardsEl.innerHTML = `
+        <div class="player-hud-card role-first turn-blink">
+          <div style="font-weight:900;">${currentUser.username}</div>
+          <div class="dart-pins">${pins}</div>
+          <div class="throw-count-row"><span>THROWN</span><span class="throw-count-num">${game.totalDartsThrown}</span></div>
+        </div>
+        ${game.vsCpu ? `
+          <div class="player-hud-card role-second">
+            <div style="font-weight:900;">暫定 CPU</div>
+            <div class="throw-count-row"><span>REMAIN</span><span class="throw-count-num">${game.simple01CpuScore}</span></div>
+          </div>
+        ` : ''}
+      `;
+      subMetricsEl.innerHTML = `<span>ROUND: ${game.round} / ${game.maxRounds}</span><span>THROWN: ${game.totalDartsThrown}本</span>`;
+    } else if (game.mode === 'instant01') {
       const activeP = game.players[game.turn];
       mainScoreEl.textContent = activeP.score;
       footerEl.textContent = 'I N S T A N T   0 1';
@@ -3895,30 +4460,51 @@
       const inBulls = game.history.filter(h => h.dart.isInBull).length;
       const outBulls = game.history.filter(h => h.dart.isBull && !h.dart.isInBull).length;
       const bullRate = game.history.length ? (((inBulls + outBulls) / game.history.length) * 100).toFixed(1) : '0.0';
-      mainScoreEl.textContent = `${bullRate}%`;
-      footerEl.textContent = 'B U L L   H U N T';
+      const isUltra = game.inbullStyle === 'ultra';
       const isFat = game.bullHuntType === 'fat';
-      topRouteEl.innerHTML = `
-        <div class="route-chip">LIFE: ${game.life} / ${game.maxLifeCap}</div>
-        <div class="route-chip">${isFat ? 'FAT: IB+2 / OB+1 / 他-2' : 'SEP: IB+2 / OB±0 / 他-2'}</div>
-      `;
-      niceOutLabel.textContent = `IB +2`;
-      niceOutBadge.textContent = isFat ? `OB +1 / 他 -2` : `OB ±0 / 他 -2`;
+
+      if (isUltra) {
+        mainScoreEl.textContent = `${game.totalScore}`;
+        footerEl.textContent = 'U L T R A   E N D L E S S   B U L L';
+        topRouteEl.innerHTML = `
+          <div class="route-chip">NO LIFE / SCORE MODE</div>
+          <div class="route-chip">${isFat ? 'FAT: IB 50 / OB 50' : 'SEP: IB 50 / OB 25'}</div>
+        `;
+        niceOutLabel.textContent = `BULL RATE ${bullRate}%`;
+        niceOutBadge.textContent = `IB:${inBulls} / OB:${outBulls}`;
+      } else {
+        mainScoreEl.textContent = `${bullRate}%`;
+        footerEl.textContent = 'B U L L   H U N T';
+        topRouteEl.innerHTML = `
+          <div class="route-chip">LIFE: ${game.life} / ${game.maxLifeCap}</div>
+          <div class="route-chip">${isFat ? 'FAT: IB+2 / OB+1 / 他-2' : 'SEP: IB+2 / OB±0 / 他-2'}</div>
+        `;
+        niceOutLabel.textContent = `IB +2`;
+        niceOutBadge.textContent = isFat ? `OB +1 / 他 -2` : `OB ±0 / 他 -2`;
+      }
 
       const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
         <div class="player-hud-card role-first turn-blink">
           <div style="font-weight:900;">${currentUser.username}</div>
           <div class="dart-pins">${pins}</div>
-          <div class="throw-count-row"><span>LIFE</span><span class="throw-count-num">${game.life}</span></div>
+          <div class="throw-count-row">
+            <span>${isUltra ? 'SCORE' : 'LIFE'}</span>
+            <span class="throw-count-num">${isUltra ? game.totalScore : game.life}</span>
+          </div>
         </div>
       `;
-      subMetricsEl.innerHTML = `<span>IB: ${inBulls}本</span><span>OB: ${outBulls}本</span>`;
-      const pct = Math.max(0, Math.min(100, (game.life / game.maxLifeCap) * 100));
-      const fill = document.getElementById('lifeFill');
-      fill.style.width = `${pct}%`;
-      fill.style.backgroundColor = game.life <= 4 ? 'var(--accent-red)' : (game.life <= 8 ? 'var(--accent-amber)' : 'var(--accent-green)');
-      document.getElementById('lifeNumeric').textContent = `${game.life} / ${game.maxLifeCap}`;
+      subMetricsEl.innerHTML = isUltra
+        ? `<span>TOTAL DARTS: ${game.history.length}本</span><span>BULL RATE: ${bullRate}%</span>`
+        : `<span>IB: ${inBulls}本</span><span>OB: ${outBulls}本</span>`;
+
+      if (!isUltra) {
+        const pct = Math.max(0, Math.min(100, (game.life / game.maxLifeCap) * 100));
+        const fill = document.getElementById('lifeFill');
+        fill.style.width = `${pct}%`;
+        fill.style.backgroundColor = game.life <= 4 ? 'var(--accent-red)' : (game.life <= 8 ? 'var(--accent-amber)' : 'var(--accent-green)');
+        document.getElementById('lifeNumeric').textContent = `${game.life} / ${game.maxLifeCap}`;
+      }
     } else if (game.mode === 'streakChg') {
       mainScoreEl.textContent = `${game.streakCount}`;
       footerEl.textContent = 'S T R E A K   C H A L L E N G E';
@@ -3941,7 +4527,10 @@
   }
 
   function renderBehindStage() {
-    document.getElementById('behindModeTitle').textContent = `BEHIND SCENARIO (${behindCpuLabel(game.cpuLevel)})`;
+    const isSimpleCr = game.mode === 'simpleCricket';
+    document.getElementById('behindModeTitle').textContent = isSimpleCr
+      ? `SIMPLE CRICKET (MAX ${game.maxRounds}R${game.vsCpu ? ' / 暫定CPU' : ''})`
+      : `BEHIND SCENARIO (${behindCpuLabel(game.cpuLevel)})`;
     document.getElementById('behindRoundLabel').textContent = `${game.round} / ${game.maxRounds} ROUND`;
 
     const histEl = document.getElementById('behindRoundHistoryList');
@@ -3973,17 +4562,19 @@
 
     const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
     const closedCount = nums.filter(n => game.playerMarks[n] >= 3).length;
-    document.getElementById('behindStatusBanner').textContent = `クローズ: ${closedCount}/7 ／ 逆転または加点不可で終了`;
+    document.getElementById('behindStatusBanner').textContent = isSimpleCr
+      ? `クローズ: ${closedCount}/7 ／ 最大 ${game.maxRounds}R`
+      : `クローズ: ${closedCount}/7 ／ 逆転または加点不可で終了`;
 
     document.getElementById('behindCenterMatrix').innerHTML = nums.map(n => {
       const pM = game.playerMarks[n];
       const cM = game.cpuMarks[n];
-      const isClosed = pM >= 3 && cM >= 3;
+      const isClosed = pM >= 3 && (!game.vsCpu || cM >= 3);
       return `
         <div class="cr-num-row">
           <div class="cr-mark-cell p1">${formatMarkSymbols(pM)}</div>
           <div class="cr-center-num">${n}${isClosed ? '<span class="cr-close-bar">CLOSE</span>' : ''}</div>
-          <div class="cr-mark-cell p2">${formatMarkSymbols(cM)}</div>
+          <div class="cr-mark-cell p2">${game.vsCpu ? formatMarkSymbols(cM) : '-'}</div>
         </div>
       `;
     }).join('');
@@ -3993,12 +4584,21 @@
         <span style="font-weight:900;">👤 ${currentUser.username}</span>
         <span class="cr-big-pts">${game.playerScore}</span>
       </div>
-      <div class="cr-player-score-card p2-bar">
-        <span class="cr-big-pts">${game.cpuScore}</span>
-        <span style="font-weight:900;">CPU (${behindCpuLabel(game.cpuLevel)}) 👤</span>
-      </div>
+      ${game.vsCpu ? `
+        <div class="cr-player-score-card p2-bar">
+          <span class="cr-big-pts">${game.cpuScore}</span>
+          <span style="font-weight:900;">暫定 CPU 👤</span>
+        </div>
+      ` : `
+        <div class="cr-player-score-card p2-bar">
+          <span style="font-weight:900;">SOLO</span>
+          <span class="cr-big-pts">CLOSED ${closedCount}/7</span>
+        </div>
+      `}
     `;
-    document.getElementById('behindLogWrap').innerHTML = game.cpuLogs.map(l => `<div>・${l}</div>`).join('');
+    const logBox = document.getElementById('behindLogWrap');
+    logBox.classList.toggle('hidden', game.cpuLogs.length === 0);
+    logBox.innerHTML = game.cpuLogs.map(l => `<div>・${l}</div>`).join('');
   }
 
   function renderSwitchStage() {
@@ -4041,7 +4641,31 @@
     const rec = getUserRecords();
     const summaryEl = document.getElementById('resultSummaryStats');
 
-    if (game.mode === 'instant01') {
+    if (game.mode === 'simple01') {
+      const won = game.vsCpu
+        ? (game.simple01Score === 0 || (game.simple01CpuScore > 0 && game.simple01Score < game.simple01CpuScore))
+        : (game.simple01Score === 0);
+      if (!rec.simple01) rec.simple01 = { wins: 0, minDarts: null };
+      if (won) rec.simple01.wins += 1;
+      if (game.simple01Score === 0 && (!rec.simple01.minDarts || game.totalDartsThrown < rec.simple01.minDarts)) {
+        rec.simple01.minDarts = game.totalDartsThrown;
+      }
+      summaryEl.innerHTML = `
+        <div class="stat-box primary-stat"><div class="stat-label">REMAINING SCORE</div><div class="stat-value">${game.simple01Score}</div><div class="stat-sub">${game.vsCpu ? `CPU残点: ${game.simple01CpuScore}` : `投擲数: ${game.totalDartsThrown}本`}</div></div>
+        <div class="stat-box"><div class="stat-label">ROUNDS PLAYED</div><div class="stat-value">${game.round} / ${game.maxRounds}R</div><div class="stat-sub">Rt.${currentUser.rating} / ${currentUser.flight}</div></div>
+      `;
+      await applySessionPerformanceToRating('simple01', { bonus: won ? 1 : 0, label: `701 rem ${game.simple01Score}` });
+    } else if (game.mode === 'simpleCricket') {
+      const won = game.vsCpu ? (game.playerScore >= game.cpuScore) : true;
+      if (!rec.simpleCricket) rec.simpleCricket = { wins: 0, bestPts: 0 };
+      if (won) rec.simpleCricket.wins += 1;
+      if (game.playerScore > rec.simpleCricket.bestPts) rec.simpleCricket.bestPts = game.playerScore;
+      summaryEl.innerHTML = `
+        <div class="stat-box primary-stat"><div class="stat-label">CRICKET SCORE</div><div class="stat-value">${game.playerScore}</div><div class="stat-sub">${game.vsCpu ? `暫定CPU: ${game.cpuScore} pts` : `BEST: ${rec.simpleCricket.bestPts} pts`}</div></div>
+        <div class="stat-box"><div class="stat-label">ROUNDS PLAYED</div><div class="stat-value">${game.round} / ${game.maxRounds}R</div><div class="stat-sub">Rt.${currentUser.rating} / ${currentUser.flight}</div></div>
+      `;
+      await applySessionPerformanceToRating('simpleCricket', { bonus: won ? 1 : 0, label: `CR ${game.playerScore}pt` });
+    } else if (game.mode === 'instant01') {
       const p0 = game.players[0];
       const p1 = game.players[1];
       if (game.instSubType === 'solo') {
@@ -4095,14 +4719,25 @@
       const inBulls = game.history.filter(h => h.dart.isInBull).length;
       const outBulls = game.history.filter(h => h.dart.isBull && !h.dart.isInBull).length;
       const bullRate = throws ? (((inBulls + outBulls) / throws) * 100).toFixed(1) : '0.0';
-      if (game.inbullStyle !== 'inf' && isCompleted && (!rec.inbull15 || game.life > rec.inbull15.bestLife)) {
-        rec.inbull15 = { bestLife: game.life };
+      if (!rec.inbull15) rec.inbull15 = {};
+      if (game.inbullStyle === 'ultra') {
+        if (!rec.inbull15.bestScore || game.totalScore > rec.inbull15.bestScore) {
+          rec.inbull15.bestScore = game.totalScore;
+        }
+        summaryEl.innerHTML = `
+          <div class="stat-box primary-stat"><div class="stat-label">ULTRA SCORE</div><div class="stat-value">${game.totalScore} pt</div><div class="stat-sub">BEST: ${rec.inbull15.bestScore} pt</div></div>
+          <div class="stat-box"><div class="stat-label">BULL HIT RATE</div><div class="stat-value">${bullRate}%</div><div class="stat-sub">IB: ${inBulls} / OB: ${outBulls} / ${throws} 投</div></div>
+        `;
+      } else {
+        if (game.inbullStyle !== 'inf' && isCompleted && (!rec.inbull15.bestLife || game.life > rec.inbull15.bestLife)) {
+          rec.inbull15.bestLife = game.life;
+        }
+        summaryEl.innerHTML = `
+          <div class="stat-box primary-stat"><div class="stat-label">BULL HIT RATE</div><div class="stat-value">${bullRate}%</div><div class="stat-sub">IB: ${inBulls} / OB: ${outBulls} / ${throws} 投</div></div>
+          <div class="stat-box"><div class="stat-label">ACCOUNT RATING</div><div class="stat-value">Rt.${currentUser.rating}</div><div class="stat-sub">${currentUser.flight} FLIGHT</div></div>
+        `;
       }
-      summaryEl.innerHTML = `
-        <div class="stat-box primary-stat"><div class="stat-label">BULL HIT RATE</div><div class="stat-value">${bullRate}%</div><div class="stat-sub">IB: ${inBulls} / OB: ${outBulls} / ${throws} 投</div></div>
-        <div class="stat-box"><div class="stat-label">ACCOUNT RATING</div><div class="stat-value">Rt.${currentUser.rating}</div><div class="stat-sub">${currentUser.flight} FLIGHT</div></div>
-      `;
-      await applySessionPerformanceToRating('inbull15', { inBullRate: parseFloat(bullRate), label: `${bullRate}%` });
+      await applySessionPerformanceToRating('inbull15', { inBullRate: parseFloat(bullRate), label: game.inbullStyle === 'ultra' ? `${game.totalScore}pt` : `${bullRate}%` });
     } else if (game.mode === 'crSwitch') {
       if (!rec.crSwitch || game.switchClearedRounds > rec.crSwitch.bestCleared) rec.crSwitch = { bestCleared: game.switchClearedRounds };
       summaryEl.innerHTML = `
@@ -4127,7 +4762,7 @@
       await applySessionPerformanceToRating('streakChg', { streak: game.bestStreakInRun, label: `${game.bestStreakInRun}R` });
     }
 
-    saveUserRecords(rec);
+    await saveUserRecords(rec);
     document.getElementById('resultTitle').textContent = document.getElementById('gameTitle').textContent;
     document.getElementById('resultBadge').textContent = isCompleted ? 'COMPLETED' : 'FINISHED';
     document.getElementById('btnRetryMode').onclick = () => openModeOptionSetup(game.mode);
