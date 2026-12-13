@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DARTS DOJO - Complete System (PeerJS Online)</title>
+  <title>DARTS DOJO - 4-Panel System & Analytics</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -40,7 +40,7 @@
 
     .app-frame {
       width: 100%;
-      max-width: 1360px;
+      max-width: 1440px;
       background-color: var(--bg-stage);
       min-height: 100vh;
       display: flex;
@@ -170,11 +170,11 @@
 
     main {
       flex: 1;
-      padding: 20px 28px 28px;
+      padding: 18px 24px 28px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 20px;
+      justify-content: flex-start;
+      gap: 18px;
     }
 
     .hidden {
@@ -186,7 +186,7 @@
     .option-modal-card {
       max-width: 680px;
       width: 100%;
-      margin: 0 auto;
+      margin: 24px auto;
       background: #ffffff;
       border: 3px solid var(--border-dark);
       box-shadow: var(--shadow-tile);
@@ -229,6 +229,7 @@
       border: 2px solid var(--border-dark);
       font-size: 0.94rem;
       font-weight: 700;
+      background: #ffffff;
     }
 
     .form-row-2 {
@@ -289,9 +290,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      max-width: 1160px;
+      max-width: 1240px;
       width: 100%;
-      margin: 0 auto -12px;
+      margin: 0 auto -8px;
       font-size: 0.85rem;
       font-weight: 800;
       color: var(--text-sub);
@@ -382,7 +383,7 @@
       display: grid;
       grid-template-columns: repeat(6, minmax(120px, 1fr));
       gap: 18px;
-      max-width: 1160px;
+      max-width: 1240px;
       width: 100%;
       margin: 0 auto;
     }
@@ -419,7 +420,7 @@
       border: 2px solid var(--border-dark);
       box-shadow: var(--shadow-tile);
       padding: 18px;
-      max-width: 1160px;
+      max-width: 1240px;
       width: 100%;
       margin: 0 auto;
     }
@@ -602,49 +603,214 @@
       width: 100%;
     }
 
+    /* 4-Panel Workspace */
+    .quad-workspace {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quad-toolbar {
+      background: #ffffff;
+      border: 2px solid #374151;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .quad-grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .quad-cell {
+      background: #ffffff;
+      border: 3px solid #374151;
+      box-shadow: var(--shadow-tile);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 360px;
+    }
+
+    .quad-cell-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 8px;
+    }
+
+    .quad-cell-title {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #111827;
+    }
+
+    .cam-stage-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111827;
+      border: 2px solid #6b7280;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cam-video-el {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cam-video-el.mirrored {
+      transform: scaleX(-1);
+    }
+
+    .cam-guide-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .cam-placeholder-text {
+      color: #d1d5db;
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 12px;
+      z-index: 2;
+    }
+
+    .cam-controls-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .cam-controls-bar select {
+      padding: 5px 8px;
+      border: 2px solid #374151;
+      font-size: 0.78rem;
+      font-weight: 800;
+      max-width: 220px;
+    }
+
+    .three-throw-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+
+    .throw-slot-card {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .throw-slot-card.active-slot {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .throw-snap-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #e5e7eb;
+      border: 1px solid #9ca3af;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #4b5563;
+    }
+
+    .throw-snap-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .throw-tag-select {
+      width: 100%;
+      padding: 4px 6px;
+      border: 1.5px solid #374151;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #ffffff;
+    }
+
     .stage-panel {
       background: linear-gradient(180deg, #f9fafb 0%, #eef2f6 100%);
       border: 3px solid #9ca3af;
       box-shadow: var(--shadow-tile);
-      max-width: 1160px;
       width: 100%;
       margin: 0 auto;
-      padding: 18px 22px 20px;
+      padding: 14px 18px 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .stage-3col {
       display: grid;
-      grid-template-columns: 235px 1fr 220px;
-      gap: 16px;
+      grid-template-columns: 185px 1fr 135px;
+      gap: 12px;
       align-items: stretch;
-      min-height: 330px;
+      min-height: 250px;
     }
 
     .stage-left {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .mode-header-tag {
       background: #2563eb;
       color: #ffffff;
-      padding: 10px 14px;
+      padding: 8px 12px;
       box-shadow: 0 3px 6px rgba(0, 0, 0, 0.14);
     }
 
     .mode-header-tag .mh-title {
-      font-size: 1.05rem;
+      font-size: 0.95rem;
       font-weight: 900;
       letter-spacing: 0.03em;
     }
 
     .mode-header-tag .mh-round {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 800;
       opacity: 0.95;
       margin-top: 2px;
@@ -655,8 +821,8 @@
       color: #111827;
       border: 2px solid #9ca3af;
       border-right: 5px solid #eab308;
-      padding: 8px 12px;
-      font-size: 0.85rem;
+      padding: 7px 10px;
+      font-size: 0.8rem;
       font-weight: 900;
       display: flex;
       justify-content: space-between;
@@ -666,10 +832,10 @@
     .player-hud-card {
       background: #ffffff;
       border: 3px solid #cbd5e1;
-      padding: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -684,20 +850,15 @@
     }
 
     .role-tag {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 900;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 3px;
       color: #ffffff;
     }
 
-    .role-tag.first {
-      background: #2563eb;
-    }
-
-    .role-tag.second {
-      background: #dc2626;
-    }
+    .role-tag.first { background: #2563eb; }
+    .role-tag.second { background: #dc2626; }
 
     @keyframes activeTurnBlink {
       0%, 100% {
@@ -719,7 +880,7 @@
     .dart-pins {
       display: flex;
       gap: 6px;
-      font-size: 1.05rem;
+      font-size: 1rem;
     }
 
     .dart-pin.used {
@@ -730,15 +891,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 900;
       color: var(--text-sub);
       border-top: 1px solid #e5e7eb;
-      padding-top: 6px;
+      padding-top: 5px;
     }
 
     .throw-count-num {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       color: #111827;
     }
 
@@ -748,7 +909,7 @@
       justify-content: space-between;
       align-items: center;
       text-align: center;
-      padding: 6px 12px;
+      padding: 6px 10px;
       background: #ffffff;
       border: 2px solid #d1d5db;
     }
@@ -757,16 +918,16 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      min-height: 44px;
+      min-height: 36px;
     }
 
     .route-chip {
       background: #f8fafc;
       border: 2px solid #9ca3af;
-      padding: 6px 14px;
-      font-size: 1.05rem;
+      padding: 4px 10px;
+      font-size: 0.88rem;
       font-weight: 900;
       color: #111827;
     }
@@ -780,9 +941,9 @@
     }
 
     .center-main-score {
-      font-size: clamp(4.2rem, 11vw, 8.2rem);
+      font-size: clamp(3.2rem, 7vw, 5.6rem);
       font-weight: 900;
-      line-height: 0.98;
+      line-height: 1;
       color: #111827;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
@@ -790,9 +951,9 @@
 
     .center-sub-metrics {
       display: flex;
-      gap: 18px;
-      margin-top: 10px;
-      font-size: 0.92rem;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 0.84rem;
       font-weight: 800;
       color: #374151;
       flex-wrap: wrap;
@@ -800,30 +961,30 @@
     }
 
     .center-mode-footer {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 900;
-      letter-spacing: 0.28em;
+      letter-spacing: 0.22em;
       color: #4b5563;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .stage-right {
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .right-dart-pill {
       background: #ffffff;
       color: #374151;
       border: 2px solid #9ca3af;
-      padding: 11px 14px;
-      font-size: 1.05rem;
+      padding: 8px 10px;
+      font-size: 0.95rem;
       font-weight: 900;
       font-style: italic;
       text-align: center;
-      min-height: 46px;
+      min-height: 38px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -845,25 +1006,25 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .cr-layout-grid {
       display: grid;
-      grid-template-columns: 165px 1fr 180px;
-      gap: 14px;
+      grid-template-columns: 120px 1fr 125px;
+      gap: 10px;
       align-items: stretch;
       background: #ffffff;
       border: 2px solid #cbd5e1;
-      padding: 12px;
+      padding: 8px;
     }
 
     .cr-round-col {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      max-height: 360px;
+      gap: 3px;
+      max-height: 240px;
       overflow-y: auto;
     }
 
@@ -871,10 +1032,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 5px 10px;
+      padding: 4px 7px;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       font-weight: 800;
       color: #374151;
     }
@@ -894,24 +1055,22 @@
 
     .cr-num-row {
       display: grid;
-      grid-template-columns: 1fr 110px 1fr;
+      grid-template-columns: 1fr 78px 1fr;
       align-items: center;
       border-bottom: 1px solid #d1d5db;
-      min-height: 44px;
+      min-height: 32px;
     }
 
-    .cr-num-row:last-child {
-      border-bottom: none;
-    }
+    .cr-num-row:last-child { border-bottom: none; }
 
     .cr-mark-cell {
       height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.35rem;
+      font-size: 1.05rem;
       font-weight: 900;
-      padding: 4px 8px;
+      padding: 2px 6px;
     }
 
     .cr-mark-cell.p1 {
@@ -929,21 +1088,20 @@
     .cr-center-num {
       position: relative;
       text-align: center;
-      font-size: 1.2rem;
+      font-size: 0.95rem;
       font-weight: 900;
       color: #111827;
-      padding: 4px;
+      padding: 2px;
     }
 
     .cr-close-bar {
       display: block;
-      font-size: 0.65rem;
+      font-size: 0.58rem;
       font-weight: 900;
-      letter-spacing: 0.12em;
       background: #e5e7eb;
       color: #111827;
       border: 1px solid #9ca3af;
-      padding: 1px 4px;
+      padding: 0 3px;
       margin: 1px auto 0;
       width: fit-content;
     }
@@ -952,48 +1110,42 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
     }
 
     .cr-change-tile {
       border: 2px solid #374151;
       background: #ffffff;
-      padding: 12px 8px;
+      padding: 8px 6px;
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 900;
       cursor: pointer;
     }
 
-    .cr-change-tile:hover {
-      background: #f3f4f6;
-    }
+    .cr-change-tile:hover { background: #f3f4f6; }
 
     .cr-bottom-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      gap: 10px;
     }
 
     .cr-player-score-card {
       background: #ffffff;
       border: 2px solid #9ca3af;
-      padding: 10px 16px;
+      padding: 8px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-size: 0.85rem;
     }
 
-    .cr-player-score-card.p1-bar {
-      border-top: 5px solid #dc2626;
-    }
-
-    .cr-player-score-card.p2-bar {
-      border-top: 5px solid #2563eb;
-    }
+    .cr-player-score-card.p1-bar { border-top: 4px solid #dc2626; }
+    .cr-player-score-card.p2-bar { border-top: 4px solid #2563eb; }
 
     .cr-big-pts {
-      font-size: 2.3rem;
+      font-size: 1.65rem;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
     }
@@ -1001,25 +1153,25 @@
     .switch-board-panel {
       background: #ffffff;
       border: 2px solid #cbd5e1;
-      padding: 18px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 10px;
     }
 
     .switch-target-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
     }
 
     .switch-target-box {
-      border: 3px solid #374151;
+      border: 2px solid #374151;
       background: #f9fafb;
-      padding: 16px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 4px;
       text-align: center;
     }
 
@@ -1029,7 +1181,7 @@
     }
 
     .switch-target-num {
-      font-size: 2rem;
+      font-size: 1.5rem;
       font-weight: 900;
       color: #111827;
     }
@@ -1037,35 +1189,32 @@
     .switch-need-pill {
       display: inline-block;
       margin: 0 auto;
-      padding: 4px 12px;
-      font-size: 0.92rem;
+      padding: 2px 8px;
+      font-size: 0.78rem;
       font-weight: 900;
       background: #111827;
       color: #ffffff;
     }
 
-    .switch-target-box.complete .switch-need-pill {
-      background: #16a34a;
-      color: #ffffff;
-    }
+    .switch-target-box.complete .switch-need-pill { background: #16a34a; }
 
     .cr-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
+      gap: 4px;
     }
 
     .cr-cell {
       border: 2px solid #9ca3af;
-      padding: 6px 4px;
+      padding: 4px 2px;
       text-align: center;
       background: #ffffff;
-      font-size: 0.85rem;
+      font-size: 0.76rem;
     }
 
     .life-track {
       width: 100%;
-      height: 18px;
+      height: 16px;
       background: #d1d5db;
       border: 2px solid var(--border-dark);
       overflow: hidden;
@@ -1093,21 +1242,19 @@
       text-align: center;
     }
 
-    .rank-table th {
-      background: #e5e7eb;
-    }
+    .rank-table th { background: #e5e7eb; }
 
     .cpu-log-box {
       border: 2px solid #9ca3af;
       background: #ffffff;
-      padding: 10px;
-      max-height: 170px;
+      padding: 8px;
+      max-height: 110px;
       overflow-y: auto;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     .game-actions {
@@ -1115,8 +1262,8 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      padding-top: 10px;
+      gap: 8px;
+      padding-top: 8px;
       border-top: 2px solid #cbd5e1;
     }
 
@@ -1222,6 +1369,15 @@
       font-weight: 800;
       font-size: 0.9rem;
       z-index: 200;
+    }
+
+    @media (max-width: 1080px) {
+      .quad-grid-2x2 {
+        grid-template-columns: 1fr;
+      }
+      .three-throw-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 960px) {
@@ -1412,105 +1568,185 @@
       </div>
     </section>
 
-    <!-- 2. ACTIVE GAME VIEW -->
-    <section id="viewGame" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
-      <div class="stage-panel">
-        <div id="standard3ColStage" class="stage-3col">
-          <div class="stage-left">
-            <div class="mode-header-tag">
-              <div class="mh-title" id="gameTitle">インスタント01</div>
-              <div class="mh-round" id="roundDisplay">1 / ∞ ROUND</div>
-            </div>
-
-            <div id="niceOutBanner" class="nice-out-banner">
-              <span id="niceOutLabel">OUT GUIDE</span>
-              <span id="niceOutBadge">-</span>
-            </div>
-
-            <div id="leftPlayerCards" style="display:flex; flex-direction:column; gap:8px;"></div>
+    <!-- 2. ACTIVE GAME & 4-PANEL WORKSPACE -->
+    <section id="viewGame" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="quad-workspace">
+        <div class="quad-toolbar">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button id="btnToggleQuadLayout" class="btn-primary" onclick="toggleQuadLayoutMode()">4画面表示: ON (2x2)</button>
+            <button onclick="refreshCameraDevices()">🔄 カメラ一覧更新</button>
+            <button onclick="toggleAllGuides()">📏 ガイド線: <span id="guideStateText">ON</span></button>
           </div>
-
-          <div class="stage-center">
-            <div class="top-route-bar" id="topRouteBar"></div>
-            <div class="center-hero-wrap">
-              <div class="center-main-score" id="centerMainScore">101</div>
-              <div class="center-sub-metrics" id="centerSubMetrics"></div>
-            </div>
-            <div class="center-mode-footer" id="centerModeFooter">I N S T A N T</div>
-          </div>
-
-          <div class="stage-right">
-            <div class="right-dart-pill" id="dartPill0">-</div>
-            <div class="right-dart-pill" id="dartPill1">-</div>
-            <div class="right-dart-pill" id="dartPill2">-</div>
-          </div>
+          <div style="color:var(--text-sub);">正面: 自端末カメラ ／ 横: 外部映像デバイス ／ 1〜3投ごとにスナップショット保存</div>
         </div>
 
-        <div id="behindStageWrap" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
-          <div class="cr-top-strip">
-            <div class="mode-header-tag">
-              <div class="mh-title" id="behindModeTitle">BEHIND SCENARIO</div>
-              <div class="mh-round" id="behindRoundLabel">1 / 5 ROUND</div>
-            </div>
-            <div id="behindStatusBanner" class="route-chip" style="font-size:0.9rem;">全陣地クローズ＆リードで早期勝利</div>
-          </div>
-
-          <div class="cr-layout-grid">
-            <div class="cr-round-col" id="behindRoundHistoryList"></div>
-            <div class="cr-matrix-col" id="behindCenterMatrix"></div>
-            <div class="cr-right-col">
-              <div style="display:flex; flex-direction:column; gap:6px;">
-                <div class="right-dart-pill" id="behindDartPill0">-</div>
-                <div class="right-dart-pill" id="behindDartPill1">-</div>
-                <div class="right-dart-pill" id="behindDartPill2">-</div>
+        <!-- 2x2 Quad Grid -->
+        <div id="quadGrid2x2" class="quad-grid-2x2">
+          <!-- Panel 1: Front Camera (Local Device) -->
+          <div class="quad-cell">
+            <div class="quad-cell-head">
+              <span class="quad-cell-title">1. 正面カメラ（自端末カメラ）</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button class="btn-primary" style="padding:4px 10px; font-size:0.76rem;" onclick="startCameraStream('front')">開始</button>
+                <button style="padding:4px 10px; font-size:0.76rem;" onclick="stopCameraStream('front')">停止</button>
+                <button style="padding:4px 10px; font-size:0.76rem;" onclick="toggleMirror('front')">左右反転</button>
               </div>
-              <div class="cr-change-tile" onclick="manualNextRound()">↻ CHANGE</div>
+            </div>
+            <div class="cam-controls-bar">
+              <span>端末カメラ:</span>
+              <select id="selFrontCamera" onchange="startCameraStream('front')"></select>
+            </div>
+            <div class="cam-stage-box">
+              <video id="videoFront" class="cam-video-el mirrored" autoplay playsinline muted></video>
+              <canvas id="canvasFrontGuide" class="cam-guide-canvas" width="480" height="270"></canvas>
+              <div id="placeholderFront" class="cam-placeholder-text">「開始」を押して正面カメラ（自端末）を取得</div>
             </div>
           </div>
 
-          <div id="behindBottomScoresWrap" class="cr-bottom-bar"></div>
-          <div id="behindLogWrap" class="cpu-log-box"></div>
-        </div>
-
-        <div id="switchStageWrap" class="switch-board-panel hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <div class="mode-header-tag">
-              <div class="mh-title">CRICKET SWITCH</div>
-              <div class="mh-round" id="switchRoundLabel">1 / 10 ROUND</div>
+          <!-- Panel 2: Side Camera (External Device) -->
+          <div class="quad-cell">
+            <div class="quad-cell-head">
+              <span class="quad-cell-title">2. 横カメラ（外部映像デバイス）</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button class="btn-primary" style="padding:4px 10px; font-size:0.76rem;" onclick="startCameraStream('side')">開始</button>
+                <button style="padding:4px 10px; font-size:0.76rem;" onclick="stopCameraStream('side')">停止</button>
+                <button style="padding:4px 10px; font-size:0.76rem;" onclick="toggleMirror('side')">左右反転</button>
+              </div>
             </div>
-            <div id="switchSummaryPill" class="route-chip" style="font-size:0.95rem;">達成ラウンド: 0 / 10R</div>
+            <div class="cam-controls-bar">
+              <span>外部カメラ:</span>
+              <select id="selSideCamera" onchange="startCameraStream('side')"></select>
+            </div>
+            <div class="cam-stage-box">
+              <video id="videoSide" class="cam-video-el" autoplay playsinline muted></video>
+              <canvas id="canvasSideGuide" class="cam-guide-canvas" width="480" height="270"></canvas>
+              <div id="placeholderSide" class="cam-placeholder-text">外部カメラを選択して「開始」を押してください</div>
+            </div>
           </div>
 
-          <div id="switchTargetCards" class="switch-target-cards"></div>
+          <!-- Panel 3: Play Screen -->
+          <div class="quad-cell" id="playPanelHost">
+            <div class="stage-panel" id="playStageCard">
+              <div id="standard3ColStage" class="stage-3col">
+                <div class="stage-left">
+                  <div class="mode-header-tag">
+                    <div class="mh-title" id="gameTitle">インスタント01</div>
+                    <div class="mh-round" id="roundDisplay">1 / ∞ ROUND</div>
+                  </div>
 
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
-            <div class="right-dart-pill" id="swDartPill0">-</div>
-            <div class="right-dart-pill" id="swDartPill1">-</div>
-            <div class="right-dart-pill" id="swDartPill2">-</div>
-          </div>
-        </div>
+                  <div id="niceOutBanner" class="nice-out-banner">
+                    <span id="niceOutLabel">OUT GUIDE</span>
+                    <span id="niceOutBadge">-</span>
+                  </div>
 
-        <div id="crBreakdownContainer" class="cr-grid hidden"></div>
+                  <div id="leftPlayerCards" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
 
-        <div id="lifeBarContainer" class="hidden">
-          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.84rem;">
-            <span>SURVIVAL LIFE</span>
-            <span id="lifeNumeric">10 / 20</span>
-          </div>
-          <div class="life-track">
-            <div id="lifeFill" class="life-fill" style="width:50%;"></div>
-          </div>
-        </div>
+                <div class="stage-center">
+                  <div class="top-route-bar" id="topRouteBar"></div>
+                  <div class="center-hero-wrap">
+                    <div class="center-main-score" id="centerMainScore">101</div>
+                    <div class="center-sub-metrics" id="centerSubMetrics"></div>
+                  </div>
+                  <div class="center-mode-footer" id="centerModeFooter">I N S T A N T</div>
+                </div>
 
-        <div class="game-actions">
-          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-            <button id="btnUndo" onclick="undoThrow()">↩ 1投戻す</button>
-            <button id="btnManualChange" onclick="manualNextRound()">手動チェンジ ➔</button>
-            <label style="font-size:0.84rem; font-weight:800; display:flex; align-items:center; gap:5px; cursor:pointer;">
-              <input type="checkbox" id="chkAutoChange" checked /> 自動チェンジ
-            </label>
+                <div class="stage-right">
+                  <div class="right-dart-pill" id="dartPill0">-</div>
+                  <div class="right-dart-pill" id="dartPill1">-</div>
+                  <div class="right-dart-pill" id="dartPill2">-</div>
+                </div>
+              </div>
+
+              <div id="behindStageWrap" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+                <div class="cr-top-strip">
+                  <div class="mode-header-tag">
+                    <div class="mh-title" id="behindModeTitle">BEHIND SCENARIO</div>
+                    <div class="mh-round" id="behindRoundLabel">1 / 5 ROUND</div>
+                  </div>
+                  <div id="behindStatusBanner" class="route-chip" style="font-size:0.78rem;">全陣地クローズ＆リードで早期勝利</div>
+                </div>
+
+                <div class="cr-layout-grid">
+                  <div class="cr-round-col" id="behindRoundHistoryList"></div>
+                  <div class="cr-matrix-col" id="behindCenterMatrix"></div>
+                  <div class="cr-right-col">
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                      <div class="right-dart-pill" id="behindDartPill0">-</div>
+                      <div class="right-dart-pill" id="behindDartPill1">-</div>
+                      <div class="right-dart-pill" id="behindDartPill2">-</div>
+                    </div>
+                    <div class="cr-change-tile" onclick="manualNextRound()">↻ CHANGE</div>
+                  </div>
+                </div>
+
+                <div id="behindBottomScoresWrap" class="cr-bottom-bar"></div>
+                <div id="behindLogWrap" class="cpu-log-box"></div>
+              </div>
+
+              <div id="switchStageWrap" class="switch-board-panel hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                  <div class="mode-header-tag">
+                    <div class="mh-title">CRICKET SWITCH</div>
+                    <div class="mh-round" id="switchRoundLabel">1 / 10 ROUND</div>
+                  </div>
+                  <div id="switchSummaryPill" class="route-chip" style="font-size:0.82rem;">達成ラウンド: 0 / 10R</div>
+                </div>
+
+                <div id="switchTargetCards" class="switch-target-cards"></div>
+
+                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+                  <div class="right-dart-pill" id="swDartPill0">-</div>
+                  <div class="right-dart-pill" id="swDartPill1">-</div>
+                  <div class="right-dart-pill" id="swDartPill2">-</div>
+                </div>
+              </div>
+
+              <div id="crBreakdownContainer" class="cr-grid hidden"></div>
+
+              <div id="lifeBarContainer" class="hidden">
+                <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.8rem;">
+                  <span>SURVIVAL LIFE</span>
+                  <span id="lifeNumeric">10 / 20</span>
+                </div>
+                <div class="life-track">
+                  <div id="lifeFill" class="life-fill" style="width:50%;"></div>
+                </div>
+              </div>
+
+              <div class="game-actions">
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                  <button id="btnUndo" onclick="undoThrow()">↩ 1投戻す</button>
+                  <button id="btnManualChange" onclick="manualNextRound()">手動チェンジ ➔</button>
+                  <label style="font-size:0.8rem; font-weight:800; display:flex; align-items:center; gap:4px; cursor:pointer;">
+                    <input type="checkbox" id="chkAutoChange" checked /> 自動チェンジ
+                  </label>
+                </div>
+                <button id="btnFinishOrRetire" class="btn-danger" onclick="handleExitGameButton()">途中終了 (記録なし)</button>
+              </div>
+            </div>
           </div>
-          <button id="btnFinishOrRetire" class="btn-danger" onclick="handleExitGameButton()">途中終了 (記録なし)</button>
+
+          <!-- Panel 4: 3-Throw Form Analysis Screen -->
+          <div class="quad-cell">
+            <div class="quad-cell-head">
+              <span class="quad-cell-title">4. 3投分析画面（フォーム比較・ズレ確認）</span>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button style="padding:4px 8px; font-size:0.74rem;" onclick="captureManualSnapshotForActiveThrow()">📸 手動スナップ</button>
+                <button style="padding:4px 8px; font-size:0.74rem;" onclick="clearThreeThrowAnalysis()">クリア</button>
+              </div>
+            </div>
+
+            <div class="cam-controls-bar">
+              <span>再生速度:</span>
+              <button class="opt-pill" data-rate="0.25" onclick="setAnalysisPlaybackRate(0.25)">0.25x</button>
+              <button class="opt-pill" data-rate="0.5" onclick="setAnalysisPlaybackRate(0.5)">0.5x</button>
+              <button class="opt-pill active" data-rate="1" onclick="setAnalysisPlaybackRate(1)">1.0x</button>
+              <span id="analysisSummaryBadge" style="margin-left:auto; color:#2563eb;">3投比較: 未記録</span>
+            </div>
+
+            <div class="three-throw-grid" id="threeThrowAnalysisGrid"></div>
+          </div>
         </div>
       </div>
 
@@ -1532,7 +1768,7 @@
     </section>
 
     <!-- 3. RESULT VIEW -->
-    <section id="viewResult" class="hidden" style="max-width:1160px; width:100%; margin:0 auto;">
+    <section id="viewResult" class="hidden" style="max-width:1240px; width:100%; margin:0 auto;">
       <div class="stage-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
@@ -1927,6 +2163,7 @@
 
   function logoutUser() {
     cleanupPeerSession();
+    stopAllCameras();
     const store = loadStore();
     store.sessionUserId = null;
     saveStore(store);
@@ -2017,7 +2254,279 @@
   }
 
   // ==========================================
-  // 4. WHITE-THEME RATING GAUGE & GRAPH RENDERER
+  // 4. 4-PANEL CAMERAS & 3-THROW FORM ANALYSIS
+  // ==========================================
+  let quadLayoutEnabled = true;
+  let guidesVisible = true;
+  const cameraStreams = { front: null, side: null };
+
+  const threeThrowSlots = [
+    { index: 0, label: '1投目', dartCode: '-', frontImg: null, sideImg: null, tag: 'REF (基準)' },
+    { index: 1, label: '2投目', dartCode: '-', frontImg: null, sideImg: null, tag: 'SAME (同一)' },
+    { index: 2, label: '3投目', dartCode: '-', frontImg: null, sideImg: null, tag: 'SAME (同一)' }
+  ];
+
+  function toggleQuadLayoutMode() {
+    quadLayoutEnabled = !quadLayoutEnabled;
+    const btn = document.getElementById('btnToggleQuadLayout');
+    btn.textContent = quadLayoutEnabled ? '4画面表示: ON (2x2)' : '4画面表示: OFF (プレイ拡大)';
+    const cells = document.querySelectorAll('#quadGrid2x2 > .quad-cell');
+    const playCell = document.getElementById('playPanelHost');
+    if (!quadLayoutEnabled) {
+      cells.forEach(c => { if (c !== playCell) c.classList.add('hidden'); });
+      document.getElementById('quadGrid2x2').style.gridTemplateColumns = '1fr';
+    } else {
+      cells.forEach(c => c.classList.remove('hidden'));
+      document.getElementById('quadGrid2x2').style.gridTemplateColumns = '';
+    }
+  }
+
+  function toggleAllGuides() {
+    guidesVisible = !guidesVisible;
+    document.getElementById('guideStateText').textContent = guidesVisible ? 'ON' : 'OFF';
+    drawFormGuides();
+  }
+
+  function drawFormGuides() {
+    const fCanvas = document.getElementById('canvasFrontGuide');
+    const sCanvas = document.getElementById('canvasSideGuide');
+    if (fCanvas) {
+      const ctx = fCanvas.getContext('2d');
+      ctx.clearRect(0, 0, fCanvas.width, fCanvas.height);
+      if (guidesVisible) {
+        const midX = fCanvas.width / 2;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(midX, 0);
+        ctx.lineTo(midX, fCanvas.height);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(220, 38, 38, 0.55)';
+        ctx.setLineDash([]);
+        ctx.strokeRect(midX - 36, 36, 72, 72);
+        ctx.restore();
+      }
+    }
+    if (sCanvas) {
+      const ctx = sCanvas.getContext('2d');
+      ctx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+      if (guidesVisible) {
+        const elbowY = sCanvas.height * 0.52;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(8, 145, 178, 0.8)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, elbowY);
+        ctx.lineTo(sCanvas.width, elbowY);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(234, 179, 8, 0.85)';
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(sCanvas.width * 0.35, sCanvas.height * 0.8);
+        ctx.lineTo(sCanvas.width * 0.72, sCanvas.height * 0.25);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  async function refreshCameraDevices() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+      showToast('カメラAPI非対応の環境です');
+      return;
+    }
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const cams = devices.filter(d => d.kind === 'videoinput');
+      const frontSel = document.getElementById('selFrontCamera');
+      const sideSel = document.getElementById('selSideCamera');
+      const prevFront = frontSel.value;
+      const prevSide = sideSel.value;
+
+      if (!cams.length) {
+        frontSel.innerHTML = '<option value="">カメラ未検出</option>';
+        sideSel.innerHTML = '<option value="">カメラ未検出</option>';
+        return;
+      }
+
+      const buildOptions = (selectedVal) => cams.map((c, i) => {
+        const label = c.label || `Camera ${i + 1}`;
+        return `<option value="${c.deviceId}" ${c.deviceId === selectedVal ? 'selected' : ''}>${label}</option>`;
+      }).join('');
+
+      frontSel.innerHTML = buildOptions(prevFront || cams[0].deviceId);
+      sideSel.innerHTML = buildOptions(prevSide || (cams[1] ? cams[1].deviceId : cams[0].deviceId));
+    } catch (err) {
+      console.warn('enumerateDevices error:', err);
+    }
+  }
+
+  async function startCameraStream(role) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('このブラウザではカメラを利用できません');
+      return;
+    }
+    stopCameraStream(role);
+    const selId = role === 'front' ? 'selFrontCamera' : 'selSideCamera';
+    const videoEl = document.getElementById(role === 'front' ? 'videoFront' : 'videoSide');
+    const phEl = document.getElementById(role === 'front' ? 'placeholderFront' : 'placeholderSide');
+    const chosenId = document.getElementById(selId).value;
+
+    try {
+      const constraints = {
+        video: chosenId
+          ? { deviceId: { exact: chosenId }, width: { ideal: 640 }, height: { ideal: 360 } }
+          : { facingMode: role === 'front' ? 'user' : 'environment', width: { ideal: 640 }, height: { ideal: 360 } },
+        audio: false
+      };
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      cameraStreams[role] = stream;
+      videoEl.srcObject = stream;
+      phEl.classList.add('hidden');
+      drawFormGuides();
+      await refreshCameraDevices();
+    } catch (err) {
+      console.warn('Camera start error:', err);
+      phEl.classList.remove('hidden');
+      phEl.textContent = `${role === 'front' ? '正面' : '横'}カメラ起動失敗: ${err.message || err}`;
+      showToast('カメラへのアクセスを確認してください');
+    }
+  }
+
+  function stopCameraStream(role) {
+    const stream = cameraStreams[role];
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      cameraStreams[role] = null;
+    }
+    const videoEl = document.getElementById(role === 'front' ? 'videoFront' : 'videoSide');
+    const phEl = document.getElementById(role === 'front' ? 'placeholderFront' : 'placeholderSide');
+    if (videoEl) videoEl.srcObject = null;
+    if (phEl) {
+      phEl.classList.remove('hidden');
+      phEl.textContent = `${role === 'front' ? '正面' : '横'}カメラ停止中`;
+    }
+  }
+
+  function stopAllCameras() {
+    stopCameraStream('front');
+    stopCameraStream('side');
+  }
+
+  function toggleMirror(role) {
+    const videoEl = document.getElementById(role === 'front' ? 'videoFront' : 'videoSide');
+    if (videoEl) videoEl.classList.toggle('mirrored');
+  }
+
+  function snapVideoFrameDataUrl(videoEl, mirrored) {
+    if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) return null;
+    const c = document.createElement('canvas');
+    c.width = 240;
+    c.height = 180;
+    const ctx = c.getContext('2d');
+    if (mirrored) {
+      ctx.translate(c.width, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(videoEl, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.72);
+  }
+
+  function recordThrowToAnalysis(slotIdx, dartCode) {
+    const idx = Math.max(0, Math.min(2, Number(slotIdx) || 0));
+    const vFront = document.getElementById('videoFront');
+    const vSide = document.getElementById('videoSide');
+    threeThrowSlots[idx] = {
+      ...threeThrowSlots[idx],
+      index: idx,
+      dartCode: dartCode || '-',
+      frontImg: snapVideoFrameDataUrl(vFront, vFront?.classList.contains('mirrored')),
+      sideImg: snapVideoFrameDataUrl(vSide, vSide?.classList.contains('mirrored'))
+    };
+    renderThreeThrowAnalysis();
+  }
+
+  function captureManualSnapshotForActiveThrow() {
+    const activeIdx = game && Array.isArray(game.currentDarts)
+      ? Math.min(2, game.currentDarts.length)
+      : 0;
+    const code = game && game.currentDarts[activeIdx] ? game.currentDarts[activeIdx].code : 'MANUAL';
+    recordThrowToAnalysis(activeIdx, code);
+    showToast(`${activeIdx + 1}投目枠にスナップショットを保存しました`);
+  }
+
+  function clearThreeThrowAnalysis() {
+    threeThrowSlots.forEach((s, i) => {
+      s.dartCode = '-';
+      s.frontImg = null;
+      s.sideImg = null;
+      s.tag = i === 0 ? 'REF (基準)' : 'SAME (同一)';
+    });
+    renderThreeThrowAnalysis();
+  }
+
+  function updateThrowDeviationTag(idx, tagVal) {
+    if (!threeThrowSlots[idx]) return;
+    threeThrowSlots[idx].tag = tagVal;
+    renderThreeThrowAnalysis();
+  }
+
+  function setAnalysisPlaybackRate(rate) {
+    document.querySelectorAll('[data-rate]').forEach(btn => {
+      btn.classList.toggle('active', parseFloat(btn.dataset.rate) === rate);
+    });
+    ['videoFront', 'videoSide'].forEach(id => {
+      const v = document.getElementById(id);
+      if (v) v.playbackRate = rate;
+    });
+    showToast(`再生速度を ${rate}x に設定しました`);
+  }
+
+  function renderThreeThrowAnalysis() {
+    const grid = document.getElementById('threeThrowAnalysisGrid');
+    const badge = document.getElementById('analysisSummaryBadge');
+    if (!grid) return;
+
+    const recorded = threeThrowSlots.filter(s => s.dartCode !== '-' || s.frontImg || s.sideImg);
+    const diffSlots = recorded.filter(s => s.index > 0 && s.tag && !s.tag.startsWith('SAME'));
+    if (badge) {
+      if (!recorded.length) badge.textContent = '3投比較: 未記録';
+      else if (diffSlots.length === 0) badge.textContent = `3投比較: 揃っている (${recorded.length}/3投)`;
+      else badge.textContent = `ズレ検出: ${diffSlots.map(d => `${d.label}→${d.tag}`).join(', ')}`;
+    }
+
+    const activeIdx = game && Array.isArray(game.currentDarts) ? Math.min(2, game.currentDarts.length) : 0;
+
+    grid.innerHTML = threeThrowSlots.map((s, idx) => `
+      <div class="throw-slot-card ${idx === activeIdx ? 'active-slot' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; font-weight:900;">
+          <span>${s.label}</span>
+          <span style="color:#dc2626;">${s.dartCode}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
+          <div class="throw-snap-box" title="正面">${s.frontImg ? `<img src="${s.frontImg}" alt="正面${s.label}" />` : '正面なし'}</div>
+          <div class="throw-snap-box" title="横">${s.sideImg ? `<img src="${s.sideImg}" alt="横${s.label}" />` : '横なし'}</div>
+        </div>
+        <select class="throw-tag-select" onchange="updateThrowDeviationTag(${idx}, this.value)">
+          <option value="SAME (同一)" ${s.tag === 'SAME (同一)' ? 'selected' : ''}>同一フォーム</option>
+          <option value="REF (基準)" ${s.tag === 'REF (基準)' ? 'selected' : ''}>1投目基準</option>
+          <option value="頭が右へブレ" ${s.tag === '頭が右へブレ' ? 'selected' : ''}>ズレ: 頭が右へブレ</option>
+          <option value="頭が左へブレ" ${s.tag === '頭が左へブレ' ? 'selected' : ''}>ズレ: 頭が左へブレ</option>
+          <option value="肘が下がった" ${s.tag === '肘が下がった' ? 'selected' : ''}>ズレ: 肘が下がった</option>
+          <option value="肘が上がった" ${s.tag === '肘が上がった' ? 'selected' : ''}>ズレ: 肘が上がった</option>
+          <option value="リリース早い/遅い" ${s.tag === 'リリース早い/遅い' ? 'selected' : ''}>ズレ: リリースタイミング</option>
+        </select>
+      </div>
+    `).join('');
+  }
+
+  // ==========================================
+  // 5. WHITE-THEME RATING GAUGE & GRAPH RENDERER
   // ==========================================
   function buildRatingGaugeSvg(rating) {
     const clamped = Math.max(1, Math.min(18, Number(rating) || 1));
@@ -2096,7 +2605,7 @@
   }
 
   // ==========================================
-  // 5. AWARD MOVIE DETECTION & OVERLAY PLAYER
+  // 6. AWARD MOVIE DETECTION & OVERLAY PLAYER
   // ==========================================
   function isThreeInTheBed(d3) {
     if (!Array.isArray(d3) || d3.length < 3) return false;
@@ -2118,34 +2627,20 @@
     if (!awardMovieEnabled || !Array.isArray(darts) || darts.length < 3) return null;
     const d3 = darts.slice(-3);
 
-    if (d3.every(d => d.code === 'D-BULL')) {
-      return AWARD_VIDEOS.THREE_IN_THE_BLACK;
-    }
-    if (d3.every(d => d.isBull)) {
-      return hatTrickVariant === 'oizumi' ? AWARD_VIDEOS.HAT_TRICK_OIZUMI : AWARD_VIDEOS.HAT_TRICK_NORMAL;
-    }
-    if (d3.every(d => d.code === 'T20')) {
-      return AWARD_VIDEOS.TON_80;
-    }
-    if (isThreeInTheBed(d3)) {
-      return AWARD_VIDEOS.THREE_IN_THE_BED;
-    }
+    if (d3.every(d => d.code === 'D-BULL')) return AWARD_VIDEOS.THREE_IN_THE_BLACK;
+    if (d3.every(d => d.isBull)) return hatTrickVariant === 'oizumi' ? AWARD_VIDEOS.HAT_TRICK_OIZUMI : AWARD_VIDEOS.HAT_TRICK_NORMAL;
+    if (d3.every(d => d.code === 'T20')) return AWARD_VIDEOS.TON_80;
+    if (isThreeInTheBed(d3)) return AWARD_VIDEOS.THREE_IN_THE_BED;
 
     if (modeId === 'behindScn' || modeId === 'crSwitch' || modeId === 'crcu50' || modeId === 'simpleCricket') {
       const allHighCr = d3.every(d => d.crMarks >= 3 && d.crNum);
       const uniqueCrNums = new Set(d3.map(d => d.crNum));
-      if (allHighCr && uniqueCrNums.size === 3) {
-        return AWARD_VIDEOS.WHITE_HORSE;
-      }
+      if (allHighCr && uniqueCrNums.size === 3) return AWARD_VIDEOS.WHITE_HORSE;
     }
 
     const sumPts = d3.reduce((acc, d) => acc + d.points, 0);
-    if (sumPts >= 151 && sumPts <= 180) {
-      return AWARD_VIDEOS.HIGH_TON;
-    }
-    if (sumPts >= 100 && sumPts <= 150) {
-      return AWARD_VIDEOS.LOW_TON;
-    }
+    if (sumPts >= 151 && sumPts <= 180) return AWARD_VIDEOS.HIGH_TON;
+    if (sumPts >= 100 && sumPts <= 150) return AWARD_VIDEOS.LOW_TON;
     return null;
   }
 
@@ -2190,12 +2685,8 @@
 
     window._closeAwardNow = finishOnce;
     videoEl.onended = finishOnce;
-    videoEl.onerror = () => {
-      scheduleFallbackClose(`再生できません（ファイル未配置またはパス不一致: ${matched.src}）`);
-    };
-    videoEl.oncanplay = () => {
-      if (!done) noteEl.textContent = '';
-    };
+    videoEl.onerror = () => scheduleFallbackClose(`再生できません（ファイル未配置またはパス不一致: ${matched.src}）`);
+    videoEl.oncanplay = () => { if (!done) noteEl.textContent = ''; };
 
     videoEl.muted = false;
     videoEl.src = encodeURI(matched.src);
@@ -2211,15 +2702,12 @@
   }
 
   function closeAwardOverlay() {
-    if (typeof window._closeAwardNow === 'function') {
-      window._closeAwardNow();
-    } else {
-      document.getElementById('awardOverlay').classList.add('hidden');
-    }
+    if (typeof window._closeAwardNow === 'function') window._closeAwardNow();
+    else document.getElementById('awardOverlay').classList.add('hidden');
   }
 
   // ==========================================
-  // 6. BLE BATCH MAPPER & SHARED PRESETS
+  // 7. BLE BATCH MAPPER & SHARED PRESETS
   // ==========================================
   const SEQUENCE_TARGETS = (() => {
     const list = [];
@@ -2381,7 +2869,7 @@
   }
 
   // ==========================================
-  // 7. AUDIO (MP3 + FALLBACK) & TOAST
+  // 8. AUDIO (MP3 + FALLBACK) & TOAST
   // ==========================================
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
@@ -2458,7 +2946,7 @@
   }
 
   // ==========================================
-  // 8. CATALOG & PER-MODE OPTION SETUP
+  // 9. CATALOG & PER-MODE OPTION SETUP
   // ==========================================
   const ALL_MODES = [
     { id: 'cu50', bigText: '50R CU', subTag: 'STAMINA DOJO', label: '1. カウントアップ道場 (50R)', desc: '50ラウンド（150投）の持久鍛錬。ファットブル50点・完走時のみ記録。', categories: ['practice'], theme: 'theme-dark' },
@@ -2474,7 +2962,7 @@
   ];
 
   const modeOptions = {
-    inbullStyle: '15', // '15' | 'inf' | 'phil'
+    inbullStyle: '15',
     bullHuntType: 'separate',
     recoveryLv: 1,
     behindCpu: 'mid',
@@ -2643,11 +3131,6 @@
             <button class="opt-pill ${modeOptions.inbullStyle === 'phil' ? 'active' : ''}" onclick="modeOptions.inbullStyle='phil'; openModeOptionSetup('inbull15')">フィルテイラー練習法 (IN+2 / OUT 0 / 他-1)</button>
           </div>
         </div>
-        ${modeOptions.inbullStyle === 'phil' ? `
-          <div style="background:#f8fafc; border:2px solid #cbd5e1; padding:10px; font-size:0.82rem; color:var(--text-sub);">
-            エンドレス進行・ライフなしスコア制：IN-BULL (+2) / OUTER-BULL (0) / それ以外 (-1)
-          </div>
-        ` : ''}
       `;
       confirmBtn.onclick = () => startMode('inbull15');
     } else if (modeId === 'behindScn') {
@@ -2848,8 +3331,8 @@
         `;
       }
     } else if (type === 'info') {
-      title.textContent = 'ℹ 接続・操作・モードガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">ブルハントに「フィルテイラー練習法（IN-BULL +2 / OUTER-BULL 0 / それ以外 -1・エンドレス）」を追加しました。</p>`;
+      title.textContent = 'ℹ 4画面構成＆カメラガイド';
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">プレイ画面に入ると「正面カメラ（自端末）」「横カメラ（外部）」「プレイ画面」「3投分析画面」の4画面でフォーム確認と3投比較ができます。</p>`;
     } else {
       title.textContent = `☰ 全${ALL_MODES.length}モード一覧`;
       renderModeCardsInSubPanel(ALL_MODES);
@@ -2879,7 +3362,7 @@
   }
 
   // ==========================================
-  // 9. WEB BLUETOOTH (MULTI-SERVICE AUTO DISCOVERY)
+  // 10. WEB BLUETOOTH (MULTI-SERVICE AUTO DISCOVERY)
   // ==========================================
   const CANDIDATE_BLE_SERVICES = [
     '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
@@ -2890,15 +3373,9 @@
 
   function extractSegmentByte(bytes) {
     if (!bytes || bytes.length === 0) return null;
-    if (bytes.length >= 3 && bytes[0] === 0xa1 && bytes[1] === 0x03) {
-      return bytes[2];
-    }
-    if (bytes.length >= 3 && bytes[2] !== 0x00) {
-      return bytes[2];
-    }
-    if (bytes.length >= 2 && bytes[1] !== 0x00 && bytes[0] <= 0x04) {
-      return bytes[1];
-    }
+    if (bytes.length >= 3 && bytes[0] === 0xa1 && bytes[1] === 0x03) return bytes[2];
+    if (bytes.length >= 3 && bytes[2] !== 0x00) return bytes[2];
+    if (bytes.length >= 2 && bytes[1] !== 0x00 && bytes[0] <= 0x04) return bytes[1];
     return bytes[bytes.length - 1];
   }
 
@@ -2954,7 +3431,6 @@
           throw filterErr;
         }
       }
-
       if (!device) return;
 
       device.addEventListener('gattserverdisconnected', () => {
@@ -2993,27 +3469,18 @@
       showToast(`DARTSLIVE Homeに接続しました（${subscribedCount}チャンネル受信待機）`);
     } catch (err) {
       console.error('BLE Connect Error:', err);
-      if (err && err.name === 'NotFoundError') {
-        showToast('デバイス選択がキャンセルされました');
-      } else {
-        showToast(`BLE接続エラー: ${err.message || err}`);
-      }
+      if (err && err.name === 'NotFoundError') showToast('デバイス選択がキャンセルされました');
+      else showToast(`BLE接続エラー: ${err.message || err}`);
     }
   });
 
   // ==========================================
-  // 10. SCORING (FAT BULL 50PTS IN 01 & CU)
+  // 11. SCORING & GAME ENGINE
   // ==========================================
   function parseDartCode(code, isFatBullMode = false) {
-    if (code === 'D-BULL') {
-      return { code, points: 50, crNum: 'BULL', crMarks: 2, isBull: true, isInBull: true, mult: 2 };
-    }
-    if (code === 'S-BULL') {
-      return { code, points: isFatBullMode ? 50 : 25, crNum: 'BULL', crMarks: 1, isBull: true, isInBull: false, mult: isFatBullMode ? 2 : 1 };
-    }
-    if (code === 'OUT') {
-      return { code, points: 0, crNum: null, crMarks: 0, isBull: false, isInBull: false, mult: 0 };
-    }
+    if (code === 'D-BULL') return { code, points: 50, crNum: 'BULL', crMarks: 2, isBull: true, isInBull: true, mult: 2 };
+    if (code === 'S-BULL') return { code, points: isFatBullMode ? 50 : 25, crNum: 'BULL', crMarks: 1, isBull: true, isInBull: false, mult: isFatBullMode ? 2 : 1 };
+    if (code === 'OUT') return { code, points: 0, crNum: null, crMarks: 0, isBull: false, isInBull: false, mult: 0 };
     const mult = code[0] === 'T' ? 3 : code[0] === 'D' ? 2 : 1;
     const num = parseInt(code.slice(1), 10);
     const isCr = num >= 15 && num <= 20;
@@ -3087,14 +3554,10 @@
     return game.cpuScore > game.playerScore && playerHasNoScoringPath;
   }
 
-  // ==========================================
-  // 11. PEERJS P2P ONLINE ENGINE & GAME ENGINE
-  // ==========================================
   let game = null;
   let autoTimer = null;
   let countdownInterval = null;
   let countdownTriggered = false;
-
   let peerInstance = null;
   let peerConn = null;
   let peerConnected = false;
@@ -3104,20 +3567,12 @@
     clearInterval(countdownInterval);
     countdownTriggered = false;
     peerConnected = false;
-    if (peerConn) {
-      try { peerConn.close(); } catch {}
-      peerConn = null;
-    }
-    if (peerInstance) {
-      try { peerInstance.destroy(); } catch {}
-      peerInstance = null;
-    }
+    if (peerConn) { try { peerConn.close(); } catch {} peerConn = null; }
+    if (peerInstance) { try { peerInstance.destroy(); } catch {} peerInstance = null; }
   }
 
   function sendPeerMessage(msg) {
-    if (peerConn && peerConn.open) {
-      peerConn.send(msg);
-    }
+    if (peerConn && peerConn.open) peerConn.send(msg);
   }
 
   function buildInstant01State(subType, roomId = null, role = 'host', hostName = null, guestName = null) {
@@ -3169,17 +3624,9 @@
     document.getElementById('waitCountdownText').textContent = 'ルーム準備中...';
 
     peerInstance = new Peer(PEER_PREFIX + roomId);
-    peerInstance.on('open', () => {
-      document.getElementById('waitCountdownText').textContent = '2人揃うのを待っています...';
-    });
-    peerInstance.on('connection', (conn) => {
-      peerConn = conn;
-      bindPeerEvents(conn);
-    });
-    peerInstance.on('error', (err) => {
-      console.error(err);
-      showToast('通信エラーが発生しました（別IDで再作成してください）');
-    });
+    peerInstance.on('open', () => { document.getElementById('waitCountdownText').textContent = '2人揃うのを待っています...'; });
+    peerInstance.on('connection', (conn) => { peerConn = conn; bindPeerEvents(conn); });
+    peerInstance.on('error', () => showToast('通信エラーが発生しました'));
   }
 
   function joinOnlineRoom() {
@@ -3204,10 +3651,7 @@
       peerConn = conn;
       bindPeerEvents(conn);
     });
-    peerInstance.on('error', (err) => {
-      console.error(err);
-      showToast('ルームが見つからないか接続できませんでした');
-    });
+    peerInstance.on('error', () => showToast('ルームが見つからないか接続できませんでした'));
   }
 
   function bindPeerEvents(conn) {
@@ -3217,19 +3661,10 @@
         game.players[1].name = 'GUEST';
         const countdownStartAt = Date.now() + 3200;
         updateWaitingUI(game.roomId, game.players[0].name, '接続済み', game.bo, game.outOption);
-        sendPeerMessage({
-          type: 'lobbySync',
-          hostName: game.players[0].name,
-          bo: game.bo,
-          outOption: game.outOption,
-          countdownStartAt
-        });
+        sendPeerMessage({ type: 'lobbySync', hostName: game.players[0].name, bo: game.bo, outOption: game.outOption, countdownStartAt });
         beginSyncedCountdown(countdownStartAt);
       } else {
-        sendPeerMessage({
-          type: 'guestHello',
-          guestName: currentUser.username
-        });
+        sendPeerMessage({ type: 'guestHello', guestName: currentUser.username });
       }
     });
 
@@ -3239,14 +3674,7 @@
         game.players[1].name = data.guestName || 'GUEST';
         const countdownStartAt = Date.now() + 3200;
         updateWaitingUI(game.roomId, game.players[0].name, game.players[1].name, game.bo, game.outOption);
-        sendPeerMessage({
-          type: 'lobbySync',
-          hostName: game.players[0].name,
-          guestName: game.players[1].name,
-          bo: game.bo,
-          outOption: game.outOption,
-          countdownStartAt
-        });
+        sendPeerMessage({ type: 'lobbySync', hostName: game.players[0].name, guestName: game.players[1].name, bo: game.bo, outOption: game.outOption, countdownStartAt });
         beginSyncedCountdown(countdownStartAt);
       } else if (data.type === 'lobbySync' && game.role === 'guest') {
         game.bo = data.bo;
@@ -3255,9 +3683,7 @@
         game.players[0].name = data.hostName || 'HOST';
         if (data.guestName) game.players[1].name = data.guestName;
         updateWaitingUI(game.roomId, game.players[0].name, game.players[1].name, game.bo, game.outOption);
-        if (data.countdownStartAt) {
-          beginSyncedCountdown(data.countdownStartAt);
-        }
+        if (data.countdownStartAt) beginSyncedCountdown(data.countdownStartAt);
       } else if (data.type === 'stateSync') {
         game.legStarter = data.legStarter;
         game.turn = data.turn;
@@ -3266,20 +3692,13 @@
         game.currentDarts = data.currentDarts || [];
         game.isGameOver = Boolean(data.isGameOver);
         renderGame();
-        if (game.isGameOver) {
-          finishGame(true);
-        }
+        if (game.isGameOver) finishGame(true);
       } else if (data.type === 'toast') {
         showToast(data.message);
       }
     });
 
-    conn.on('close', () => {
-      peerConnected = false;
-      if (game && game.mode === 'instant01' && game.instSubType === 'online' && !game.isGameOver) {
-        showToast('対戦相手との通信が切断されました');
-      }
-    });
+    conn.on('close', () => { peerConnected = false; });
   }
 
   function broadcastOnlineState(toastMsg = null) {
@@ -3346,6 +3765,9 @@
     });
     document.getElementById('viewGame').classList.remove('hidden');
     document.getElementById('btnBackToMenu').classList.remove('hidden');
+    drawFormGuides();
+    refreshCameraDevices();
+    renderThreeThrowAnalysis();
     renderGame();
   }
 
@@ -3471,6 +3893,9 @@
     });
     document.getElementById('viewGame').classList.remove('hidden');
     document.getElementById('btnBackToMenu').classList.remove('hidden');
+    drawFormGuides();
+    refreshCameraDevices();
+    renderThreeThrowAnalysis();
     renderGame();
   }
 
@@ -3535,6 +3960,9 @@
       if (!game || game.isGameOver) return;
     }
 
+    const slotForSnap = Math.min(2, game.currentDarts.length);
+    recordThrowToAnalysis(slotForSnap, code);
+
     const isFatBull = game.mode === 'cu50' || game.mode === 'instant01' || game.mode === 'simple01' || game.mode === 'recovery2' || (game.mode === 'streakChg' && game.streakQuota === '80');
     const parsed = parseDartCode(code, isFatBull);
     playHitSound(code);
@@ -3589,9 +4017,7 @@
           renderGame();
           setTimeout(() => {
             if (!game || game.isGameOver) return;
-            if (game.vsCpu) {
-              runProvisionalSimple01Cpu();
-            }
+            if (game.vsCpu) runProvisionalSimple01Cpu();
             game.isGameOver = true;
             finishGame(true);
           }, 550);
@@ -3634,11 +4060,8 @@
         game.totalScore += delta;
       } else {
         let delta = -2;
-        if (parsed.isInBull) {
-          delta = 2;
-        } else if (parsed.isBull) {
-          delta = (game.bullHuntType === 'fat') ? 1 : 0;
-        }
+        if (parsed.isInBull) delta = 2;
+        else if (parsed.isBull) delta = (game.bullHuntType === 'fat') ? 1 : 0;
         game.life = Math.max(0, Math.min(game.maxLifeCap, game.life + delta));
         if (game.life <= 0) {
           game.life = 0;
@@ -3666,6 +4089,7 @@
           game.round = 1;
           game.currentDarts = [];
           pickNextRecoveryTarget();
+          renderThreeThrowAnalysis();
           renderGame();
         }, 700);
         return;
@@ -3726,6 +4150,7 @@
       game.totalMarks += parsed.crMarks;
     }
 
+    renderThreeThrowAnalysis();
     renderGame();
 
     if (game.currentDarts.length >= maxD) {
@@ -3864,26 +4289,14 @@
     const sDarts = secondP.finishedDarts;
 
     if (fDarts !== null || sDarts !== null) {
-      if (fDarts !== null && sDarts === null) {
-        awardInstant01Leg(firstIdx);
-        return;
-      } else if (fDarts === null && sDarts !== null) {
-        awardInstant01Leg(secondIdx);
-        return;
-      } else {
-        if (Number(fDarts) < Number(sDarts)) {
-          awardInstant01Leg(firstIdx);
-          return;
-        } else if (Number(sDarts) < Number(fDarts)) {
-          awardInstant01Leg(secondIdx);
-          return;
-        } else {
-          const drawMsg = `同本数ドロー（${fDarts}本 vs ${sDarts}本）！先攻・後攻そのままでやり直し`;
-          showToast(drawMsg);
-          resetInstant01Leg(game.legStarter, drawMsg);
-          return;
-        }
-      }
+      if (fDarts !== null && sDarts === null) { awardInstant01Leg(firstIdx); return; }
+      if (fDarts === null && sDarts !== null) { awardInstant01Leg(secondIdx); return; }
+      if (Number(fDarts) < Number(sDarts)) { awardInstant01Leg(firstIdx); return; }
+      if (Number(sDarts) < Number(fDarts)) { awardInstant01Leg(secondIdx); return; }
+      const drawMsg = `同本数ドロー（${fDarts}本 vs ${sDarts}本）！先攻・後攻そのままでやり直し`;
+      showToast(drawMsg);
+      resetInstant01Leg(game.legStarter, drawMsg);
+      return;
     }
 
     game.turn = firstIdx;
@@ -3909,7 +4322,6 @@
       finishGame(true);
       return;
     }
-
     resetInstant01Leg(1 - game.legStarter, legMsg);
   }
 
@@ -3932,14 +4344,8 @@
   function manualNextRound() {
     if (!game || game.isGameOver) return;
     clearTimeout(autoTimer);
-    if (game.mode === 'instant01') {
-      evaluateInstant01LegOrTurn();
-      return;
-    }
-    if (game.mode === 'crSwitch') {
-      advanceRound(true);
-      return;
-    }
+    if (game.mode === 'instant01') { evaluateInstant01LegOrTurn(); return; }
+    if (game.mode === 'crSwitch') { advanceRound(true); return; }
     const maxD = getMaxDartsInRound();
     while (game.currentDarts.length < maxD) {
       registerDart('OUT');
@@ -3968,10 +4374,7 @@
     if (game.currentDarts.length === 0 && !skipRemainingAllowed) return;
     clearTimeout(autoTimer);
 
-    if (game.mode === 'instant01') {
-      evaluateInstant01LegOrTurn();
-      return;
-    }
+    if (game.mode === 'instant01') { evaluateInstant01LegOrTurn(); return; }
 
     if (game.mode === 'simple01') {
       if (game.vsCpu) {
@@ -3983,37 +4386,25 @@
           return;
         }
       }
-      if (game.round >= game.maxRounds) {
-        game.isGameOver = true;
-        finishGame(true);
-        return;
-      }
+      if (game.round >= game.maxRounds) { game.isGameOver = true; finishGame(true); return; }
       game.round += 1;
       game.simple01StartRoundScore = game.simple01Score;
       game.currentDarts = [];
       playChangeSound();
+      renderThreeThrowAnalysis();
       renderGame();
       return;
     }
 
     if (game.mode === 'simpleCricket') {
       game.roundDartHistory.push({ round: game.round, darts: [...game.currentDarts] });
-      if (checkCricketEarlyWin()) {
-        game.isGameOver = true;
-        finishGame(true);
-        return;
-      }
-      if (game.vsCpu) {
-        runCpuTurn();
-      }
-      if (game.round >= game.maxRounds) {
-        game.isGameOver = true;
-        finishGame(true);
-        return;
-      }
+      if (checkCricketEarlyWin()) { game.isGameOver = true; finishGame(true); return; }
+      if (game.vsCpu) runCpuTurn();
+      if (game.round >= game.maxRounds) { game.isGameOver = true; finishGame(true); return; }
       game.round += 1;
       game.currentDarts = [];
       playChangeSound();
+      renderThreeThrowAnalysis();
       renderGame();
       return;
     }
@@ -4033,40 +4424,33 @@
         game.currentDarts = [];
       }
       playChangeSound();
+      renderThreeThrowAnalysis();
       renderGame();
       return;
     }
 
     if (game.mode === 'crSwitch') {
       game.roundDartHistory.push({ round: game.round, darts: [...game.currentDarts] });
-      if (game.switchTargets.every(t => t.cur >= t.req)) {
-        game.switchClearedRounds += 1;
-      }
+      if (game.switchTargets.every(t => t.cur >= t.req)) game.switchClearedRounds += 1;
       if (game.round >= 10) { finishGame(true); return; }
       game.round += 1;
       game.currentDarts = [];
       game.switchTargets = generateSwitchRound(game.round);
       playChangeSound();
+      renderThreeThrowAnalysis();
       renderGame();
       return;
     }
 
     if (game.mode === 'behindScn') {
       game.roundDartHistory.push({ round: game.round, darts: [...game.currentDarts] });
-      if (checkCricketEarlyWin() || checkBehindCpuLockoutEnd()) {
-        game.isGameOver = true;
-        finishGame(true);
-        return;
-      }
+      if (checkCricketEarlyWin() || checkBehindCpuLockoutEnd()) { game.isGameOver = true; finishGame(true); return; }
       runCpuTurn();
-      if (checkCricketEarlyWin() || checkBehindCpuLockoutEnd() || game.round >= 5) {
-        game.isGameOver = true;
-        finishGame(true);
-        return;
-      }
+      if (checkCricketEarlyWin() || checkBehindCpuLockoutEnd() || game.round >= 5) { game.isGameOver = true; finishGame(true); return; }
       game.round += 1;
       game.currentDarts = [];
       playChangeSound();
+      renderThreeThrowAnalysis();
       renderGame();
       return;
     }
@@ -4098,6 +4482,7 @@
       game.round += 1;
       game.currentDarts = [];
       playChangeSound();
+      renderThreeThrowAnalysis();
       renderGame();
       return;
     }
@@ -4111,6 +4496,7 @@
     game.round += 1;
     game.currentDarts = [];
     playChangeSound();
+    renderThreeThrowAnalysis();
     renderGame();
   }
 
@@ -4149,31 +4535,20 @@
       const remainingTargetsForCpu = nums.filter(n => game.cpuMarks[n] < 3);
 
       let chosenNum = null;
-
-      if (allCpuClosed && cpuLeading) {
-        break;
-      }
+      if (allCpuClosed && cpuLeading) break;
 
       if (cpuLeading) {
         const openByPlayer = nums.find(n => game.playerMarks[n] > 0 && game.cpuMarks[n] < 3);
-        if (openByPlayer && Math.random() < cfg.cutChance) {
-          chosenNum = openByPlayer;
-        } else if (remainingTargetsForCpu.length > 0) {
-          chosenNum = remainingTargetsForCpu[0];
-        }
+        if (openByPlayer && Math.random() < cfg.cutChance) chosenNum = openByPlayer;
+        else if (remainingTargetsForCpu.length > 0) chosenNum = remainingTargetsForCpu[0];
       } else {
         const openByCpu = nums.find(n => game.cpuMarks[n] >= 3 && game.playerMarks[n] < 3);
         const highestAvailable = nums.find(n => !(game.cpuMarks[n] >= 3 && game.playerMarks[n] >= 3));
-        if (openByCpu && Math.random() < cfg.pushChance) {
-          chosenNum = openByCpu;
-        } else if (highestAvailable) {
-          chosenNum = highestAvailable;
-        }
+        if (openByCpu && Math.random() < cfg.pushChance) chosenNum = openByCpu;
+        else if (highestAvailable) chosenNum = highestAvailable;
       }
 
-      if (!chosenNum) {
-        chosenNum = nums.find(n => game.cpuMarks[n] < 3) || 'BULL';
-      }
+      if (!chosenNum) chosenNum = nums.find(n => game.cpuMarks[n] < 3) || 'BULL';
 
       const prev = game.cpuMarks[chosenNum];
       game.cpuMarks[chosenNum] = Math.min(3, prev + 1);
@@ -4185,10 +4560,7 @@
       }
 
       remMarks -= 1;
-
-      if (game.cpuScore > game.playerScore && nums.every(n => game.cpuMarks[n] >= 3)) {
-        break;
-      }
+      if (game.cpuScore > game.playerScore && nums.every(n => game.cpuMarks[n] >= 3)) break;
     }
 
     game.cpuLogs.unshift(`R${game.round} 暫定CPU: ${totalMarkActions}M (現在 ${game.cpuScore} pts)`);
@@ -4248,9 +4620,6 @@
     renderGame();
   }
 
-  // ==========================================
-  // 12. RENDER GAME STAGE
-  // ==========================================
   function formatMarkSymbols(m) {
     if (m >= 3) return '◎';
     if (m === 2) return '✕';
@@ -4275,7 +4644,6 @@
 
     const maxD = getMaxDartsInRound();
     const thrownInTurn = game.currentDarts.length;
-
     const maxRText = game.maxRounds === Infinity ? '∞' : game.maxRounds;
     document.getElementById('roundDisplay').textContent = `${game.round} / ${maxRText} ROUND`;
 
@@ -4322,13 +4690,13 @@
       const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
         <div class="player-hud-card role-first turn-blink">
-          <div style="font-weight:900;">${currentUser.username}</div>
+          <div style="font-weight:900; font-size:0.84rem;">${currentUser.username}</div>
           <div class="dart-pins">${pins}</div>
           <div class="throw-count-row"><span>THROWN</span><span class="throw-count-num">${game.totalDartsThrown}</span></div>
         </div>
         ${game.vsCpu ? `
           <div class="player-hud-card role-second">
-            <div style="font-weight:900;">暫定 CPU</div>
+            <div style="font-weight:900; font-size:0.84rem;">暫定 CPU</div>
             <div class="throw-count-row"><span>REMAIN</span><span class="throw-count-num">${game.simple01CpuScore}</span></div>
           </div>
         ` : ''}
@@ -4357,15 +4725,12 @@
         const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
         leftCardsEl.innerHTML = `
           <div class="player-hud-card role-first turn-blink">
-            <div style="display:flex; justify-content:space-between; align-items:center; font-weight:900; font-size:0.9rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-weight:900; font-size:0.82rem;">
               <span>${p0.name} <span class="role-tag first">先攻</span></span>
-              <span>LEG ${p0.legsWon}/${game.targetLegs}</span>
+              <span>${p0.legsWon}/${game.targetLegs}</span>
             </div>
             <div class="dart-pins">${pins}</div>
-            <div class="throw-count-row">
-              <span>THROW COUNT</span>
-              <span class="throw-count-num">${p0.dartsThrownInLeg}</span>
-            </div>
+            <div class="throw-count-row"><span>THROWS</span><span class="throw-count-num">${p0.dartsThrownInLeg}</span></div>
           </div>
         `;
       } else {
@@ -4375,18 +4740,14 @@
           const isFirst = pos === 0;
           const isTurn = game.turn === pIdx;
           const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn && isTurn ? 'used' : ''}">🎯</span>`).join('');
-          const statusLabel = p.finishedDarts !== null ? `上がり(${p.finishedDarts}本)` : (isTurn ? '★ 出番中' : '待機中');
           return `
             <div class="player-hud-card ${isFirst ? 'role-first' : 'role-second'} ${isTurn ? 'turn-blink' : ''}">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-weight:900; font-size:0.9rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; font-weight:900; font-size:0.8rem;">
                 <span>${p.name} <span class="role-tag ${isFirst ? 'first' : 'second'}">${isFirst ? '先攻' : '後攻'}</span></span>
-                <span>LEG ${p.legsWon}/${game.targetLegs}</span>
+                <span>${p.legsWon}/${game.targetLegs}</span>
               </div>
               <div class="dart-pins">${pins}</div>
-              <div class="throw-count-row">
-                <span>${statusLabel}</span>
-                <span class="throw-count-num">${p.dartsThrownInLeg}</span>
-              </div>
+              <div class="throw-count-row"><span>THROWS</span><span class="throw-count-num">${p.dartsThrownInLeg}</span></div>
             </div>
           `;
         }).join('');
@@ -4394,7 +4755,7 @@
 
       subMetricsEl.innerHTML = game.instSubType === 'online'
         ? `<span>ROOM: ${game.roomId}</span><span>TURN: ${activeP.name}</span>`
-        : `<span>LEG DARTS: ${activeP.dartsThrownInLeg}</span><span>TOTAL DARTS: ${activeP.totalDartsAllLegs}</span>`;
+        : `<span>LEG DARTS: ${activeP.dartsThrownInLeg}</span><span>TOTAL: ${activeP.totalDartsAllLegs}</span>`;
     } else if (game.mode === 'recovery2') {
       mainScoreEl.textContent = game.recTarget;
       footerEl.textContent = '2 - D A R T S   R E C O V E R Y';
@@ -4406,13 +4767,13 @@
       const pins = [0, 1].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
         <div class="player-hud-card role-first turn-blink">
-          <div style="font-weight:900;">${currentUser.username} (Lv.${game.recLv})</div>
+          <div style="font-weight:900; font-size:0.84rem;">${currentUser.username} (Lv.${game.recLv})</div>
           <div class="dart-pins">${pins}</div>
           <div class="throw-count-row"><span>GOAL</span><span class="throw-count-num">${game.recCleared}/${RECOVERY_GOAL_CLEARS}</span></div>
         </div>
       `;
       const rate = game.recQuestions > 0 ? Math.round((game.recCleared / game.recQuestions) * 100) : 0;
-      subMetricsEl.innerHTML = `<span>GOAL: ${game.recCleared} / ${RECOVERY_GOAL_CLEARS} CLEAR</span><span>CLEAR RATE: ${rate}%</span>`;
+      subMetricsEl.innerHTML = `<span>GOAL: ${game.recCleared}/${RECOVERY_GOAL_CLEARS}</span><span>RATE: ${rate}%</span>`;
     } else if (game.mode === 'cu50') {
       mainScoreEl.textContent = game.totalScore;
       footerEl.textContent = 'C O U N T - U P   D O J O';
@@ -4430,9 +4791,9 @@
       const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
         <div class="player-hud-card role-first turn-blink">
-          <div style="font-weight:900;">${currentUser.username}</div>
+          <div style="font-weight:900; font-size:0.84rem;">${currentUser.username}</div>
           <div class="dart-pins">${pins}</div>
-          <div class="throw-count-row"><span>TOTAL DARTS</span><span class="throw-count-num">${game.history.length}</span></div>
+          <div class="throw-count-row"><span>DARTS</span><span class="throw-count-num">${game.history.length}</span></div>
         </div>
       `;
       const bulls = game.history.filter(h => h.dart.isBull).length;
@@ -4454,14 +4815,14 @@
       const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
         <div class="player-hud-card role-first turn-blink">
-          <div style="font-weight:900;">${currentUser.username}</div>
+          <div style="font-weight:900; font-size:0.84rem;">${currentUser.username}</div>
           <div class="dart-pins">${pins}</div>
-          <div class="throw-count-row"><span>TOTAL DARTS</span><span class="throw-count-num">${game.history.length}</span></div>
+          <div class="throw-count-row"><span>DARTS</span><span class="throw-count-num">${game.history.length}</span></div>
         </div>
       `;
-      subMetricsEl.innerHTML = `<span>SIMPLE SCORE: ${game.totalScore}</span><span>MARKS: ${game.totalMarks}</span>`;
+      subMetricsEl.innerHTML = `<span>SCORE: ${game.totalScore}</span><span>MARKS: ${game.totalMarks}</span>`;
       document.getElementById('crBreakdownContainer').innerHTML = ['20', '19', '18', '17', '16', '15', 'BULL'].map(n => `
-        <div class="cr-cell"><div style="font-weight:900;">${n}</div><div style="font-weight:800; color:#2563eb;">${game.crCounts[n]} M</div></div>
+        <div class="cr-cell"><div style="font-weight:900;">${n}</div><div style="font-weight:800; color:#2563eb;">${game.crCounts[n]}M</div></div>
       `).join('');
     } else if (game.mode === 'inbull15') {
       const inBulls = game.history.filter(h => h.dart.isInBull).length;
@@ -4473,28 +4834,21 @@
       if (isPhil) {
         mainScoreEl.textContent = `${game.totalScore}`;
         footerEl.textContent = 'P H I L   T A Y L O R   D R I L L';
-        topRouteEl.innerHTML = `
-          <div class="route-chip">IN-BULL: +2</div>
-          <div class="route-chip">OUT-BULL: 0</div>
-          <div class="route-chip">OTHER: -1</div>
-        `;
-        niceOutLabel.textContent = `BULL RATE ${bullRate}%`;
-        niceOutBadge.textContent = `IB:${inBulls} / OB:${outBulls}`;
+        topRouteEl.innerHTML = `<div class="route-chip">IN+2 / OUT 0 / 他-1</div>`;
+        niceOutLabel.textContent = `BULL ${bullRate}%`;
+        niceOutBadge.textContent = `IB:${inBulls}/OB:${outBulls}`;
       } else {
         mainScoreEl.textContent = `${bullRate}%`;
         footerEl.textContent = 'B U L L   H U N T';
-        topRouteEl.innerHTML = `
-          <div class="route-chip">LIFE: ${game.life} / ${game.maxLifeCap}</div>
-          <div class="route-chip">${isFat ? 'FAT: IB+2 / OB+1 / 他-2' : 'SEP: IB+2 / OB±0 / 他-2'}</div>
-        `;
+        topRouteEl.innerHTML = `<div class="route-chip">LIFE: ${game.life}/${game.maxLifeCap}</div><div class="route-chip">${isFat ? 'FAT: IB+2/OB+1/他-2' : 'SEP: IB+2/OB±0/他-2'}</div>`;
         niceOutLabel.textContent = `IB +2`;
-        niceOutBadge.textContent = isFat ? `OB +1 / 他 -2` : `OB ±0 / 他 -2`;
+        niceOutBadge.textContent = isFat ? `OB+1 / 他-2` : `OB±0 / 他-2`;
       }
 
       const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
         <div class="player-hud-card role-first turn-blink">
-          <div style="font-weight:900;">${currentUser.username}</div>
+          <div style="font-weight:900; font-size:0.84rem;">${currentUser.username}</div>
           <div class="dart-pins">${pins}</div>
           <div class="throw-count-row">
             <span>${isPhil ? 'SCORE' : 'LIFE'}</span>
@@ -4503,7 +4857,7 @@
         </div>
       `;
       subMetricsEl.innerHTML = isPhil
-        ? `<span>TOTAL DARTS: ${game.history.length}本</span><span>ENDLESS SCORE</span>`
+        ? `<span>DARTS: ${game.history.length}本</span><span>ENDLESS</span>`
         : `<span>IB: ${inBulls}本</span><span>OB: ${outBulls}本</span>`;
 
       if (!isPhil) {
@@ -4517,18 +4871,18 @@
       mainScoreEl.textContent = `${game.streakCount}`;
       footerEl.textContent = 'S T R E A K   C H A L L E N G E';
       topRouteEl.innerHTML = `<div class="route-chip">${quotaLabel(game.streakQuota)}</div>`;
-      niceOutLabel.textContent = game.streakShieldEnabled ? (game.hasShield ? '🛡 SHIELD ON' : '🛡 SHIELD OFF') : 'NO SHIELD';
+      niceOutLabel.textContent = game.streakShieldEnabled ? (game.hasShield ? '🛡 ON' : '🛡 OFF') : 'NO SHIELD';
       niceOutBadge.textContent = `BEST ${game.bestStreakInRun}`;
 
       const pins = [0, 1, 2].map(k => `<span class="dart-pin ${k < thrownInTurn ? 'used' : ''}">🎯</span>`).join('');
       leftCardsEl.innerHTML = `
         <div class="player-hud-card role-first turn-blink">
-          <div style="font-weight:900;">${currentUser.username}</div>
+          <div style="font-weight:900; font-size:0.84rem;">${currentUser.username}</div>
           <div class="dart-pins">${pins}</div>
           <div class="throw-count-row"><span>STREAK</span><span class="throw-count-num">${game.streakCount}</span></div>
         </div>
       `;
-      subMetricsEl.innerHTML = `<span>RUN BEST: ${game.bestStreakInRun}</span><span>ROUND ${game.round}</span>`;
+      subMetricsEl.innerHTML = `<span>BEST: ${game.bestStreakInRun}</span><span>R${game.round}</span>`;
     }
 
     document.getElementById('btnUndo').disabled = game.history.length === 0;
@@ -4537,8 +4891,8 @@
   function renderBehindStage() {
     const isSimpleCr = game.mode === 'simpleCricket';
     document.getElementById('behindModeTitle').textContent = isSimpleCr
-      ? `SIMPLE CRICKET (MAX ${game.maxRounds}R${game.vsCpu ? ' / 暫定CPU' : ''})`
-      : `BEHIND SCENARIO (${behindCpuLabel(game.cpuLevel)})`;
+      ? `SIMPLE CRICKET (${game.maxRounds}R${game.vsCpu ? '/CPU' : ''})`
+      : `BEHIND (${behindCpuLabel(game.cpuLevel)})`;
     document.getElementById('behindRoundLabel').textContent = `${game.round} / ${game.maxRounds} ROUND`;
 
     const histEl = document.getElementById('behindRoundHistoryList');
@@ -4549,7 +4903,7 @@
       const marksText = dartsArr.map(d => d.crMarks >= 3 ? '◎' : (d.crMarks === 2 ? '✕' : (d.crMarks === 1 ? '／' : '×'))).join(' ');
       rowsHtml += `
         <div class="cr-round-row ${r === game.round ? 'active-r' : ''}">
-          <span>R ${r}</span>
+          <span>R${r}</span>
           <span>${marksText || '-'}</span>
         </div>
       `;
@@ -4570,9 +4924,7 @@
 
     const nums = ['20', '19', '18', '17', '16', '15', 'BULL'];
     const closedCount = nums.filter(n => game.playerMarks[n] >= 3).length;
-    document.getElementById('behindStatusBanner').textContent = isSimpleCr
-      ? `クローズ: ${closedCount}/7 ／ 最大 ${game.maxRounds}R`
-      : `クローズ: ${closedCount}/7 ／ 逆転または加点不可で終了`;
+    document.getElementById('behindStatusBanner').textContent = `CLOSE ${closedCount}/7 ／ MAX ${game.maxRounds}R`;
 
     document.getElementById('behindCenterMatrix').innerHTML = nums.map(n => {
       const pM = game.playerMarks[n];
@@ -4595,12 +4947,12 @@
       ${game.vsCpu ? `
         <div class="cr-player-score-card p2-bar">
           <span class="cr-big-pts">${game.cpuScore}</span>
-          <span style="font-weight:900;">暫定 CPU 👤</span>
+          <span style="font-weight:900;">暫定 CPU</span>
         </div>
       ` : `
         <div class="cr-player-score-card p2-bar">
           <span style="font-weight:900;">SOLO</span>
-          <span class="cr-big-pts">CLOSED ${closedCount}/7</span>
+          <span class="cr-big-pts">${closedCount}/7</span>
         </div>
       `}
     `;
@@ -4611,7 +4963,7 @@
 
   function renderSwitchStage() {
     document.getElementById('switchRoundLabel').textContent = `${game.round} / 10 ROUND`;
-    document.getElementById('switchSummaryPill').textContent = `達成ラウンド: ${game.switchClearedRounds} / 10R`;
+    document.getElementById('switchSummaryPill').textContent = `達成: ${game.switchClearedRounds} / 10R`;
 
     const cardsEl = document.getElementById('switchTargetCards');
     cardsEl.innerHTML = game.switchTargets.map(t => {
@@ -4619,10 +4971,9 @@
       const isDone = remain === 0;
       return `
         <div class="switch-target-box ${isDone ? 'complete' : ''}">
-          <div style="font-size:0.78rem; font-weight:900; color:var(--text-sub);">目標ナンバー</div>
           <div class="switch-target-num">${t.num}</div>
-          <div class="switch-need-pill">${isDone ? '達成！' : `あと ${remain} マーク必要`}</div>
-          <div style="font-size:0.82rem; font-weight:800; color:var(--text-sub);">現在 ${t.cur} / 必要 ${t.req} マーク</div>
+          <div class="switch-need-pill">${isDone ? '達成！' : `あと ${remain}`}</div>
+          <div style="font-size:0.74rem; font-weight:800; color:var(--text-sub);">${t.cur}/${t.req}M</div>
         </div>
       `;
     }).join('');
@@ -4804,6 +5155,8 @@
       saveStore(store);
     }
     updateRegPreview();
+    drawFormGuides();
+    renderThreeThrowAnalysis();
     if (store.sessionUserId) {
       const u = store.users.find(x => x.userId === store.sessionUserId);
       if (u) { enterMainApp(u); return; }
