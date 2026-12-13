@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DARTS DOJO - 4-Panel System & Analytics</title>
+  <title>DARTS DOJO - 4-Panel System, Movable Guides & Media Capture</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -40,7 +40,7 @@
 
     .app-frame {
       width: 100%;
-      max-width: 1440px;
+      max-width: 1460px;
       background-color: var(--bg-stage);
       min-height: 100vh;
       display: flex;
@@ -168,6 +168,12 @@
       border-color: var(--accent-red);
     }
 
+    button.btn-rec-active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
     main {
       flex: 1;
       padding: 18px 24px 28px;
@@ -196,13 +202,8 @@
       gap: 16px;
     }
 
-    .auth-wrapper {
-      max-width: 520px;
-    }
-
-    .waiting-card {
-      text-align: center;
-    }
+    .auth-wrapper { max-width: 520px; }
+    .waiting-card { text-align: center; }
 
     .auth-tabs {
       display: grid;
@@ -319,9 +320,7 @@
       overflow: hidden;
     }
 
-    .featured-card:hover {
-      transform: translateY(-4px);
-    }
+    .featured-card:hover { transform: translateY(-4px); }
 
     .featured-visual {
       height: 190px;
@@ -605,7 +604,7 @@
 
     /* 4-Panel Workspace */
     .quad-workspace {
-      max-width: 1380px;
+      max-width: 1400px;
       width: 100%;
       margin: 0 auto;
       display: flex;
@@ -622,8 +621,16 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 800;
+    }
+
+    .quad-toolbar select {
+      padding: 5px 8px;
+      border: 2px solid #374151;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: #ffffff;
     }
 
     .quad-grid-2x2 {
@@ -640,8 +647,8 @@
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      min-height: 360px;
+      gap: 8px;
+      min-height: 375px;
     }
 
     .quad-cell-head {
@@ -651,7 +658,7 @@
       gap: 8px;
       flex-wrap: wrap;
       border-bottom: 2px solid #e5e7eb;
-      padding-bottom: 8px;
+      padding-bottom: 6px;
     }
 
     .quad-cell-title {
@@ -688,7 +695,8 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
+      cursor: move;
+      touch-action: none;
     }
 
     .cam-placeholder-text {
@@ -698,6 +706,7 @@
       text-align: center;
       padding: 12px;
       z-index: 2;
+      pointer-events: none;
     }
 
     .cam-controls-bar {
@@ -705,16 +714,33 @@
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
     }
 
     .cam-controls-bar select {
-      padding: 5px 8px;
+      padding: 4px 8px;
       border: 2px solid #374151;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
-      max-width: 220px;
+      max-width: 190px;
+    }
+
+    .guide-slider-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .guide-slider-row input[type="range"] {
+      width: 90px;
+      cursor: pointer;
     }
 
     .three-throw-grid {
@@ -767,6 +793,30 @@
       font-size: 0.74rem;
       font-weight: 800;
       background: #ffffff;
+    }
+
+    .saved-media-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 4px;
+      border-top: 1px solid #e5e7eb;
+      min-height: 44px;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .saved-media-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f3f4f6;
+      border: 1.5px solid #6b7280;
+      padding: 3px 8px;
+      white-space: nowrap;
+      color: #111827;
     }
 
     .stage-panel {
@@ -883,9 +933,7 @@
       font-size: 1rem;
     }
 
-    .dart-pin.used {
-      opacity: 0.22;
-    }
+    .dart-pin.used { opacity: 0.22; }
 
     .throw-count-row {
       display: flex;
@@ -1372,12 +1420,8 @@
     }
 
     @media (max-width: 1080px) {
-      .quad-grid-2x2 {
-        grid-template-columns: 1fr;
-      }
-      .three-throw-grid {
-        grid-template-columns: 1fr;
-      }
+      .quad-grid-2x2 { grid-template-columns: 1fr; }
+      .three-throw-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 960px) {
@@ -1388,28 +1432,12 @@
         grid-template-columns: 1fr;
         min-height: auto;
       }
-      .rt-metrics-3 {
-        grid-template-columns: 1fr;
-      }
-      .stage-right {
-        flex-direction: row;
-        flex-wrap: wrap;
-      }
-      .right-dart-pill {
-        flex: 1;
-      }
-      .featured-row {
-        grid-template-columns: 1fr;
-        max-width: 420px;
-        margin: 0 auto;
-      }
-      .bottom-tiles {
-        grid-template-columns: repeat(3, 1fr);
-      }
-      .form-row-2,
-      .vs-slots {
-        grid-template-columns: 1fr;
-      }
+      .rt-metrics-3 { grid-template-columns: 1fr; }
+      .stage-right { flex-direction: row; flex-wrap: wrap; }
+      .right-dart-pill { flex: 1; }
+      .featured-row { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+      .bottom-tiles { grid-template-columns: repeat(3, 1fr); }
+      .form-row-2, .vs-slots { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -1574,10 +1602,24 @@
         <div class="quad-toolbar">
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <button id="btnToggleQuadLayout" class="btn-primary" onclick="toggleQuadLayoutMode()">4画面表示: ON (2x2)</button>
-            <button onclick="refreshCameraDevices()">🔄 カメラ一覧更新</button>
+            <button onclick="refreshCameraDevices()">🔄 カメラ更新</button>
             <button onclick="toggleAllGuides()">📏 ガイド線: <span id="guideStateText">ON</span></button>
+            <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="checkbox" id="chkUploadToDrive" checked /> Drive自動保存
+            </label>
           </div>
-          <div style="color:var(--text-sub);">正面: 自端末カメラ ／ 横: 外部映像デバイス ／ 1〜3投ごとにスナップショット保存</div>
+
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span>フル録画対象:</span>
+            <select id="selFullRecSource">
+              <option value="both">2画面合成 (正面+横)</option>
+              <option value="front">正面カメラのみ</option>
+              <option value="side">横カメラのみ</option>
+            </select>
+            <button id="btnFullRecToggle" class="btn-primary" onclick="toggleFullVideoRecording()">⏺ フル録画開始</button>
+            <button id="btnUploadLastVideo" class="hidden" onclick="uploadLastRecordedVideoToDrive()">☁ 直前動画をDrive保存</button>
+            <span id="fullRecStatusText" style="color:var(--text-sub);">待機中</span>
+          </div>
         </div>
 
         <!-- 2x2 Quad Grid -->
@@ -1586,15 +1628,22 @@
           <div class="quad-cell">
             <div class="quad-cell-head">
               <span class="quad-cell-title">1. 正面カメラ（自端末カメラ）</span>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <button class="btn-primary" style="padding:4px 10px; font-size:0.76rem;" onclick="startCameraStream('front')">開始</button>
-                <button style="padding:4px 10px; font-size:0.76rem;" onclick="stopCameraStream('front')">停止</button>
-                <button style="padding:4px 10px; font-size:0.76rem;" onclick="toggleMirror('front')">左右反転</button>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button class="btn-primary" style="padding:4px 9px; font-size:0.75rem;" onclick="startCameraStream('front')">開始</button>
+                <button style="padding:4px 9px; font-size:0.75rem;" onclick="stopCameraStream('front')">停止</button>
+                <button style="padding:4px 9px; font-size:0.75rem;" onclick="toggleMirror('front')">反転</button>
+                <button style="padding:4px 9px; font-size:0.75rem; border-color:#2563eb; color:#2563eb;" onclick="saveArbitraryImage('front')">📸 正面保存</button>
               </div>
             </div>
             <div class="cam-controls-bar">
               <span>端末カメラ:</span>
               <select id="selFrontCamera" onchange="startCameraStream('front')"></select>
+              <button style="padding:3px 8px; font-size:0.74rem; margin-left:auto;" onclick="resetGuides('front')">ガイド位置リセット</button>
+            </div>
+            <div class="guide-slider-row">
+              <span>軸X: <input id="rngFrontX" type="range" min="15" max="85" value="50" oninput="onGuideSliderChange()" /></span>
+              <span>頭枠Y: <input id="rngFrontY" type="range" min="10" max="75" value="30" oninput="onGuideSliderChange()" /></span>
+              <span style="color:var(--text-sub);">※映像上のドラッグでも移動可</span>
             </div>
             <div class="cam-stage-box">
               <video id="videoFront" class="cam-video-el mirrored" autoplay playsinline muted></video>
@@ -1607,15 +1656,22 @@
           <div class="quad-cell">
             <div class="quad-cell-head">
               <span class="quad-cell-title">2. 横カメラ（外部映像デバイス）</span>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <button class="btn-primary" style="padding:4px 10px; font-size:0.76rem;" onclick="startCameraStream('side')">開始</button>
-                <button style="padding:4px 10px; font-size:0.76rem;" onclick="stopCameraStream('side')">停止</button>
-                <button style="padding:4px 10px; font-size:0.76rem;" onclick="toggleMirror('side')">左右反転</button>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button class="btn-primary" style="padding:4px 9px; font-size:0.75rem;" onclick="startCameraStream('side')">開始</button>
+                <button style="padding:4px 9px; font-size:0.75rem;" onclick="stopCameraStream('side')">停止</button>
+                <button style="padding:4px 9px; font-size:0.75rem;" onclick="toggleMirror('side')">反転</button>
+                <button style="padding:4px 9px; font-size:0.75rem; border-color:#2563eb; color:#2563eb;" onclick="saveArbitraryImage('side')">📸 横保存</button>
               </div>
             </div>
             <div class="cam-controls-bar">
               <span>外部カメラ:</span>
               <select id="selSideCamera" onchange="startCameraStream('side')"></select>
+              <button style="padding:3px 8px; font-size:0.74rem; margin-left:auto;" onclick="resetGuides('side')">ガイド位置リセット</button>
+            </div>
+            <div class="guide-slider-row">
+              <span>肘高さY: <input id="rngSideY" type="range" min="15" max="85" value="52" oninput="onGuideSliderChange()" /></span>
+              <span>軌道角度: <input id="rngSideAngle" type="range" min="-65" max="-15" value="-42" oninput="onGuideSliderChange()" /></span>
+              <span style="color:var(--text-sub);">※映像上のドラッグでも移動可</span>
             </div>
             <div class="cam-stage-box">
               <video id="videoSide" class="cam-video-el" autoplay playsinline muted></video>
@@ -1732,7 +1788,8 @@
             <div class="quad-cell-head">
               <span class="quad-cell-title">4. 3投分析画面（フォーム比較・ズレ確認）</span>
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <button style="padding:4px 8px; font-size:0.74rem;" onclick="captureManualSnapshotForActiveThrow()">📸 手動スナップ</button>
+                <button class="btn-primary" style="padding:4px 8px; font-size:0.74rem;" onclick="saveArbitraryImage('both')">📸 2画面画像保存</button>
+                <button style="padding:4px 8px; font-size:0.74rem;" onclick="captureManualSnapshotForActiveThrow()">🎯 3投枠へスナップ</button>
                 <button style="padding:4px 8px; font-size:0.74rem;" onclick="clearThreeThrowAnalysis()">クリア</button>
               </div>
             </div>
@@ -1746,6 +1803,10 @@
             </div>
 
             <div class="three-throw-grid" id="threeThrowAnalysisGrid"></div>
+
+            <div class="saved-media-strip" id="savedMediaStrip">
+              <span>保存済みメディア履歴: まだありません</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1882,14 +1943,10 @@
   }
 
   // ==========================================
-  // 2. DARTSLIVE HOME BLE HEX PROFILE (A1 03 [BYTE3] 00 00)
+  // 2. DARTSLIVE HOME BLE HEX PROFILE
   // ==========================================
   function buildDartsliveHomeHexMap() {
-    const map = {
-      0x51: 'S-BULL',
-      0x52: 'D-BULL',
-      0x54: 'CHANGE'
-    };
+    const map = { 0x51: 'S-BULL', 0x52: 'D-BULL', 0x54: 'CHANGE' };
     for (let n = 1; n <= 20; n++) {
       map[0x00 + n] = `S${n}`;
       map[0x14 + n] = `S${n}`;
@@ -1928,7 +1985,16 @@
     single: { enabled: true, file: 'single.mp3' }
   };
 
+  const DEFAULT_GUIDE_POS = {
+    frontX: 50,
+    frontY: 30,
+    sideX: 38,
+    sideY: 52,
+    sideAngle: -42
+  };
+
   let soundConfig = JSON.parse(JSON.stringify(DEFAULT_SOUND_CONFIG));
+  let guidePos = { ...DEFAULT_GUIDE_POS };
 
   function loadStore() {
     try {
@@ -1949,7 +2015,8 @@
         activeBleMap: (parsed.activeBleMap && Object.keys(parsed.activeBleMap).length) ? parsed.activeBleMap : { ...DEFAULT_BLE_HEX_MAP },
         localPresets: Array.isArray(parsed.localPresets) && parsed.localPresets.length ? parsed.localPresets : [...BUILTIN_PRESETS],
         hatTrickVariant: parsed.hatTrickVariant === 'oizumi' ? 'oizumi' : 'normal',
-        soundConfig: mergedSound
+        soundConfig: mergedSound,
+        guidePos: { ...DEFAULT_GUIDE_POS, ...(parsed.guidePos || {}) }
       };
     } catch {
       return {
@@ -1960,13 +2027,20 @@
         activeBleMap: { ...DEFAULT_BLE_HEX_MAP },
         localPresets: [...BUILTIN_PRESETS],
         hatTrickVariant: 'normal',
-        soundConfig: JSON.parse(JSON.stringify(DEFAULT_SOUND_CONFIG))
+        soundConfig: JSON.parse(JSON.stringify(DEFAULT_SOUND_CONFIG)),
+        guidePos: { ...DEFAULT_GUIDE_POS }
       };
     }
   }
 
   function saveStore(store) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  }
+
+  function persistGuidePos() {
+    const store = loadStore();
+    store.guidePos = { ...guidePos };
+    saveStore(store);
   }
 
   function appendRatingHistory(userId, rating, stat01, statCr) {
@@ -2020,13 +2094,7 @@
   }
 
   function previewHitSoundCategory(key) {
-    const mapCode = {
-      bull: 'S-BULL',
-      inBull: 'D-BULL',
-      triple: 'T20',
-      double: 'D20',
-      single: 'S20'
-    }[key] || 'OUT';
+    const mapCode = { bull: 'S-BULL', inBull: 'D-BULL', triple: 'T20', double: 'D20', single: 'S20' }[key] || 'OUT';
     playHitSound(mapCode, true);
   }
 
@@ -2163,6 +2231,7 @@
 
   function logoutUser() {
     cleanupPeerSession();
+    stopFullVideoRecording(true);
     stopAllCameras();
     const store = loadStore();
     store.sessionUserId = null;
@@ -2254,11 +2323,18 @@
   }
 
   // ==========================================
-  // 4. 4-PANEL CAMERAS & 3-THROW FORM ANALYSIS
+  // 4. 4-PANEL CAMERAS, MOVABLE GUIDES, SNAPSHOT & FULL VIDEO RECORDING
   // ==========================================
   let quadLayoutEnabled = true;
   let guidesVisible = true;
   const cameraStreams = { front: null, side: null };
+  const savedMediaItems = [];
+
+  let fullMediaRecorder = null;
+  let fullRecordedChunks = [];
+  let fullRecAnimFrame = null;
+  let lastRecordedBlob = null;
+  let lastRecordedFilename = '';
 
   const threeThrowSlots = [
     { index: 0, label: '1投目', dartCode: '-', frontImg: null, sideImg: null, tag: 'REF (基準)' },
@@ -2287,52 +2363,156 @@
     drawFormGuides();
   }
 
+  function syncGuideSlidersFromState() {
+    const fx = document.getElementById('rngFrontX');
+    const fy = document.getElementById('rngFrontY');
+    const sy = document.getElementById('rngSideY');
+    const sa = document.getElementById('rngSideAngle');
+    if (fx) fx.value = Math.round(guidePos.frontX);
+    if (fy) fy.value = Math.round(guidePos.frontY);
+    if (sy) sy.value = Math.round(guidePos.sideY);
+    if (sa) sa.value = Math.round(guidePos.sideAngle);
+  }
+
+  function onGuideSliderChange() {
+    guidePos.frontX = Number(document.getElementById('rngFrontX')?.value ?? 50);
+    guidePos.frontY = Number(document.getElementById('rngFrontY')?.value ?? 30);
+    guidePos.sideY = Number(document.getElementById('rngSideY')?.value ?? 52);
+    guidePos.sideAngle = Number(document.getElementById('rngSideAngle')?.value ?? -42);
+    persistGuidePos();
+    drawFormGuides();
+  }
+
+  function resetGuides(role) {
+    if (role === 'front') {
+      guidePos.frontX = DEFAULT_GUIDE_POS.frontX;
+      guidePos.frontY = DEFAULT_GUIDE_POS.frontY;
+    } else {
+      guidePos.sideX = DEFAULT_GUIDE_POS.sideX;
+      guidePos.sideY = DEFAULT_GUIDE_POS.sideY;
+      guidePos.sideAngle = DEFAULT_GUIDE_POS.sideAngle;
+    }
+    syncGuideSlidersFromState();
+    persistGuidePos();
+    drawFormGuides();
+    showToast(`${role === 'front' ? '正面' : '横'}ガイド線を初期位置に戻しました`);
+  }
+
+  function renderFrontGuideOnCtx(ctx, w, h) {
+    if (!guidesVisible) return;
+    const midX = (guidePos.frontX / 100) * w;
+    const headY = (guidePos.frontY / 100) * h;
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(37, 99, 235, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(midX, 0);
+    ctx.lineTo(midX, h);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(220, 38, 38, 0.78)';
+    ctx.setLineDash([]);
+    ctx.strokeRect(midX - 36, headY - 36, 72, 72);
+
+    ctx.fillStyle = 'rgba(37, 99, 235, 0.9)';
+    ctx.beginPath();
+    ctx.arc(midX, headY, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderSideGuideOnCtx(ctx, w, h) {
+    if (!guidesVisible) return;
+    const pivotX = (guidePos.sideX / 100) * w;
+    const elbowY = (guidePos.sideY / 100) * h;
+    const rad = (guidePos.sideAngle * Math.PI) / 180;
+    const len = w * 0.45;
+    const endX = pivotX + Math.cos(rad) * len;
+    const endY = elbowY + Math.sin(rad) * len;
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(8, 145, 178, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(0, elbowY);
+    ctx.lineTo(w, elbowY);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(234, 179, 8, 0.92)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(pivotX, elbowY);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(234, 179, 8, 0.95)';
+    ctx.beginPath();
+    ctx.arc(pivotX, elbowY, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawFormGuides() {
     const fCanvas = document.getElementById('canvasFrontGuide');
     const sCanvas = document.getElementById('canvasSideGuide');
     if (fCanvas) {
       const ctx = fCanvas.getContext('2d');
       ctx.clearRect(0, 0, fCanvas.width, fCanvas.height);
-      if (guidesVisible) {
-        const midX = fCanvas.width / 2;
-        ctx.save();
-        ctx.strokeStyle = 'rgba(37, 99, 235, 0.75)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        ctx.moveTo(midX, 0);
-        ctx.lineTo(midX, fCanvas.height);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(220, 38, 38, 0.55)';
-        ctx.setLineDash([]);
-        ctx.strokeRect(midX - 36, 36, 72, 72);
-        ctx.restore();
-      }
+      renderFrontGuideOnCtx(ctx, fCanvas.width, fCanvas.height);
     }
     if (sCanvas) {
       const ctx = sCanvas.getContext('2d');
       ctx.clearRect(0, 0, sCanvas.width, sCanvas.height);
-      if (guidesVisible) {
-        const elbowY = sCanvas.height * 0.52;
-        ctx.save();
-        ctx.strokeStyle = 'rgba(8, 145, 178, 0.8)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        ctx.moveTo(0, elbowY);
-        ctx.lineTo(sCanvas.width, elbowY);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(234, 179, 8, 0.85)';
-        ctx.setLineDash([]);
-        ctx.beginPath();
-        ctx.moveTo(sCanvas.width * 0.35, sCanvas.height * 0.8);
-        ctx.lineTo(sCanvas.width * 0.72, sCanvas.height * 0.25);
-        ctx.stroke();
-        ctx.restore();
-      }
+      renderSideGuideOnCtx(ctx, sCanvas.width, sCanvas.height);
     }
+  }
+
+  function initGuideCanvasDrag() {
+    const bindDrag = (canvasId, role) => {
+      const el = document.getElementById(canvasId);
+      if (!el) return;
+      let dragging = false;
+
+      const applyPointer = (clientX, clientY) => {
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const pctX = Math.max(10, Math.min(90, ((clientX - rect.left) / rect.width) * 100));
+        const pctY = Math.max(10, Math.min(90, ((clientY - rect.top) / rect.height) * 100));
+        if (role === 'front') {
+          guidePos.frontX = pctX;
+          guidePos.frontY = pctY;
+        } else {
+          guidePos.sideX = pctX;
+          guidePos.sideY = pctY;
+        }
+        syncGuideSlidersFromState();
+        drawFormGuides();
+      };
+
+      el.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        el.setPointerCapture(e.pointerId);
+        applyPointer(e.clientX, e.clientY);
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        applyPointer(e.clientX, e.clientY);
+      });
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        persistGuidePos();
+      };
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('pointercancel', endDrag);
+    };
+
+    bindDrag('canvasFrontGuide', 'front');
+    bindDrag('canvasSideGuide', 'side');
   }
 
   async function refreshCameraDevices() {
@@ -2423,17 +2603,258 @@
     if (videoEl) videoEl.classList.toggle('mirrored');
   }
 
-  function snapVideoFrameDataUrl(videoEl, mirrored) {
+  function drawVideoWithMirror(ctx, videoEl, x, y, w, h, mirrored) {
+    ctx.save();
+    if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth) {
+      if (mirrored) {
+        ctx.translate(x + w, y);
+        ctx.scale(-1, 1);
+        ctx.drawImage(videoEl, 0, 0, w, h);
+      } else {
+        ctx.drawImage(videoEl, x, y, w, h);
+      }
+    } else {
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('NO CAMERA SIGNAL', x + w / 2, y + h / 2);
+    }
+    ctx.restore();
+  }
+
+  function buildTimestampedFilename(prefix, ext) {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    const modeTag = game ? game.mode : 'practice';
+    return `${stamp}_${modeTag}_${prefix}.${ext}`;
+  }
+
+  function triggerBrowserDownload(urlOrDataUrl, filename) {
+    const a = document.createElement('a');
+    a.href = urlOrDataUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function addSavedMediaBadge(filename, driveUrl = null) {
+    savedMediaItems.unshift({ filename, driveUrl });
+    const strip = document.getElementById('savedMediaStrip');
+    if (!strip) return;
+    strip.innerHTML = savedMediaItems.slice(0, 12).map(item => `
+      <span class="saved-media-chip">
+        <span>${item.filename}</span>
+        ${item.driveUrl ? `<a href="${item.driveUrl}" target="_blank" rel="noopener" style="color:#2563eb; text-decoration:underline;">Drive</a>` : ''}
+      </span>
+    `).join('');
+  }
+
+  async function uploadDataUrlToGoogleDrive(dataUrl, mimeType, filename) {
+    const base64Data = dataUrl.split(',')[1];
+    if (!base64Data) return null;
+    const res = await callGasApi({
+      action: 'uploadMedia',
+      userId: currentUser ? currentUser.userId : 'GUEST',
+      username: currentUser ? currentUser.username : 'GUEST',
+      mode: game ? game.mode : 'practice',
+      filename,
+      mimeType,
+      base64Data
+    });
+    return res && res.ok ? res : null;
+  }
+
+  async function saveArbitraryImage(targetRole) {
+    const vFront = document.getElementById('videoFront');
+    const vSide = document.getElementById('videoSide');
+    const c = document.createElement('canvas');
+
+    if (targetRole === 'both') {
+      c.width = 1280;
+      c.height = 360;
+      const ctx = c.getContext('2d');
+      drawVideoWithMirror(ctx, vFront, 0, 0, 640, 360, vFront?.classList.contains('mirrored'));
+      ctx.save();
+      renderFrontGuideOnCtx(ctx, 640, 360);
+      ctx.restore();
+
+      drawVideoWithMirror(ctx, vSide, 640, 0, 640, 360, vSide?.classList.contains('mirrored'));
+      ctx.save();
+      ctx.translate(640, 0);
+      renderSideGuideOnCtx(ctx, 640, 360);
+      ctx.restore();
+    } else {
+      c.width = 640;
+      c.height = 360;
+      const ctx = c.getContext('2d');
+      const isFront = targetRole === 'front';
+      const vEl = isFront ? vFront : vSide;
+      drawVideoWithMirror(ctx, vEl, 0, 0, 640, 360, vEl?.classList.contains('mirrored'));
+      if (isFront) renderFrontGuideOnCtx(ctx, 640, 360);
+      else renderSideGuideOnCtx(ctx, 640, 360);
+    }
+
+    const filename = buildTimestampedFilename(targetRole, 'png');
+    const dataUrl = c.toDataURL('image/png');
+    triggerBrowserDownload(dataUrl, filename);
+
+    const autoDrive = document.getElementById('chkUploadToDrive')?.checked;
+    if (autoDrive) {
+      showToast(`画像保存完了・Googleドライブへ送信中: ${filename}`);
+      const driveRes = await uploadDataUrlToGoogleDrive(dataUrl, 'image/png', filename);
+      if (driveRes && driveRes.fileUrl) {
+        addSavedMediaBadge(filename, driveRes.fileUrl);
+        showToast(`Googleドライブに保存しました: ${filename}`);
+      } else {
+        addSavedMediaBadge(filename, null);
+        showToast(`端末へ保存しました（Drive未反映時はCode.gsを確認）`);
+      }
+    } else {
+      addSavedMediaBadge(filename, null);
+      showToast(`端末へ画像を保存しました: ${filename}`);
+    }
+  }
+
+  function toggleFullVideoRecording() {
+    if (fullMediaRecorder && fullMediaRecorder.state === 'recording') {
+      stopFullVideoRecording(false);
+    } else {
+      startFullVideoRecording();
+    }
+  }
+
+  function startFullVideoRecording() {
+    const srcMode = document.getElementById('selFullRecSource').value;
+    const vFront = document.getElementById('videoFront');
+    const vSide = document.getElementById('videoSide');
+
+    if (srcMode === 'front' && !cameraStreams.front) {
+      showToast('正面カメラを開始してから録画してください');
+      return;
+    }
+    if (srcMode === 'side' && !cameraStreams.side) {
+      showToast('横カメラを開始してから録画してください');
+      return;
+    }
+    if (srcMode === 'both' && !cameraStreams.front && !cameraStreams.side) {
+      showToast('正面または横カメラを開始してから録画してください');
+      return;
+    }
+
+    const recCanvas = document.createElement('canvas');
+    recCanvas.width = srcMode === 'both' ? 1280 : 640;
+    recCanvas.height = 360;
+    const ctx = recCanvas.getContext('2d');
+
+    const renderLoop = () => {
+      if (srcMode === 'both') {
+        drawVideoWithMirror(ctx, vFront, 0, 0, 640, 360, vFront?.classList.contains('mirrored'));
+        renderFrontGuideOnCtx(ctx, 640, 360);
+
+        drawVideoWithMirror(ctx, vSide, 640, 0, 640, 360, vSide?.classList.contains('mirrored'));
+        ctx.save();
+        ctx.translate(640, 0);
+        renderSideGuideOnCtx(ctx, 640, 360);
+        ctx.restore();
+      } else if (srcMode === 'front') {
+        drawVideoWithMirror(ctx, vFront, 0, 0, 640, 360, vFront?.classList.contains('mirrored'));
+        renderFrontGuideOnCtx(ctx, 640, 360);
+      } else {
+        drawVideoWithMirror(ctx, vSide, 0, 0, 640, 360, vSide?.classList.contains('mirrored'));
+        renderSideGuideOnCtx(ctx, 640, 360);
+      }
+      fullRecAnimFrame = requestAnimationFrame(renderLoop);
+    };
+    renderLoop();
+
+    const canvasStream = recCanvas.captureStream(30);
+    fullRecordedChunks = [];
+
+    try {
+      fullMediaRecorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm' });
+    } catch {
+      fullMediaRecorder = new MediaRecorder(canvasStream);
+    }
+
+    fullMediaRecorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) fullRecordedChunks.push(ev.data);
+    };
+
+    fullMediaRecorder.onstop = () => {
+      cancelAnimationFrame(fullRecAnimFrame);
+      if (!fullRecordedChunks.length) return;
+      const blob = new Blob(fullRecordedChunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const filename = buildTimestampedFilename(`full_${srcMode}`, 'webm');
+      lastRecordedBlob = blob;
+      lastRecordedFilename = filename;
+      triggerBrowserDownload(url, filename);
+      addSavedMediaBadge(filename, null);
+      document.getElementById('btnUploadLastVideo').classList.remove('hidden');
+      showToast(`フル動画を端末へ保存しました: ${filename}`);
+    };
+
+    fullMediaRecorder.start(1000);
+    const btn = document.getElementById('btnFullRecToggle');
+    btn.textContent = '⏹ 録画停止・保存';
+    btn.className = 'btn-rec-active';
+    document.getElementById('fullRecStatusText').textContent = '● 録画中...';
+    showToast('フル動画の録画を開始しました');
+  }
+
+  function stopFullVideoRecording(silent = false) {
+    cancelAnimationFrame(fullRecAnimFrame);
+    if (fullMediaRecorder && fullMediaRecorder.state !== 'inactive') {
+      fullMediaRecorder.stop();
+    }
+    fullMediaRecorder = null;
+    const btn = document.getElementById('btnFullRecToggle');
+    if (btn) {
+      btn.textContent = '⏺ フル録画開始';
+      btn.className = 'btn-primary';
+    }
+    const st = document.getElementById('fullRecStatusText');
+    if (st) st.textContent = '待機中';
+    if (!silent) showToast('録画を停止し保存処理を実行しました');
+  }
+
+  async function uploadLastRecordedVideoToDrive() {
+    if (!lastRecordedBlob || !lastRecordedFilename) {
+      showToast('送信可能な録画データがありません');
+      return;
+    }
+    if (lastRecordedBlob.size > 24 * 1024 * 1024) {
+      showToast('動画サイズが大きいため（24MB超）、端末保存ファイルをご利用ください');
+      return;
+    }
+    showToast('動画をGoogleドライブへアップロード中...');
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      const dataUrl = reader.result;
+      const res = await uploadDataUrlToGoogleDrive(dataUrl, 'video/webm', lastRecordedFilename);
+      if (res && res.fileUrl) {
+        addSavedMediaBadge(lastRecordedFilename, res.fileUrl);
+        showToast(`Googleドライブへ動画を保存しました: ${lastRecordedFilename}`);
+      } else {
+        showToast('Googleドライブへの送信に失敗しました（Code.gsのuploadMediaを確認してください）');
+      }
+    };
+    reader.readAsDataURL(lastRecordedBlob);
+  }
+
+  function snapVideoFrameDataUrl(videoEl, mirrored, role) {
     if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) return null;
     const c = document.createElement('canvas');
     c.width = 240;
     c.height = 180;
     const ctx = c.getContext('2d');
-    if (mirrored) {
-      ctx.translate(c.width, 0);
-      ctx.scale(-1, 1);
-    }
-    ctx.drawImage(videoEl, 0, 0, c.width, c.height);
+    drawVideoWithMirror(ctx, videoEl, 0, 0, c.width, c.height, mirrored);
+    if (role === 'front') renderFrontGuideOnCtx(ctx, c.width, c.height);
+    else if (role === 'side') renderSideGuideOnCtx(ctx, c.width, c.height);
     return c.toDataURL('image/jpeg', 0.72);
   }
 
@@ -2445,8 +2866,8 @@
       ...threeThrowSlots[idx],
       index: idx,
       dartCode: dartCode || '-',
-      frontImg: snapVideoFrameDataUrl(vFront, vFront?.classList.contains('mirrored')),
-      sideImg: snapVideoFrameDataUrl(vSide, vSide?.classList.contains('mirrored'))
+      frontImg: snapVideoFrameDataUrl(vFront, vFront?.classList.contains('mirrored'), 'front'),
+      sideImg: snapVideoFrameDataUrl(vSide, vSide?.classList.contains('mirrored'), 'side')
     };
     renderThreeThrowAnalysis();
   }
@@ -3331,8 +3752,8 @@
         `;
       }
     } else if (type === 'info') {
-      title.textContent = 'ℹ 4画面構成＆カメラガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">プレイ画面に入ると「正面カメラ（自端末）」「横カメラ（外部）」「プレイ画面」「3投分析画面」の4画面でフォーム確認と3投比較ができます。</p>`;
+      title.textContent = 'ℹ 4画面・可動ガイド・動画/画像保存ガイド';
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">ガイド線は映像上のドラッグやスライダーで移動できます。任意画像保存やフル録画停止時に端末へ保存され、Drive自動保存がONならGoogleドライブにもアップロードされます。</p>`;
     } else {
       title.textContent = `☰ 全${ALL_MODES.length}モード一覧`;
       renderModeCardsInSubPanel(ALL_MODES);
@@ -3765,6 +4186,7 @@
     });
     document.getElementById('viewGame').classList.remove('hidden');
     document.getElementById('btnBackToMenu').classList.remove('hidden');
+    syncGuideSlidersFromState();
     drawFormGuides();
     refreshCameraDevices();
     renderThreeThrowAnalysis();
@@ -3893,6 +4315,7 @@
     });
     document.getElementById('viewGame').classList.remove('hidden');
     document.getElementById('btnBackToMenu').classList.remove('hidden');
+    syncGuideSlidersFromState();
     drawFormGuides();
     refreshCameraDevices();
     renderThreeThrowAnalysis();
@@ -5150,11 +5573,14 @@
     const store = loadStore();
     hatTrickVariant = store.hatTrickVariant || 'normal';
     soundConfig = store.soundConfig || JSON.parse(JSON.stringify(DEFAULT_SOUND_CONFIG));
+    guidePos = { ...DEFAULT_GUIDE_POS, ...(store.guidePos || {}) };
     if (!store.activeBleMap) {
       store.activeBleMap = { ...DEFAULT_BLE_HEX_MAP };
       saveStore(store);
     }
     updateRegPreview();
+    syncGuideSlidersFromState();
+    initGuideCanvasDrag();
     drawFormGuides();
     renderThreeThrowAnalysis();
     if (store.sessionUserId) {
