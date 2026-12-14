@@ -1439,6 +1439,38 @@
       .bottom-tiles { grid-template-columns: repeat(3, 1fr); }
       .form-row-2, .vs-slots { grid-template-columns: 1fr; }
     }
+
+    .ai-coach-box {
+  border: 2px solid #2563eb;
+  background: #f8fafc;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-coach-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #1e3a8a;
+}
+
+.ai-coach-body {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.5;
+  white-space: pre-line;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 7px 9px;
+  max-height: 110px;
+  overflow-y: auto;
+}
   </style>
 </head>
 <body>
@@ -1799,6 +1831,14 @@
             </div>
 
             <div class="three-throw-grid" id="threeThrowAnalysisGrid"></div>
+
+            <div class="ai-coach-box">
+   <div class="ai-coach-header">
+    <span>🤖 他者目線AIコーチ（客観フォーム＆戦術コメント）</span>
+    <button id="btnRunAiCoach" class="btn-primary" style="padding:3px 9px; font-size:0.72rem;" onclick="requestThirdPersonCoachFeedback()">分析させる</button>
+  </div>
+  <div id="aiCoachFeedbackText" class="ai-coach-body">1〜3投目を投げるか「分析させる」を押すと、第三者視点でのズレ指摘と次の一手を表示します。</div>
+</div>
 
             <div class="saved-media-strip" id="savedMediaStrip">
               <span>保存済みファイル履歴（端末）: まだありません</span>
@@ -2809,7 +2849,78 @@
       sideImg: snapVideoFrameDataUrl(vSide, vSide?.classList.contains('mirrored'), 'side')
     };
     renderThreeThrowAnalysis();
+    if (idx === 2 || (game && game.mode === 'recovery2' && idx === 1)) {
+  requestThirdPersonCoachFeedback(true);
+}
   }
+
+  function buildLocalCoachFeedback(contextPayload) {
+  const { mode, darts, diffs, round } = contextPayload;
+  const hitList = darts.filter(d => d !== '-').join(' / ') || '未投擲';
+  const lines = [`【${mode} / R${round}】3投: ${hitList}`];
+
+  if (diffs.length === 0) {
+    lines.push('・客観視点: 1〜3投目のフォームのズレタグは揃っています。まずはこのリズムを基準に、狙うターゲットの精度だけを磨く段階です。');
+  } else {
+    diffs.forEach(d => {
+      if (d.tag.includes('頭が右')) {
+        lines.push(`・${d.label}（頭が右へブレ）: 利き目と中心軸が右に流れやすい状態です。構えた位置で頭を固定し、視線をターゲットに残しましょう。`);
+      } else if (d.tag.includes('頭が左')) {
+        lines.push(`・${d.label}（頭が左へブレ）: 振り抜き時に頭が左へ逃げる動きが見られます。フォロースルー後も顔を動かさず残す意識を持つと安定します。`);
+      } else if (d.tag.includes('肘が下がった')) {
+        lines.push(`・${d.label}（肘が下がった）: 投げる終盤で肘が落ちて軌道が下向きになりやすいです。肘を「肘高さY」ライン上に支え続けたまま前へ送り出しましょう。`);
+      } else if (d.tag.includes('肘が上がった')) {
+        lines.push(`・${d.label}（肘が上がった）: 肘が上がりすぎてリリース点が高くなっています。肩の力を抜き、1投目と同じ高さで押し出す感覚に整えましょう。`);
+      } else {
+        lines.push(`・${d.label}（${d.tag}）: 2〜3投目で力みやテンポの変化が出やすいタイミングです。1投目と同じ呼吸・テンポでリリースしましょう。`);
+      }
+    });
+  }
+
+  if (mode === 'instant01' || mode === 'simple01' || mode === 'recovery2') {
+    lines.push('・戦術メモ: 残点とアウト条件を常に意識し、無理にリスクを冒すより確実にアレンジ圏内へ寄せる選択が有効です。');
+  } else if (mode === 'behindScn' || mode === 'simpleCricket' || mode === 'crSwitch') {
+    lines.push('・戦術メモ: 相手のオープン陣地をカットしつつ、自分が加点できるナンバーへ素早くマークを集める優先順位を徹底しましょう。');
+  }
+
+  return lines.join('\n');
+}
+
+async function requestThirdPersonCoachFeedback(isAuto = false) {
+  const outEl = document.getElementById('aiCoachFeedbackText');
+  if (!outEl) return;
+
+  const darts = threeThrowSlots.map(s => s.dartCode);
+  const diffs = threeThrowSlots
+    .filter(s => s.index > 0 && s.tag && !s.tag.startsWith('SAME'))
+    .map(s => ({ label: s.label, dart: s.dartCode, tag: s.tag }));
+
+  const contextPayload = {
+    mode: game ? game.mode : 'practice',
+    round: game ? game.round : 1,
+    darts,
+    diffs,
+    guidePos: { ...guidePos },
+    userRating: currentUser ? currentUser.rating : null,
+    userFlight: currentUser ? currentUser.flight : null
+  };
+
+  if (!isAuto) {
+    outEl.textContent = 'AIコーチが3投のズレと状況を分析中...';
+  }
+
+  const gasRes = await callGasApi({
+    action: 'coachFeedback',
+    userId: currentUser ? currentUser.userId : 'GUEST',
+    context: contextPayload
+  });
+
+  if (gasRes && gasRes.ok && gasRes.feedback) {
+    outEl.textContent = String(gasRes.feedback);
+  } else {
+    outEl.textContent = buildLocalCoachFeedback(contextPayload);
+  }
+}
 
   function captureManualSnapshotForActiveThrow() {
     const activeIdx = game && Array.isArray(game.currentDarts)
