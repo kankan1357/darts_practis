@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DARTS DOJO - 4-Panel System, Movable Guides & Media Capture</title>
+  <title>DARTS DOJO - 4-Panel System, Movable Guides & Local Capture</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -1604,9 +1604,6 @@
             <button id="btnToggleQuadLayout" class="btn-primary" onclick="toggleQuadLayoutMode()">4画面表示: ON (2x2)</button>
             <button onclick="refreshCameraDevices()">🔄 カメラ更新</button>
             <button onclick="toggleAllGuides()">📏 ガイド線: <span id="guideStateText">ON</span></button>
-            <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
-              <input type="checkbox" id="chkUploadToDrive" checked /> Drive自動保存
-            </label>
           </div>
 
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -1617,7 +1614,6 @@
               <option value="side">横カメラのみ</option>
             </select>
             <button id="btnFullRecToggle" class="btn-primary" onclick="toggleFullVideoRecording()">⏺ フル録画開始</button>
-            <button id="btnUploadLastVideo" class="hidden" onclick="uploadLastRecordedVideoToDrive()">☁ 直前動画をDrive保存</button>
             <span id="fullRecStatusText" style="color:var(--text-sub);">待機中</span>
           </div>
         </div>
@@ -1632,7 +1628,7 @@
                 <button class="btn-primary" style="padding:4px 9px; font-size:0.75rem;" onclick="startCameraStream('front')">開始</button>
                 <button style="padding:4px 9px; font-size:0.75rem;" onclick="stopCameraStream('front')">停止</button>
                 <button style="padding:4px 9px; font-size:0.75rem;" onclick="toggleMirror('front')">反転</button>
-                <button style="padding:4px 9px; font-size:0.75rem; border-color:#2563eb; color:#2563eb;" onclick="saveArbitraryImage('front')">📸 正面保存</button>
+                <button style="padding:4px 9px; font-size:0.75rem; border-color:#2563eb; color:#2563eb;" onclick="downloadArbitraryImage('front')">📸 正面保存</button>
               </div>
             </div>
             <div class="cam-controls-bar">
@@ -1660,7 +1656,7 @@
                 <button class="btn-primary" style="padding:4px 9px; font-size:0.75rem;" onclick="startCameraStream('side')">開始</button>
                 <button style="padding:4px 9px; font-size:0.75rem;" onclick="stopCameraStream('side')">停止</button>
                 <button style="padding:4px 9px; font-size:0.75rem;" onclick="toggleMirror('side')">反転</button>
-                <button style="padding:4px 9px; font-size:0.75rem; border-color:#2563eb; color:#2563eb;" onclick="saveArbitraryImage('side')">📸 横保存</button>
+                <button style="padding:4px 9px; font-size:0.75rem; border-color:#2563eb; color:#2563eb;" onclick="downloadArbitraryImage('side')">📸 横保存</button>
               </div>
             </div>
             <div class="cam-controls-bar">
@@ -1788,7 +1784,7 @@
             <div class="quad-cell-head">
               <span class="quad-cell-title">4. 3投分析画面（フォーム比較・ズレ確認）</span>
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <button class="btn-primary" style="padding:4px 8px; font-size:0.74rem;" onclick="saveArbitraryImage('both')">📸 2画面画像保存</button>
+                <button class="btn-primary" style="padding:4px 8px; font-size:0.74rem;" onclick="downloadArbitraryImage('both')">📸 2画面画像保存</button>
                 <button style="padding:4px 8px; font-size:0.74rem;" onclick="captureManualSnapshotForActiveThrow()">🎯 3投枠へスナップ</button>
                 <button style="padding:4px 8px; font-size:0.74rem;" onclick="clearThreeThrowAnalysis()">クリア</button>
               </div>
@@ -1805,7 +1801,7 @@
             <div class="three-throw-grid" id="threeThrowAnalysisGrid"></div>
 
             <div class="saved-media-strip" id="savedMediaStrip">
-              <span>保存済みメディア履歴: まだありません</span>
+              <span>保存済みファイル履歴（端末）: まだありません</span>
             </div>
           </div>
         </div>
@@ -2323,7 +2319,7 @@
   }
 
   // ==========================================
-  // 4. 4-PANEL CAMERAS, MOVABLE GUIDES, SNAPSHOT & FULL VIDEO RECORDING
+  // 4. 4-PANEL CAMERAS, MOVABLE GUIDES & LOCAL CAPTURE
   // ==========================================
   let quadLayoutEnabled = true;
   let guidesVisible = true;
@@ -2333,8 +2329,6 @@
   let fullMediaRecorder = null;
   let fullRecordedChunks = [];
   let fullRecAnimFrame = null;
-  let lastRecordedBlob = null;
-  let lastRecordedFilename = '';
 
   const threeThrowSlots = [
     { index: 0, label: '1投目', dartCode: '-', frontImg: null, sideImg: null, tag: 'REF (基準)' },
@@ -2641,34 +2635,22 @@
     document.body.removeChild(a);
   }
 
-  function addSavedMediaBadge(filename, driveUrl = null) {
-    savedMediaItems.unshift({ filename, driveUrl });
+  function addSavedMediaBadge(filename) {
+    savedMediaItems.unshift(filename);
     const strip = document.getElementById('savedMediaStrip');
     if (!strip) return;
-    strip.innerHTML = savedMediaItems.slice(0, 12).map(item => `
-      <span class="saved-media-chip">
-        <span>${item.filename}</span>
-        ${item.driveUrl ? `<a href="${item.driveUrl}" target="_blank" rel="noopener" style="color:#2563eb; text-decoration:underline;">Drive</a>` : ''}
-      </span>
+    strip.innerHTML = savedMediaItems.slice(0, 12).map(name => `
+      <span class="saved-media-chip">${name}</span>
     `).join('');
   }
 
-  async function uploadDataUrlToGoogleDrive(dataUrl, mimeType, filename) {
-    const base64Data = dataUrl.split(',')[1];
-    if (!base64Data) return null;
-    const res = await callGasApi({
-      action: 'uploadMedia',
-      userId: currentUser ? currentUser.userId : 'GUEST',
-      username: currentUser ? currentUser.username : 'GUEST',
-      mode: game ? game.mode : 'practice',
-      filename,
-      mimeType,
-      base64Data
-    });
-    return res && res.ok ? res : null;
+  // 自力でドライブ連携を足す場合: 生成された dataUrl / blob / filename をここで受け取れます
+  function onLocalMediaSaved(kind, filename, dataUrlOrBlob) {
+    addSavedMediaBadge(filename);
+    showToast(`${kind}を端末に保存しました: ${filename}`);
   }
 
-  async function saveArbitraryImage(targetRole) {
+  function downloadArbitraryImage(targetRole) {
     const vFront = document.getElementById('videoFront');
     const vSide = document.getElementById('videoSide');
     const c = document.createElement('canvas');
@@ -2701,22 +2683,7 @@
     const filename = buildTimestampedFilename(targetRole, 'png');
     const dataUrl = c.toDataURL('image/png');
     triggerBrowserDownload(dataUrl, filename);
-
-    const autoDrive = document.getElementById('chkUploadToDrive')?.checked;
-    if (autoDrive) {
-      showToast(`画像保存完了・Googleドライブへ送信中: ${filename}`);
-      const driveRes = await uploadDataUrlToGoogleDrive(dataUrl, 'image/png', filename);
-      if (driveRes && driveRes.fileUrl) {
-        addSavedMediaBadge(filename, driveRes.fileUrl);
-        showToast(`Googleドライブに保存しました: ${filename}`);
-      } else {
-        addSavedMediaBadge(filename, null);
-        showToast(`端末へ保存しました（Drive未反映時はCode.gsを確認）`);
-      }
-    } else {
-      addSavedMediaBadge(filename, null);
-      showToast(`端末へ画像を保存しました: ${filename}`);
-    }
+    onLocalMediaSaved('画像', filename, dataUrl);
   }
 
   function toggleFullVideoRecording() {
@@ -2790,12 +2757,8 @@
       const blob = new Blob(fullRecordedChunks, { type: 'video/webm' });
       const url = URL.createObjectURL(blob);
       const filename = buildTimestampedFilename(`full_${srcMode}`, 'webm');
-      lastRecordedBlob = blob;
-      lastRecordedFilename = filename;
       triggerBrowserDownload(url, filename);
-      addSavedMediaBadge(filename, null);
-      document.getElementById('btnUploadLastVideo').classList.remove('hidden');
-      showToast(`フル動画を端末へ保存しました: ${filename}`);
+      onLocalMediaSaved('フル動画', filename, blob);
     };
 
     fullMediaRecorder.start(1000);
@@ -2819,31 +2782,7 @@
     }
     const st = document.getElementById('fullRecStatusText');
     if (st) st.textContent = '待機中';
-    if (!silent) showToast('録画を停止し保存処理を実行しました');
-  }
-
-  async function uploadLastRecordedVideoToDrive() {
-    if (!lastRecordedBlob || !lastRecordedFilename) {
-      showToast('送信可能な録画データがありません');
-      return;
-    }
-    if (lastRecordedBlob.size > 24 * 1024 * 1024) {
-      showToast('動画サイズが大きいため（24MB超）、端末保存ファイルをご利用ください');
-      return;
-    }
-    showToast('動画をGoogleドライブへアップロード中...');
-    const reader = new FileReader();
-    reader.onloadend = async () => {
-      const dataUrl = reader.result;
-      const res = await uploadDataUrlToGoogleDrive(dataUrl, 'video/webm', lastRecordedFilename);
-      if (res && res.fileUrl) {
-        addSavedMediaBadge(lastRecordedFilename, res.fileUrl);
-        showToast(`Googleドライブへ動画を保存しました: ${lastRecordedFilename}`);
-      } else {
-        showToast('Googleドライブへの送信に失敗しました（Code.gsのuploadMediaを確認してください）');
-      }
-    };
-    reader.readAsDataURL(lastRecordedBlob);
+    if (!silent) showToast('録画を停止し端末へ保存しました');
   }
 
   function snapVideoFrameDataUrl(videoEl, mirrored, role) {
@@ -3752,8 +3691,8 @@
         `;
       }
     } else if (type === 'info') {
-      title.textContent = 'ℹ 4画面・可動ガイド・動画/画像保存ガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">ガイド線は映像上のドラッグやスライダーで移動できます。任意画像保存やフル録画停止時に端末へ保存され、Drive自動保存がONならGoogleドライブにもアップロードされます。</p>`;
+      title.textContent = 'ℹ 4画面・可動ガイド・ローカル保存ガイド';
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">ガイド線は映像上のドラッグやスライダーで移動できます。任意画像保存やフル録画停止時にブラウザ経由で端末へダウンロード保存されます。</p>`;
     } else {
       title.textContent = `☰ 全${ALL_MODES.length}モード一覧`;
       renderModeCardsInSubPanel(ALL_MODES);
