@@ -2854,6 +2854,94 @@
 }
   }
 
+let analysisRefFrames = { front: null, side: null };
+
+function captureRawFrameImageData(videoEl, mirrored) {
+  if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) return null;
+  const c = document.createElement('canvas');
+  c.width = 240;
+  c.height = 180;
+  const ctx = c.getContext('2d');
+  drawVideoWithMirror(ctx, videoEl, 0, 0, c.width, c.height, mirrored);
+  return ctx.getImageData(0, 0, c.width, c.height);
+}
+
+function calcRegionDiffAndCentroidX(imgA, imgB, x0, y0, w, h) {
+  if (!imgA || !imgB) return { score: 0, centroidX: x0 + w / 2 };
+  const xStart = Math.max(0, Math.floor(x0));
+  const yStart = Math.max(0, Math.floor(y0));
+  const xEnd = Math.min(imgA.width, Math.ceil(x0 + w));
+  const yEnd = Math.min(imgA.height, Math.ceil(y0 + h));
+
+  let diffSum = 0;
+  let count = 0;
+  let weightedX = 0;
+  let weightSum = 0;
+
+  for (let y = yStart; y < yEnd; y++) {
+    for (let x = xStart; x < xEnd; x++) {
+      const i = (y * imgA.width + x) * 4;
+      const lumA = 0.299 * imgA.data[i] + 0.587 * imgA.data[i + 1] + 0.114 * imgA.data[i + 2];
+      const lumB = 0.299 * imgB.data[i] + 0.587 * imgB.data[i + 1] + 0.114 * imgB.data[i + 2];
+      const delta = Math.abs(lumB - lumA);
+      diffSum += delta;
+      count += 1;
+      if (delta > 18) {
+        weightedX += x * delta;
+        weightSum += delta;
+      }
+    }
+  }
+
+  return {
+    score: count > 0 ? diffSum / count : 0,
+    centroidX: weightSum > 0 ? weightedX / weightSum : (xStart + xEnd) / 2
+  };
+}
+
+function suggestDeviationTagFromGuides(curFrontData, curSideData) {
+  const w = 240;
+  const h = 180;
+  const midX = (guidePos.frontX / 100) * w;
+  const headY = (guidePos.frontY / 100) * h;
+  const elbowY = (guidePos.sideY / 100) * h;
+  const pivotX = (guidePos.sideX / 100) * w;
+
+  // 正面: 頭枠周辺と中心軸周辺の差分
+  const headRegion = calcRegionDiffAndCentroidX(
+    analysisRefFrames.front, curFrontData, midX - 36, headY - 36, 72, 72
+  );
+  const axisRegion = calcRegionDiffAndCentroidX(
+    analysisRefFrames.front, curFrontData, midX - 24, 0, 48, h
+  );
+
+  // 横: 肘高さライン上下の差分
+  const elbowHighRegion = calcRegionDiffAndCentroidX(
+    analysisRefFrames.side, curSideData, Math.max(0, pivotX - 40), Math.max(0, elbowY - 36), 90, 32
+  );
+  const elbowLowRegion = calcRegionDiffAndCentroidX(
+    analysisRefFrames.side, curSideData, Math.max(0, pivotX - 40), Math.min(h - 32, elbowY + 4), 90, 32
+  );
+
+  const THRESHOLD = 14.5;
+
+  if (elbowLowRegion.score > THRESHOLD && elbowLowRegion.score >= elbowHighRegion.score && elbowLowRegion.score >= headRegion.score) {
+    return { tag: '肘が下がった', reason: `横・肘下ライン変化(${elbowLowRegion.score.toFixed(1)})` };
+  }
+  if (elbowHighRegion.score > THRESHOLD && elbowHighRegion.score > elbowLowRegion.score && elbowHighRegion.score >= headRegion.score) {
+    return { tag: '肘が上がった', reason: `横・肘上ライン変化(${elbowHighRegion.score.toFixed(1)})` };
+  }
+  if (headRegion.score > THRESHOLD || axisRegion.score > THRESHOLD + 2) {
+    const moveRight = headRegion.centroidX >= midX;
+    return {
+      tag: moveRight ? '頭が右へブレ' : '頭が左へブレ',
+      reason: `正面・頭/軸エリア変化(${Math.max(headRegion.score, axisRegion.score).toFixed(1)})`
+    };
+  }
+
+  return { tag: 'SAME (同一)', reason: 'ガイド基準内' };
+}
+  
   function buildLocalCoachFeedback(contextPayload) {
   const { mode, darts, diffs, round } = contextPayload;
   const hitList = darts.filter(d => d !== '-').join(' / ') || '未投擲';
@@ -2922,6 +3010,133 @@ async function requestThirdPersonCoachFeedback(isAuto = false) {
   }
 }
 
+let analysisRefFrames = { front: null, side: null };
+
+  function captureRawFrameImageData(videoEl, mirrored) {
+    if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) return null;
+    const c = document.createElement('canvas');
+    c.width = 240;
+    c.height = 180;
+    const ctx = c.getContext('2d');
+    drawVideoWithMirror(ctx, videoEl, 0, 0, c.width, c.height, mirrored);
+    return ctx.getImageData(0, 0, c.width, c.height);
+  }
+
+  function calcRegionDiffAndCentroidX(imgA, imgB, x0, y0, w, h) {
+    if (!imgA || !imgB) return { score: 0, centroidX: x0 + w / 2 };
+    const xStart = Math.max(0, Math.floor(x0));
+    const yStart = Math.max(0, Math.floor(y0));
+    const xEnd = Math.min(imgA.width, Math.ceil(x0 + w));
+    const yEnd = Math.min(imgA.height, Math.ceil(y0 + h));
+
+    let diffSum = 0;
+    let count = 0;
+    let weightedX = 0;
+    let weightSum = 0;
+
+    for (let y = yStart; y < yEnd; y++) {
+      for (let x = xStart; x < xEnd; x++) {
+        const i = (y * imgA.width + x) * 4;
+        const lumA = 0.299 * imgA.data[i] + 0.587 * imgA.data[i + 1] + 0.114 * imgA.data[i + 2];
+        const lumB = 0.299 * imgB.data[i] + 0.587 * imgB.data[i + 1] + 0.114 * imgB.data[i + 2];
+        const delta = Math.abs(lumB - lumA);
+        diffSum += delta;
+        count += 1;
+        if (delta > 18) {
+          weightedX += x * delta;
+          weightSum += delta;
+        }
+      }
+    }
+
+    return {
+      score: count > 0 ? diffSum / count : 0,
+      centroidX: weightSum > 0 ? weightedX / weightSum : (xStart + xEnd) / 2
+    };
+  }
+
+  function suggestDeviationTagFromGuides(curFrontData, curSideData) {
+    const w = 240;
+    const h = 180;
+    const midX = (guidePos.frontX / 100) * w;
+    const headY = (guidePos.frontY / 100) * h;
+    const elbowY = (guidePos.sideY / 100) * h;
+    const pivotX = (guidePos.sideX / 100) * w;
+
+    const headRegion = calcRegionDiffAndCentroidX(
+      analysisRefFrames.front, curFrontData, midX - 36, headY - 36, 72, 72
+    );
+    const axisRegion = calcRegionDiffAndCentroidX(
+      analysisRefFrames.front, curFrontData, midX - 24, 0, 48, h
+    );
+    const elbowHighRegion = calcRegionDiffAndCentroidX(
+      analysisRefFrames.side, curSideData, Math.max(0, pivotX - 40), Math.max(0, elbowY - 36), 90, 32
+    );
+    const elbowLowRegion = calcRegionDiffAndCentroidX(
+      analysisRefFrames.side, curSideData, Math.max(0, pivotX - 40), Math.min(h - 32, elbowY + 4), 90, 32
+    );
+
+    const THRESHOLD = 14.5;
+
+    if (elbowLowRegion.score > THRESHOLD && elbowLowRegion.score >= elbowHighRegion.score && elbowLowRegion.score >= headRegion.score) {
+      return { tag: '肘が下がった', reason: `横・肘下ライン変化(${elbowLowRegion.score.toFixed(1)})` };
+    }
+    if (elbowHighRegion.score > THRESHOLD && elbowHighRegion.score > elbowLowRegion.score && elbowHighRegion.score >= headRegion.score) {
+      return { tag: '肘が上がった', reason: `横・肘上ライン変化(${elbowHighRegion.score.toFixed(1)})` };
+    }
+    if (headRegion.score > THRESHOLD || axisRegion.score > THRESHOLD + 2) {
+      const moveRight = headRegion.centroidX >= midX;
+      return {
+        tag: moveRight ? '頭が右へブレ' : '頭が左へブレ',
+        reason: `正面・頭/軸エリア変化(${Math.max(headRegion.score, axisRegion.score).toFixed(1)})`
+      };
+    }
+
+    return { tag: 'SAME (同一)', reason: 'ガイド基準内' };
+  }
+
+  function recordThrowToAnalysis(slotIdx, dartCode) {
+    const idx = Math.max(0, Math.min(2, Number(slotIdx) || 0));
+    const vFront = document.getElementById('videoFront');
+    const vSide = document.getElementById('videoSide');
+    const fMirrored = Boolean(vFront?.classList.contains('mirrored'));
+    const sMirrored = Boolean(vSide?.classList.contains('mirrored'));
+
+    const rawFront = captureRawFrameImageData(vFront, fMirrored);
+    const rawSide = captureRawFrameImageData(vSide, sMirrored);
+
+    let nextTag = threeThrowSlots[idx].tag;
+    let autoReason = '';
+
+    if (idx === 0) {
+      analysisRefFrames.front = rawFront;
+      analysisRefFrames.side = rawSide;
+      nextTag = 'REF (基準)';
+      autoReason = '1投目基準';
+    } else {
+      if (!analysisRefFrames.front && rawFront) analysisRefFrames.front = rawFront;
+      if (!analysisRefFrames.side && rawSide) analysisRefFrames.side = rawSide;
+      const suggestion = suggestDeviationTagFromGuides(rawFront, rawSide);
+      nextTag = suggestion.tag;
+      autoReason = `自動提案: ${suggestion.reason}`;
+    }
+
+    threeThrowSlots[idx] = {
+      ...threeThrowSlots[idx],
+      index: idx,
+      dartCode: dartCode || '-',
+      frontImg: snapVideoFrameDataUrl(vFront, fMirrored, 'front'),
+      sideImg: snapVideoFrameDataUrl(vSide, sMirrored, 'side'),
+      tag: nextTag,
+      autoReason
+    };
+
+    renderThreeThrowAnalysis();
+    if (idx === 2 || (game && game.mode === 'recovery2' && idx === 1)) {
+      requestThirdPersonCoachFeedback(true);
+    }
+  }
+
   function captureManualSnapshotForActiveThrow() {
     const activeIdx = game && Array.isArray(game.currentDarts)
       ? Math.min(2, game.currentDarts.length)
@@ -2931,6 +3146,142 @@ async function requestThirdPersonCoachFeedback(isAuto = false) {
     showToast(`${activeIdx + 1}投目枠にスナップショットを保存しました`);
   }
 
+  function clearThreeThrowAnalysis() {
+    analysisRefFrames = { front: null, side: null };
+    threeThrowSlots.forEach((s, i) => {
+      s.dartCode = '-';
+      s.frontImg = null;
+      s.sideImg = null;
+      s.tag = i === 0 ? 'REF (基準)' : 'SAME (同一)';
+      s.autoReason = '';
+    });
+    renderThreeThrowAnalysis();
+  }
+
+  function updateThrowDeviationTag(idx, tagVal) {
+    if (!threeThrowSlots[idx]) return;
+    threeThrowSlots[idx].tag = tagVal;
+    renderThreeThrowAnalysis();
+  }
+
+  function setAnalysisPlaybackRate(rate) {
+    document.querySelectorAll('[data-rate]').forEach(btn => {
+      btn.classList.toggle('active', parseFloat(btn.dataset.rate) === rate);
+    });
+    ['videoFront', 'videoSide'].forEach(id => {
+      const v = document.getElementById(id);
+      if (v) v.playbackRate = rate;
+    });
+    showToast(`再生速度を ${rate}x に設定しました`);
+  }
+
+  function renderThreeThrowAnalysis() {
+    const grid = document.getElementById('threeThrowAnalysisGrid');
+    const badge = document.getElementById('analysisSummaryBadge');
+    if (!grid) return;
+
+    const recorded = threeThrowSlots.filter(s => s.dartCode !== '-' || s.frontImg || s.sideImg);
+    const diffSlots = recorded.filter(s => s.index > 0 && s.tag && !s.tag.startsWith('SAME'));
+    if (badge) {
+      if (!recorded.length) badge.textContent = '3投比較: 未記録';
+      else if (diffSlots.length === 0) badge.textContent = `3投比較: 揃っている (${recorded.length}/3投)`;
+      else badge.textContent = `ズレ検出: ${diffSlots.map(d => `${d.label}→${d.tag}`).join(', ')}`;
+    }
+
+    const activeIdx = game && Array.isArray(game.currentDarts) ? Math.min(2, game.currentDarts.length) : 0;
+
+    grid.innerHTML = threeThrowSlots.map((s, idx) => `
+      <div class="throw-slot-card ${idx === activeIdx ? 'active-slot' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; font-weight:900;">
+          <span>${s.label}</span>
+          <span style="color:#dc2626;">${s.dartCode}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
+          <div class="throw-snap-box" title="正面">${s.frontImg ? `<img src="${s.frontImg}" alt="正面${s.label}" />` : '正面なし'}</div>
+          <div class="throw-snap-box" title="横">${s.sideImg ? `<img src="${s.sideImg}" alt="横${s.label}" />` : '横なし'}</div>
+        </div>
+        <select class="throw-tag-select" onchange="updateThrowDeviationTag(${idx}, this.value)">
+          <option value="SAME (同一)" ${s.tag === 'SAME (同一)' ? 'selected' : ''}>同一フォーム</option>
+          <option value="REF (基準)" ${s.tag === 'REF (基準)' ? 'selected' : ''}>1投目基準</option>
+          <option value="頭が右へブレ" ${s.tag === '頭が右へブレ' ? 'selected' : ''}>ズレ: 頭が右へブレ</option>
+          <option value="頭が左へブレ" ${s.tag === '頭が左へブレ' ? 'selected' : ''}>ズレ: 頭が左へブレ</option>
+          <option value="肘が下がった" ${s.tag === '肘が下がった' ? 'selected' : ''}>ズレ: 肘が下がった</option>
+          <option value="肘が上がった" ${s.tag === '肘が上がった' ? 'selected' : ''}>ズレ: 肘が上がった</option>
+          <option value="リリース早い/遅い" ${s.tag === 'リリース早い/遅い' ? 'selected' : ''}>ズレ: リリースタイミング</option>
+        </select>
+        <div style="font-size:0.68rem; color:#4b5563; min-height:14px;">${s.autoReason || ''}</div>
+      </div>
+    `).join('');
+  }
+
+  function buildLocalCoachFeedback(contextPayload) {
+    const { mode, darts, diffs, round } = contextPayload;
+    const hitList = darts.filter(d => d !== '-').join(' / ') || '未投擲';
+    const lines = [`【${mode} / R${round}】3投: ${hitList}`];
+
+    if (diffs.length === 0) {
+      lines.push('・客観視点: 1〜3投目のフォームのズレタグは揃っています。まずはこのリズムを基準に、狙うターゲットの精度だけを磨く段階です。');
+    } else {
+      diffs.forEach(d => {
+        if (d.tag.includes('頭が右')) {
+          lines.push(`・${d.label}（頭が右へブレ）: 利き目と中心軸が右に流れやすい状態です。構えた位置で頭を固定し、視線をターゲットに残しましょう。`);
+        } else if (d.tag.includes('頭が左')) {
+          lines.push(`・${d.label}（頭が左へブレ）: 振り抜き時に頭が左へ逃げる動きが見られます。フォロースルー後も顔を動かさず残す意識を持つと安定します。`);
+        } else if (d.tag.includes('肘が下がった')) {
+          lines.push(`・${d.label}（肘が下がった）: 投げる終盤で肘が落ちて軌道が下向きになりやすいです。肘を「肘高さY」ライン上に支え続けたまま前へ送り出しましょう。`);
+        } else if (d.tag.includes('肘が上がった')) {
+          lines.push(`・${d.label}（肘が上がった）: 肘が上がりすぎてリリース点が高くなっています。肩の力を抜き、1投目と同じ高さで押し出す感覚に整えましょう。`);
+        } else {
+          lines.push(`・${d.label}（${d.tag}）: 2〜3投目で力みやテンポの変化が出やすいタイミングです。1投目と同じ呼吸・テンポでリリースしましょう。`);
+        }
+      });
+    }
+
+    if (mode === 'instant01' || mode === 'simple01' || mode === 'recovery2') {
+      lines.push('・戦術メモ: 残点とアウト条件を常に意識し、無理にリスクを冒すより確実にアレンジ圏内へ寄せる選択が有効です。');
+    } else if (mode === 'behindScn' || mode === 'simpleCricket' || mode === 'crSwitch') {
+      lines.push('・戦術メモ: 相手のオープン陣地をカットしつつ、自分が加点できるナンバーへ素早くマークを集める優先順位を徹底しましょう。');
+    }
+
+    return lines.join('\n');
+  }
+
+  async function requestThirdPersonCoachFeedback(isAuto = false) {
+    const outEl = document.getElementById('aiCoachFeedbackText');
+    if (!outEl) return;
+
+    const darts = threeThrowSlots.map(s => s.dartCode);
+    const diffs = threeThrowSlots
+      .filter(s => s.index > 0 && s.tag && !s.tag.startsWith('SAME'))
+      .map(s => ({ label: s.label, dart: s.dartCode, tag: s.tag }));
+
+    const contextPayload = {
+      mode: game ? game.mode : 'practice',
+      round: game ? game.round : 1,
+      darts,
+      diffs,
+      guidePos: { ...guidePos },
+      userRating: currentUser ? currentUser.rating : null,
+      userFlight: currentUser ? currentUser.flight : null
+    };
+
+    if (!isAuto) {
+      outEl.textContent = 'AIコーチが3投のズレと状況を分析中...';
+    }
+
+    const gasRes = await callGasApi({
+      action: 'coachFeedback',
+      userId: currentUser ? currentUser.userId : 'GUEST',
+      context: contextPayload
+    });
+
+    if (gasRes && gasRes.ok && gasRes.feedback) {
+      outEl.textContent = String(gasRes.feedback);
+    } else {
+      outEl.textContent = buildLocalCoachFeedback(contextPayload);
+    }
+  }
+  
   function clearThreeThrowAnalysis() {
     threeThrowSlots.forEach((s, i) => {
       s.dartCode = '-';
