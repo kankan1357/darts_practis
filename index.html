@@ -798,7 +798,7 @@
     .ai-coach-box {
       border: 2px solid #2563eb;
       background: #f8fafc;
-      padding: 8px 10px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -809,21 +809,21 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 900;
       color: #1e3a8a;
     }
 
     .ai-coach-body {
-      font-size: 0.76rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: #111827;
-      line-height: 1.5;
+      line-height: 1.55;
       white-space: pre-line;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      padding: 7px 9px;
-      max-height: 110px;
+      padding: 8px 10px;
+      max-height: 160px;
       overflow-y: auto;
     }
 
@@ -1811,10 +1811,10 @@
             </div>
           </div>
 
-          <!-- Panel 4: 3-Throw Form Analysis & Third-Person AI Coach -->
+          <!-- Panel 4: 3-Throw Form Analysis -->
           <div class="quad-cell">
             <div class="quad-cell-head">
-              <span class="quad-cell-title">4. 3投分析＆他者目線AIコーチ</span>
+              <span class="quad-cell-title">4. 3投分析画面（フォーム比較・ズレ確認）</span>
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                 <button class="btn-primary" style="padding:4px 8px; font-size:0.74rem;" onclick="downloadArbitraryImage('both')">📸 2画面画像保存</button>
                 <button style="padding:4px 8px; font-size:0.74rem;" onclick="captureManualSnapshotForActiveThrow()">🎯 3投枠へスナップ</button>
@@ -1832,12 +1832,8 @@
 
             <div class="three-throw-grid" id="threeThrowAnalysisGrid"></div>
 
-            <div class="ai-coach-box">
-              <div class="ai-coach-header">
-                <span>🤖 他者目線AIコーチ（補助線差分＋客観コメント）</span>
-                <button id="btnRunAiCoach" class="btn-primary" style="padding:3px 9px; font-size:0.72rem;" onclick="requestThirdPersonCoachFeedback()">分析させる</button>
-              </div>
-              <div id="aiCoachFeedbackText" class="ai-coach-body">補助線を合わせて1〜3投目を投げるか「分析させる」を押すと、補助線エリアのズレ提案と第三者視点のコメントを表示します。</div>
+            <div style="font-size:0.74rem; font-weight:800; color:var(--text-sub); background:#f8fafc; border:1px solid #cbd5e1; padding:6px 8px;">
+              ※プレー中はフォームのズレタグ自動提案のみ行い、AIコーチコメントは全ラウンド終了後のリザルト画面にまとめて表示します。
             </div>
 
             <div class="saved-media-strip" id="savedMediaStrip">
@@ -1878,6 +1874,14 @@
           </div>
         </div>
         <div id="resultSummaryStats" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-top:8px;"></div>
+
+        <div class="ai-coach-box" style="margin-top:12px;">
+          <div class="ai-coach-header">
+            <span>🤖 全ラウンド終了後 AIコーチ総評</span>
+            <span style="font-size:0.72rem; color:#4b5563;">SESSION SUMMARY</span>
+          </div>
+          <div id="resultAiCoachText" class="ai-coach-body">セッション終了時の分析結果がここに表示されます。</div>
+        </div>
       </div>
     </section>
   </main>
@@ -2359,7 +2363,7 @@
   }
 
   // ==========================================
-  // 4. 4-PANEL CAMERAS, MOVABLE GUIDES, LOCAL CAPTURE, AI COACH & DIFF SUGGESTION
+  // 4. 4-PANEL CAMERAS, MOVABLE GUIDES, LOCAL CAPTURE & DIFF SUGGESTION
   // ==========================================
   let quadLayoutEnabled = true;
   let guidesVisible = true;
@@ -2958,9 +2962,6 @@
     };
 
     renderThreeThrowAnalysis();
-    if (idx === 2 || (game && game.mode === 'recovery2' && idx === 1)) {
-      requestThirdPersonCoachFeedback(true);
-    }
   }
 
   function captureManualSnapshotForActiveThrow() {
@@ -3040,71 +3041,80 @@
     `).join('');
   }
 
-  function buildLocalCoachFeedback(contextPayload) {
-    const { mode, darts, diffs, round } = contextPayload;
-    const hitList = darts.filter(d => d !== '-').join(' / ') || '未投擲';
-    const lines = [`【${mode} / R${round}】3投: ${hitList}`];
+  function buildEndOfSessionCoachSummary(isCompleted) {
+    if (!game) return 'セッション情報がありません。';
 
-    if (diffs.length === 0) {
-      lines.push('・客観視点: 1〜3投目のフォームのズレタグは揃っています。まずはこのリズムを基準に、狙うターゲットの精度だけを磨く段階です。');
+    const modeTitle = document.getElementById('gameTitle')?.textContent || game.mode;
+    const totalThrows = Array.isArray(game.history) ? game.history.length : 0;
+    const lines = [
+      `【${modeTitle} / ${isCompleted ? '完走・終了' : '終了'}】総投擲: ${totalThrows}本 / 到達ラウンド: ${game.round}`
+    ];
+
+    const diffCounts = {};
+    threeThrowSlots.forEach(s => {
+      if (s.index > 0 && s.tag && !s.tag.startsWith('SAME')) {
+        diffCounts[s.tag] = (diffCounts[s.tag] || 0) + 1;
+      }
+    });
+
+    const diffKeys = Object.keys(diffCounts);
+    if (diffKeys.length === 0) {
+      lines.push('・客観フォーム総評: 比較枠では大きなズレは目立ちませんでした。セット〜リリースの一連の流れを崩さず継続できています。');
     } else {
-      diffs.forEach(d => {
-        if (d.tag.includes('頭が右')) {
-          lines.push(`・${d.label}（頭が右へブレ）: 利き目と中心軸が右に流れやすい状態です。構えた位置で頭を固定し、視線をターゲットに残しましょう。`);
-        } else if (d.tag.includes('頭が左')) {
-          lines.push(`・${d.label}（頭が左へブレ）: 振り抜き時に頭が左へ逃げる動きが見られます。フォロースルー後も顔を動かさず残す意識を持つと安定します。`);
-        } else if (d.tag.includes('肘が下がった')) {
-          lines.push(`・${d.label}（肘が下がった）: 投げる終盤で肘が落ちて軌道が下向きになりやすいです。肘を「肘高さY」ライン上に支え続けたまま前へ送り出しましょう。`);
-        } else if (d.tag.includes('肘が上がった')) {
-          lines.push(`・${d.label}（肘が上がった）: 肘が上がりすぎてリリース点が高くなっています。肩の力を抜き、1投目と同じ高さで押し出す感覚に整えましょう。`);
+      diffKeys.forEach(tag => {
+        if (tag.includes('頭が右')) {
+          lines.push(`・${tag} (${diffCounts[tag]}): 利き目と中心軸が右へ流れやすい傾向があります。構えた位置で頭を固定し、視線をターゲットに残しましょう。`);
+        } else if (tag.includes('頭が左')) {
+          lines.push(`・${tag} (${diffCounts[tag]}): 振り抜き時に頭が左へ逃げる動きが見られます。フォロースルー後も顔を動かさず残す意識を持つと安定します。`);
+        } else if (tag.includes('肘が下がった')) {
+          lines.push(`・${tag} (${diffCounts[tag]}): 投げる終盤で肘が落ちて軌道が下向きになりやすい状態です。肘を「肘高さY」ライン上に支え続けたまま前へ送り出しましょう。`);
+        } else if (tag.includes('肘が上がった')) {
+          lines.push(`・${tag} (${diffCounts[tag]}): 肘が上がりすぎてリリース点が高くなっています。肩の力を抜き、1投目と同じ高さで押し出す感覚に整えましょう。`);
         } else {
-          lines.push(`・${d.label}（${d.tag}）: 2〜3投目で力みやテンポの変化が出やすいタイミングです。1投目と同じ呼吸・テンポでリリースしましょう。`);
+          lines.push(`・${tag} (${diffCounts[tag]}): 力みやテンポの変化が出やすい場面がありました。1投目と同じ呼吸・リズムでリリースしましょう。`);
         }
       });
     }
 
-    if (mode === 'instant01' || mode === 'simple01' || mode === 'recovery2') {
-      lines.push('・戦術メモ: 残点とアウト条件を常に意識し、無理にリスクを冒すより確実にアレンジ圏内へ寄せる選択が有効です。');
-    } else if (mode === 'behindScn' || mode === 'simpleCricket' || mode === 'crSwitch') {
-      lines.push('・戦術メモ: 相手のオープン陣地をカットしつつ、自分が加点できるナンバーへ素早くマークを集める優先順位を徹底しましょう。');
+    if (game.mode === 'cu50' || game.mode === 'crcu50') {
+      lines.push('・持久系メモ: 長いラウンドでは後半の疲労でリリースが早くなりがちです。リズムを一定に保つことを優先しましょう。');
+    } else if (game.mode === 'instant01' || game.mode === 'simple01' || game.mode === 'recovery2') {
+      lines.push('・01系メモ: 残点とアウト条件を常に意識し、無理にリスクを冒すより確実にアレンジ圏内へ寄せる選択が有効です。');
+    } else if (game.mode === 'behindScn' || game.mode === 'simpleCricket' || game.mode === 'crSwitch') {
+      lines.push('・クリケット系メモ: 相手のオープン陣地をカットしつつ、自分が加点できるナンバーへ素早くマークを集める優先順位を徹底しましょう。');
     }
 
     return lines.join('\n');
   }
 
-  async function requestThirdPersonCoachFeedback(isAuto = false) {
-    const outEl = document.getElementById('aiCoachFeedbackText');
-    if (!outEl) return;
+  async function renderEndOfSessionCoachSummary(isCompleted) {
+    const outEl = document.getElementById('resultAiCoachText');
+    if (!outEl || !game) return;
 
-    const darts = threeThrowSlots.map(s => s.dartCode);
+    const summaryText = buildEndOfSessionCoachSummary(isCompleted);
+    outEl.textContent = summaryText;
+
     const diffs = threeThrowSlots
       .filter(s => s.index > 0 && s.tag && !s.tag.startsWith('SAME'))
       .map(s => ({ label: s.label, dart: s.dartCode, tag: s.tag }));
 
-    const contextPayload = {
-      mode: game ? game.mode : 'practice',
-      round: game ? game.round : 1,
-      darts,
-      diffs,
-      guidePos: { ...guidePos },
-      userRating: currentUser ? currentUser.rating : null,
-      userFlight: currentUser ? currentUser.flight : null
-    };
-
-    if (!isAuto) {
-      outEl.textContent = 'AIコーチが3投のズレと状況を分析中...';
-    }
-
     const gasRes = await callGasApi({
       action: 'coachFeedback',
       userId: currentUser ? currentUser.userId : 'GUEST',
-      context: contextPayload
+      context: {
+        mode: game.mode,
+        round: game.round,
+        darts: threeThrowSlots.map(s => s.dartCode),
+        diffs,
+        guidePos: { ...guidePos },
+        userRating: currentUser ? currentUser.rating : null,
+        userFlight: currentUser ? currentUser.flight : null,
+        sessionSummary: true
+      }
     });
 
     if (gasRes && gasRes.ok && gasRes.feedback) {
-      outEl.textContent = String(gasRes.feedback);
-    } else {
-      outEl.textContent = buildLocalCoachFeedback(contextPayload);
+      outEl.textContent = `${summaryText}\n\n[GASログ保存済み]`;
     }
   }
 
@@ -3915,7 +3925,7 @@
       }
     } else if (type === 'info') {
       title.textContent = 'ℹ 4画面・可動ガイド・AIコーチガイド';
-      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">ガイド線は映像上のドラッグやスライダーで移動できます。任意画像保存やフル録画停止時に端末へ保存され、3投分析では補助線エリアの差分によるタグ自動提案と他者目線AIコーチのフィードバックを表示できます。</p>`;
+      body.innerHTML = `<p style="font-size:0.9rem; line-height:1.6;">ガイド線は映像上のドラッグやスライダーで移動できます。任意画像保存やフル録画停止時に端末へ保存され、3投分析では補助線エリアの差分によるタグ自動提案を行い、全ラウンド終了後のリザルト画面にAIコーチ総評を表示します。</p>`;
     } else {
       title.textContent = `☰ 全${ALL_MODES.length}モード一覧`;
       renderModeCardsInSubPanel(ALL_MODES);
@@ -4199,7 +4209,7 @@
     const roomId = String(Math.floor(1000 + Math.random() * 9000));
     game = buildInstant01State('online', roomId, 'host', currentUser.username, '待機中...');
 
-    ['viewMenu', 'viewGame', 'viewResult', 'viewModeSetup', 'btnBackToMenu'].forEach(id => {
+    ['viewMenu', 'viewGame', 'viewResult', 'viewWaiting', 'viewModeSetup', 'btnBackToMenu'].forEach(id => {
       document.getElementById(id).classList.add('hidden');
     });
     document.getElementById('viewWaiting').classList.remove('hidden');
@@ -4221,7 +4231,7 @@
 
     game = buildInstant01State('online', roomId, 'guest', 'HOST', currentUser.username);
 
-    ['viewMenu', 'viewGame', 'viewResult', 'viewModeSetup', 'btnBackToMenu'].forEach(id => {
+    ['viewMenu', 'viewGame', 'viewResult', 'viewWaiting', 'viewModeSetup', 'btnBackToMenu'].forEach(id => {
       document.getElementById(id).classList.add('hidden');
     });
     document.getElementById('viewWaiting').classList.remove('hidden');
@@ -5707,6 +5717,7 @@
     }
 
     await saveUserRecords(rec);
+    await renderEndOfSessionCoachSummary(isCompleted);
     document.getElementById('resultTitle').textContent = document.getElementById('gameTitle').textContent;
     document.getElementById('resultBadge').textContent = isCompleted ? 'COMPLETED' : 'FINISHED';
     document.getElementById('btnRetryMode').onclick = () => openModeOptionSetup(game.mode);
